@@ -1,5 +1,5 @@
 
-## Fiber construction, destruction
+## A. Fiber construction, destruction
 ### 1. ctor
 ```c++
 template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
@@ -28,7 +28,7 @@ Create a `fiber` from a callable object with optional `fiber_params`. Note that 
 1. Construct fiber from another fiber with an rvalue reference (move). The other fiber is no longer valid after the move.
 1. Construct fiber from a `fiber_base (std::shared_ptr<fiber_base>)`.
 
-#### Using `fiber_params`
+#### 1.1 Using `fiber_params`
 This simple object is used to pass parameters to the `fiber` constructor. You can use aggregate member initialisation to selectively set the values (as long as they are in the order given below).
 ```c++
 struct fiber_params
@@ -51,19 +51,19 @@ struct fiber_params
 |`policy` | `launch::policy` | if `launch::dispatch` fiber will launch on construction; default launches after first `yield` depending on order| `launch::post` | `{.policy=launch::dispatch[,...]}`|
 |`stack` | `f8_stack_ptr` | An `f8_stack` object (`std::unique_ptr<f8_stack>`); see `f8_stack` below| `stack_type::heap` | `{..stack=make_stack<stack_type::mapped>()[,...]}`|
 
-#### Using `f8_stack`
+#### 1.2 Using `f8_stack`
 By default, `fiber` will use a heap based stack (`stack_type::heap`) of the default `stacksz`. You can specify alternative stack types (currently heap, mapped or placement).
 ```c++
 enum class stack_type { heap, mapped, placement };
 ```
 
-##### 1. `stack_type::heap`
+##### 1.2.1 `stack_type::heap`
 This is the default. The stack is allocated on the heap, aligned on a 256 (0xff) boundary.
 
-##### 2. `stack_type::mapped`
+##### 1.2.2 `stack_type::mapped`
 The stack is allocated from an anonymous private memory mapped region. The memory is default page aligned.
 
-##### 3. `stack_type::placement`
+##### 1.2.3 `stack_type::placement`
 The stack is allocated from a user supplied pointer to memory. The user is responsible for allocating and/or destroying this memory. This stack class takes a pointer to your memory
 as a parameter.
 
@@ -83,7 +83,7 @@ fiber::~fiber();
 Destroy the fiber, releasing any resources (including the stack if allocated). Note that if the fiber is joinable and is not in a detached state, `std::terminate` will be called. However if the fiber flag `joinonexit` has been
 set (see `fiber::set_joinonexit()`), `fiber::join()` will be called before destruction.
 
-## Fiber operations
+## B. Fiber operations
 ### 1. `join`
 ```c++
 void fiber::join();
@@ -151,7 +151,7 @@ void resume_with(Fn&& func, Args&&... args);
 Resume the specified fiber but replace the callable object with the object provided. The new callable object has the same signature as the ctor (1) and (3) above.
 Any parameters that were given to the original fiber remain. This method provides a compatible `continuation` method.
 
-## Fiber accessors
+## C. Fiber accessors
 ### 1. `joinable`
 ```c++
 bool fiber::joinable();
@@ -212,7 +212,7 @@ fiber_id fiber::get_pid();
 ```
 Returns a unique id representing the parent fiber. The fiber id is a 64 bit value. If the parent fiber is `main`, the fiber id returned is the equivalent of a `nullptr`.
 
-## Fiber mutators
+## D. Fiber mutators
 ### 1. `set_params`
 ```c++
 fiber& fiber::set_params(const char *nm, int lo=99, bool jn=false);
@@ -239,7 +239,7 @@ int fiber::order(int ord=99);
 ```
 Get/set the launch order. Return the current or new launch order.
 
-## Static Fiber methods
+## E. Static Fiber methods
 ### 1. `sort`
 ```c++
 void fiber::sort();
