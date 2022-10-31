@@ -65,7 +65,6 @@ The stack is allocated from a user supplied pointer to memory. The user is respo
 ~fiber();
 ```
 
-```c++
 Destroy the fiber, releasing any resources (including the stack if allocated). Note that if the fiber is joinable and is not in a detached state, `std::terminate` will be called. However if the fiber flag `joinonexit` has been
 set (see `fiber::set_joinonexit()`), `fiber::join()` will be called before destruction.
 
