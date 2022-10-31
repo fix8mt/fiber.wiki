@@ -13,6 +13,10 @@ fiber(Fn&& func);                                                    (3)
 
 template<typename Fn>
 fiber(fiber_params&& params, Fn&& func);                             (4)
+
+fiber(fiber&& other);                                                (5)
+
+fiber(fiber_base_ptr from);                                          (6)
 ```
 
 Create a `fiber` from a callable object with optional `fiber_params`. Note that by default the fiber does not execute immediately unless the launch policy is specified in the `fiber_params` object as `launch::dispatch`.
@@ -21,6 +25,8 @@ Create a `fiber` from a callable object with optional `fiber_params`. Note that 
 1. Construct fiber a with a `fiber_params` object and a given callable object that is not a `std::bind` expression. This allows you to pass the callable object and any arguments directly. Arguments will be perfectly forwarded to the fiber.
 1. Construct fiber a with a callable object that takes no parameters or is a `std::bind` expression.
 1. Construct fiber a with a `fiber_params` object and a given callable object that takes no parameters or is a `std::bind` expression.
+1. Construct fiber from another fiber with an rvalue reference (move). The other fiber is no longer valid after the move.
+1. Construct fiber from a `fiber_base (std::shared_ptr<fiber_base>)`.
 
 #### Using `fiber_params`
 This simple object is used to pass parameters to the `fiber` constructor. You can use aggregate member initialisation to selectively set the values (as long as they are in the order given below).
@@ -36,14 +42,14 @@ struct fiber_params
    f8_stack_ptr stack{make_stack<stack_type::heap>()};
 };
 ```
-| Member | Type | Description | Default | Example |
+| **Member** | **Type** | **Description** | **Default** | **Example** |
 --|--|--|--|--
-`launch_order` | `int` | where there is more than one active fiber, the launch order (0=first) | `99` | `{.launch_order=1[,...]}`
-`name` | `char[]` | the name for this fiber; must be a constexpr; max length is FIBERNAMELEN | (empty) | `{.name="first"[,...]}`
-`join` | `bool` | when true, the fiber will join if joinable on destruction | `false` | `{.join=true[,...]}`
-`stacksz` | `size_t` | size in bytes of the stack to allocate; depending on type should be a 16 byte or page aligned value| `SIGSTKSZ` | `{.stacksz=65535[,...]}`
-`policy` | `launch::policy` | if `launch::dispatch` fiber will launch on construction; default launches after first `yield` depending on order| `launch::post` | `{.policy=launch::dispatch[,...]}`
-`stack` | `f8_stack_ptr` | An `f8_stack` object (`std::unique_ptr<f8_stack>`); see `f8_stack` below| `stack_type::heap` | `{..stack=make_stack<stack_type::mapped>()[,...]}`
+|`launch_order` | `int` | where there is more than one active fiber, the launch order (0=first) | `99` | `{.launch_order=1[,...]}`|
+|`name` | `char[]` | the name for this fiber; must be a constexpr; max length is FIBERNAMELEN | (empty) | `{.name="first"[,...]}`|
+|`join` | `bool` | when true, the fiber will join if joinable on destruction | `false` | `{.join=true[,...]}`|
+|`stacksz` | `size_t` | size in bytes of the stack to allocate; depending on type should be a 16 byte or page aligned value| `SIGSTKSZ` | `{.stacksz=65535[,...]}`|
+|`policy` | `launch::policy` | if `launch::dispatch` fiber will launch on construction; default launches after first `yield` depending on order| `launch::post` | `{.policy=launch::dispatch[,...]}`|
+|`stack` | `f8_stack_ptr` | An `f8_stack` object (`std::unique_ptr<f8_stack>`); see `f8_stack` below| `stack_type::heap` | `{..stack=make_stack<stack_type::mapped>()[,...]}`|
 
 #### Using `f8_stack`
 By default, `fiber` will use a heap based stack (`stack_type::heap`) of the default `stacksz`. You can specify alternative stack types (currently heap, mapped or placement).
@@ -194,12 +200,17 @@ bool fiber::is_dispatched();
 ```
 Returns `true` if the specified fiber is the `dispatched` flag set. The dispatched flag mean the fiber will execute as soon as it is constructed.
 
-### is main
+### fiber id
 ```c++
-bool fiber::is_main();
+fiber_id fiber::get_id();
 ```
-Returns `true` if the specified fiber is the main fiber. The main fiber is the parent thread that created the first fiber in the current thread. It is immutable, cannot be killed or suspended.
+Returns a unique id representing this fiber. The fiber id is a 64 bit value.
 
+### parent fiber id
+```c++
+fiber_id fiber::get_pid();
+```
+Returns a unique id representing the parent fiber. The fiber id is a 64 bit value. If the parent fiber is `main`, the fiber id returned is the equivalent of a `nullptr`.
 
 ## Fiber mutators
 ### set params
@@ -216,47 +227,48 @@ const char *fiber::name(const char *what=nullptr);
 ```
 Get and/or optionally set the fiber name. The `const char *` string will be truncated if it is longer than FIBERNAMELEN.
 
-### set params
+### set joinonexit
 ```c++
 fiber& fiber::set_joinonexit(bool set=false);
 ```
 Set the joinonexit flag on or off. Returns a reference to the current object.
 
-
+### order
 ```c++
-## Fiber settings and info
-### ctor
-```c++
-   fiber(fiber_base_ptr from) noexcept
-   fiber(fiber&& other) noexcept;
-   fiber& operator=(fiber&& other) noexcept;
-    fiber& set_joinonexit(bool set=true) noexcept;
-    fiber& set_params(const char *nm, int lo=99, bool jn=false) noexcept;
-   fiber& set_params(const std::string& nm, int lo=99, bool jn=false) noexcept;
-    void kill();
-  void resume();
-    void resume_if();
-
-   template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
-   void resume_with(Fn&& func, Args&&... args);
-
-   template<typename Fn>
-   void resume_with(Fn&& func);
-      void swap(fiber& other) noexcept;
-
-   static void sort() noexcept;
-   static const cvars& const_get_vars() noexcept;
-
-   bool joinable() const noexcept;
-   bool is_main() const noexcept;
-   bool is_detached() const noexcept;
-   bool is_suspended() const noexcept;
-   bool is_joinonexit() const noexcept;
-   bool is_dispatched() const noexcept;
-   explicit operator bool() const noexcept;
-   bool operator! () const noexcept;
-   const char *name(const char *what=nullptr) noexcept ;
-   int order(int ord=99) noexcept;
-   fiber_id get_id() const noexcept;
-   fiber_id get_pid() const noexcept;
+int fiber::order(int ord=99);
 ```
+Get/set the launch order. Return the current or new launch order.
+
+## Static Fiber methods
+### sort
+```c++
+void fiber::sort();
+```
+Performs a sort on the scheduler queue. Fibers are sorted by `launch_order`. Normally not required as this queue is sorted whenever a fiber is added.
+
+### get cvars
+```c++
+struct cvars
+{
+	std::set<fiber_base_ptr> _uniq, _det;
+	std::deque<fiber_base_ptr> _sched;
+	fiber_base_ptr _curr;
+	const fiber_base_ptr _main;
+	bool _term;
+	std::chrono::time_point<std::chrono::system_clock> _now;
+	std::bitset<static_cast<int>(global_fiber_flags::count)> _gflags;
+};
+
+const cvars& fiber::const_get_vars();
+```
+Obtain a `const&` to the internal context variable structure. This structure is a per-thread singleton and contains containers and flags used to manage all fibers within a thread. The members are as follows:
+| **Member** | **Type** | **Description** |
+--|--|--|--|--
+|`_uniq` | `std::set<fiber_base_ptr>` | is a unique set of all fibers in this thread; sorted by fiber_id |
+|`_det` | `std::set<fiber_base_ptr>` | is a unique set of all detached fibers in this thread; sorted by fiber_id |
+|`_sched` | `std::dequeue<fiber_base_ptr>` | is a queue all runnable fibers in this thread; the next scheduled fiber is at the top position|
+|`_curr` | `fiber_base_ptr` | is a pointer to the currently running fiber|
+|`_main` | `const fiber_base_ptr` | is a pointer to the main fiber|
+|`_term` | `bool` | when true, the fiber manager is terminating|
+|`_now` | `std::chrono::time_point` | the current time (used by `wait_until` and `wait_for`|
+|`_glags` | `std::bitset<global_fiber_flags::count>` | a set of system-wide flags |
