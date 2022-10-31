@@ -84,7 +84,7 @@ Destroy the fiber, releasing any resources (including the stack if allocated). N
 set (see `fiber::set_joinonexit()`), `fiber::join()` will be called before destruction.
 
 ## Fiber operations
-### join
+### `join`
 ```c++
 void fiber::join();
 ```
@@ -92,13 +92,13 @@ Suspend the current fiber and wait until the specified fiber has completed. If t
 then an exception is thrown. Unlike a thread, the current fiber is not actually suspended, but rather yields to any other fibers.
 When the current fiber is re-scheduled, it will recheck the specified fiber to join.
 
-### join_if
+### `join_if`
 ```c++
 void fiber::join_if();
 ```
 Same as `join()` but will check if the specified fiber is `joinable()`. If not, will just return rather than throw an exception.
 
-### detach
+### `detach`
 ```c++
 void fiber::detach();
 ```
@@ -106,20 +106,20 @@ Detach the specified fiber. The fiber will no longer be accessible or identifiab
 At this point, the fiber is undetached and runs until completion. Detached fibers are not destroyed until thread termination.
 If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or `is_dispatched()` an exception is thrown.
 
-### suspend
+### `suspend`
 ```c++
 void fiber::suspend();
 ```
 Suspend the current fiber. The current fiber is not actually suspended, but rather yields to any other fibers.
 If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or `is_suspended()` an exception is thrown.
 
-### unsuspend
+### `unsuspend`
 ```c++
 void fiber::unsuspend();
 ```
 Unsuspend the current fiber.  If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or isn't suspended an exception is thrown.
 
-### kill
+### `kill`
 ```c++
 void fiber::kill();
 ```
@@ -127,20 +127,20 @@ Marks the specified fiber as finished. The fiber will no longer be scheduled and
 you can set the global fiber flag `global_fiber_flags::retain` with `fibers::set_flag(global_fiber_flags::retain)`. The fiber will be removed when the thread terminates.
 If the specified fiber is not `joinable()` or the fiber is `is_detached()` an exception is thrown.
 
-### resume
+### `resume`
 ```c++
 void fiber::resume();
 ```
 Resume the specified fiber. This has the same effect as if the specified fiber was promoted in the round-robin queue to be the next scheduled fiber to run.
 If the specified fiber is not `joinable()` or the current fiber is the same fiber as the resuming fiber or the fiber is `is_detached()` an exception is thrown.
 
-### resume_if
+### `resume_if`
 ```c++
 void fiber::resume_if();
 ```
 Same as `resume()` but will check if the specified fiber is `joinable()`. If not, will just return rather than throw an exception.
 
-### resume_with
+### `resume_with`
 ```c++
 template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
 void resume_with(Fn&& func, Args&&... args);
@@ -152,68 +152,68 @@ Resume the specified fiber but replace the callable object with the object provi
 Any parameters that were given to the original fiber remain. This method provides a compatible `continuation` method.
 
 ## Fiber accessors
-### joinable
+### `joinable`
 ```c++
 bool fiber::joinable();
 ```
 Returns `true` if the specified fiber is joinable. In this context, joinable means not finished.
 
-### operator bool
+### `operator bool`
 ```c++
 operator bool();
 ```
 Returns `true` if the specified fiber is joinable. In this context, joinable means not finished.
 
-### operator!
+### `operator!`
 ```c++
 operator! ();
 ```
 Returns `false` if the specified fiber is joinable. In this context, joinable means not finished.
 
-### is main
+### `is_main`
 ```c++
 bool fiber::is_main();
 ```
 Returns `true` if the specified fiber is the main fiber. The main fiber is the parent thread that created the first fiber in the current thread. It is immutable, cannot be killed or suspended.
 
-### is detached
+### `is_detached`
 ```c++
 bool fiber::is_detached();
 ```
 Returns `true` if the specified fiber is detached.
 
-### is suspended
+### `is_suspended`
 ```c++
 bool fiber::is_suspended();
 ```
 Returns `true` if the specified fiber is suspended.
 
-### is joinonexit
+### `is_joinonexit`
 ```c++
 bool fiber::is_joinonexit();
 ```
 Returns `true` if the specified fiber has the `joinonexit` flag set.
 
-### is dispatched
+### `is_dispatched`
 ```c++
 bool fiber::is_dispatched();
 ```
 Returns `true` if the specified fiber is the `dispatched` flag set. The dispatched flag mean the fiber will execute as soon as it is constructed.
 
-### fiber id
+### `get_id`
 ```c++
 fiber_id fiber::get_id();
 ```
 Returns a unique id representing this fiber. The fiber id is a 64 bit value.
 
-### parent fiber id
+### `get_pid`
 ```c++
 fiber_id fiber::get_pid();
 ```
 Returns a unique id representing the parent fiber. The fiber id is a 64 bit value. If the parent fiber is `main`, the fiber id returned is the equivalent of a `nullptr`.
 
 ## Fiber mutators
-### set params
+### `set_params`
 ```c++
 fiber& fiber::set_params(const char *nm, int lo=99, bool jn=false);
 fiber& fiber::set_params(const std::string& nm, int lo=99, bool jn=false);
@@ -221,42 +221,42 @@ fiber& fiber::set_params(const std::string& nm, int lo=99, bool jn=false);
 Optionally set the fiber name, launch order and joinonexit flag. These parameters can be set anytime during the life of a fiber.
 Returns a reference to the current object.
 
-### name
+### `name`
 ```c++
 const char *fiber::name(const char *what=nullptr);
 ```
 Get and/or optionally set the fiber name. The `const char *` string will be truncated if it is longer than FIBERNAMELEN.
 
-### set joinonexit
+### `set_joinonexit`
 ```c++
 fiber& fiber::set_joinonexit(bool set=false);
 ```
 Set the joinonexit flag on or off. Returns a reference to the current object.
 
-### order
+### `order`
 ```c++
 int fiber::order(int ord=99);
 ```
 Get/set the launch order. Return the current or new launch order.
 
 ## Static Fiber methods
-### sort
+### `sort`
 ```c++
 void fiber::sort();
 ```
 Performs a sort on the scheduler queue. Fibers are sorted by `launch_order`. Normally not required as this queue is sorted whenever a fiber is added.
 
-### get cvars
+### `const_get_vars`
 ```c++
 struct cvars
 {
-	std::set<fiber_base_ptr> _uniq, _det;
-	std::deque<fiber_base_ptr> _sched;
-	fiber_base_ptr _curr;
-	const fiber_base_ptr _main;
-	bool _term;
-	std::chrono::time_point<std::chrono::system_clock> _now;
-	std::bitset<static_cast<int>(global_fiber_flags::count)> _gflags;
+   std::set<fiber_base_ptr> _uniq, _det;
+   std::deque<fiber_base_ptr> _sched;
+   fiber_base_ptr _curr;
+   const fiber_base_ptr _main;
+   bool _term;
+   std::chrono::time_point<std::chrono::system_clock> _now;
+   std::bitset<static_cast<int>(global_fiber_flags::count)> _gflags;
 };
 
 const cvars& fiber::const_get_vars();
@@ -270,5 +270,5 @@ Obtain a `const&` to the internal context variable structure. This structure is 
 |`_curr` | `fiber_base_ptr` | is a pointer to the currently running fiber|
 |`_main` | `const fiber_base_ptr` | is a pointer to the main fiber|
 |`_term` | `bool` | when true, the fiber manager is terminating|
-|`_now` | `std::chrono::time_point` | the current time (used by `wait_until` and `wait_for`|
+|`_now` | `std::chrono::time_point` | the current time (used by `wait_until` and `wait_for`)|
 |`_glags` | `std::bitset<global_fiber_flags::count>` | a set of system-wide flags |
