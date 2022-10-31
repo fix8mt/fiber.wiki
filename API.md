@@ -58,11 +58,18 @@ This is the default. The stack is allocated on the heap, aligned on a 256 (0xff)
 The stack is allocated from an anonymous private memory mapped region. The memory is default page aligned.
 
 ##### `stack_type::placement`
-The stack is allocated from a user supplied pointer to memory. The user is responible for allocating and/or destroying this memory.
+The stack is allocated from a user supplied pointer to memory. The user is responible for allocating and/or destroying this memory. This stack class takes a pointer to your memory
+as a parameter.
+
+You can use the supplied `fiber::make_stack` to create your stack pointer:
+```c++
+template<stack_type type, typename... Args>
+constexpr f8_stack_ptr make_stack(Args&&... args);
+```
 
 ### dtor
 ```c++
-~fiber();
+fiber::~fiber();
 ```
 
 Destroy the fiber, releasing any resources (including the stack if allocated). Note that if the fiber is joinable and is not in a detached state, `std::terminate` will be called. However if the fiber flag `joinonexit` has been
@@ -71,7 +78,7 @@ set (see `fiber::set_joinonexit()`), `fiber::join()` will be called before destr
 ## Fiber operations
 ### join
 ```c++
-void join();
+void fiber::join();
 ```
 Suspend the current fiber and wait until the specified fiber has completed. If the specified fiber is not `joinable()` or the current fiber is the same fiber as the joining fiber
 then an exception is thrown. Unlike a thread, the current fiber is not actually suspended, but rather yields to any other fibers.
@@ -79,13 +86,13 @@ When the current fiber is re-scheduled, it will recheck the specified fiber to j
 
 ### join_if
 ```c++
-void join_if();
+void fiber::join_if();
 ```
 Same as `join()` but will check if the specified fiber is `joinable()`. If not, will just return rather than throw an exception.
 
 ### detach
 ```c++
-void detach();
+void fiber::detach();
 ```
 Detach the specified fiber. The fiber will no longer be accessible or identifiable from its `fiber_id`. Detached fibers will not be scheduled until the current thread terminates.
 At this point, the fiber is undetached and runs until completion. Detached fibers are not destroyed until thread termination.
@@ -93,24 +100,46 @@ If the specified fiber is not `joinable()` or the fiber is already `is_detached(
 
 ### suspend
 ```c++
-void suspend();
+void fiber::suspend();
 ```
 Suspend the current fiber. The current fiber is not actually suspended, but rather yields to any other fibers.
 If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or `is_suspended()` an exception is thrown.
 
 ### unsuspend
 ```c++
-void unsuspend();
+void fiber::unsuspend();
 ```
 Unsuspend the current fiber.  If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or isn't suspended an exception is thrown.
 
 ### kill
 ```c++
-void kill();
+void fiber::kill();
 ```
-Marks the specified fiber as finished. The fiber will no longer be scheduled. <F5>
-At this point, the fiber is undetached and runs until completion. Detached fibers are not destroyed until thread termination.
-If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or `is_dispatched()` an exception is thrown.
+Marks the specified fiber as finished. The fiber will no longer be scheduled and will be removed shortly. If you want the fiber to be retained
+you can set the global fiber flag `global_fiber_flags::retain` with `fibers::set_flag(global_fiber_flags::retain)`. The fiber will be removed when the thread terminates.
+If the specified fiber is not `joinable()` or the fiber is `is_detached()` an exception is thrown.
+
+### resume
+```c++
+void fiber::resume();
+```
+Resume the specified fiber. This has the same effect as if the specified fiber was promoted in the round-robin queue to be the next scheduled fiber to run.
+If the specified fiber is not `joinable()` or the current fiber is the same fiber as the resuming fiber or the fiber is `is_detached()` an exception is thrown.
+
+### resume_if
+```c++
+void fiber::resume_if();
+```
+Same as `resume()` but will check if the specified fiber is `joinable()`. If not, will just return rather than throw an exception.
+
+### resume_with
+```c++
+template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
+void resume_with(Fn&& func, Args&&... args);
+```
+Resume the specified fiber but replace the callable object with the object provided. The new callable object has the same signature as the ctor (1) above. Any parameters that were
+given to the original fiber remain. This method provides a compatible `continuation` method.
+
 
 
 ```c++
