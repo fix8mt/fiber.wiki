@@ -58,7 +58,7 @@ This is the default. The stack is allocated on the heap, aligned on a 256 (0xff)
 The stack is allocated from an anonymous private memory mapped region. The memory is default page aligned.
 
 ##### `stack_type::placement`
-The stack is allocated from a user supplied pointer to memory. The user is responible for allocating and/or destroying this memory. This stack class takes a pointer to your memory
+The stack is allocated from a user supplied pointer to memory. The user is responsible for allocating and/or destroying this memory. This stack class takes a pointer to your memory
 as a parameter.
 
 You can use the supplied `fiber::make_stack` to create your stack pointer:
@@ -66,6 +66,8 @@ You can use the supplied `fiber::make_stack` to create your stack pointer:
 template<stack_type type, typename... Args>
 constexpr f8_stack_ptr make_stack(Args&&... args);
 ```
+
+See `f8fibertest19.cpp` for an example using different stack types.
 
 ### dtor
 ```c++
@@ -136,10 +138,89 @@ Same as `resume()` but will check if the specified fiber is `joinable()`. If not
 ```c++
 template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
 void resume_with(Fn&& func, Args&&... args);
-```
-Resume the specified fiber but replace the callable object with the object provided. The new callable object has the same signature as the ctor (1) above. Any parameters that were
-given to the original fiber remain. This method provides a compatible `continuation` method.
 
+template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
+void resume_with(Fn&& func, Args&&... args);
+```
+Resume the specified fiber but replace the callable object with the object provided. The new callable object has the same signature as the ctor (1) and (3) above.
+Any parameters that were given to the original fiber remain. This method provides a compatible `continuation` method.
+
+## Fiber accessors
+### joinable
+```c++
+bool fiber::joinable();
+```
+Returns `true` if the specified fiber is joinable. In this context, joinable means not finished.
+
+### operator bool
+```c++
+operator bool();
+```
+Returns `true` if the specified fiber is joinable. In this context, joinable means not finished.
+
+### operator!
+```c++
+operator! ();
+```
+Returns `false` if the specified fiber is joinable. In this context, joinable means not finished.
+
+### is main
+```c++
+bool fiber::is_main();
+```
+Returns `true` if the specified fiber is the main fiber. The main fiber is the parent thread that created the first fiber in the current thread. It is immutable, cannot be killed or suspended.
+
+### is detached
+```c++
+bool fiber::is_detached();
+```
+Returns `true` if the specified fiber is detached.
+
+### is suspended
+```c++
+bool fiber::is_suspended();
+```
+Returns `true` if the specified fiber is suspended.
+
+### is joinonexit
+```c++
+bool fiber::is_joinonexit();
+```
+Returns `true` if the specified fiber has the `joinonexit` flag set.
+
+### is dispatched
+```c++
+bool fiber::is_dispatched();
+```
+Returns `true` if the specified fiber is the `dispatched` flag set. The dispatched flag mean the fiber will execute as soon as it is constructed.
+
+### is main
+```c++
+bool fiber::is_main();
+```
+Returns `true` if the specified fiber is the main fiber. The main fiber is the parent thread that created the first fiber in the current thread. It is immutable, cannot be killed or suspended.
+
+
+## Fiber mutators
+### set params
+```c++
+fiber& fiber::set_params(const char *nm, int lo=99, bool jn=false);
+fiber& fiber::set_params(const std::string& nm, int lo=99, bool jn=false);
+```
+Optionally set the fiber name, launch order and joinonexit flag. These parameters can be set anytime during the life of a fiber.
+Returns a reference to the current object.
+
+### name
+```c++
+const char *fiber::name(const char *what=nullptr);
+```
+Get and/or optionally set the fiber name. The `const char *` string will be truncated if it is longer than FIBERNAMELEN.
+
+### set params
+```c++
+fiber& fiber::set_joinonexit(bool set=false);
+```
+Set the joinonexit flag on or off. Returns a reference to the current object.
 
 
 ```c++
@@ -165,6 +246,7 @@ given to the original fiber remain. This method provides a compatible `continuat
 
    static void sort() noexcept;
    static const cvars& const_get_vars() noexcept;
+
    bool joinable() const noexcept;
    bool is_main() const noexcept;
    bool is_detached() const noexcept;
