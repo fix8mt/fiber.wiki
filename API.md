@@ -3,31 +3,29 @@
 ### ctor
 ```c++
 template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
-fiber(Fn&& func, Args&&... args)
-	: fiber({}, std::bind(std::forward<Fn>(func), std::forward<Args>(args)...));                  (1)
+fiber(Fn&& func, Args&&... args);                                    (1)
 
 template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
-fiber(fiber_params&& params, Fn&& func, Args&&... args)
-	: fiber(std::move(params), std::bind(std::forward<Fn>(func), std::forward<Args>(args)...));   (2)
+fiber(fiber_params&& params, Fn&& func, Args&&... args);             (2)
 
 template<typename Fn>
-fiber(Fn&& func) : fiber({}, std::forward<Fn>(func));                                            (3)
+fiber(Fn&& func);                                                    (3)
 
 template<typename Fn>
-fiber(fiber_params&& params, Fn&& func);                                                         (4)
+fiber(fiber_params&& params, Fn&& func);                             (4)
 ```
 
-Create a `fiber` from a runnable object with optional `fiber_params`. Note that bye default the fiber does not execute immediately unless the launch policy is specified in the `fiber_params` object as `launch::dispatch`.
+Create a `fiber` from a callable object with optional `fiber_params`. Note that by default the fiber does not execute immediately unless the launch policy is specified in the `fiber_params` object as `launch::dispatch`.
 
-1. Construct fiber a with given runnable object that is not a `std::bind` expression. This allows you to pass the runnable object and any arguments directly. Arguments will be perfectly forwarded to the fiber.
-1. Construct fiber a with a `fiber_params` object and a given runnable object that is not a `std::bind` expression. This allows you to pass the runnable object and any arguments directly. Arguments will be perfectly forwarded to the fiber.
-1. Construct fiber a with a runnable object that takes no parameters or is a `std::bind` expression.
-1. Construct fiber a with a `fiber_params` object and a given runnable object that takes no parameters or is a `std::bind` expression.
+1. Construct fiber a with given callable object that is not a `std::bind` expression. This allows you to pass the callable object and any arguments directly. Arguments will be perfectly forwarded to the fiber.
+1. Construct fiber a with a `fiber_params` object and a given callable object that is not a `std::bind` expression. This allows you to pass the callable object and any arguments directly. Arguments will be perfectly forwarded to the fiber.
+1. Construct fiber a with a callable object that takes no parameters or is a `std::bind` expression.
+1. Construct fiber a with a `fiber_params` object and a given callable object that takes no parameters or is a `std::bind` expression.
 
 #### Using `fiber_params`
 This simple object is used to pass parameters to the `fiber` constructor. You can use aggregate member initialisation to selectively set the values (as long as they are in the order given below).
 ```c++
-struct alignas(16) fiber_params final
+struct fiber_params
 {
    int launch_order{99};
    const char name[FIBERNAMELEN]{};
@@ -43,7 +41,7 @@ struct alignas(16) fiber_params final
 `launch_order` | `int` | where there is more than one active fiber, the launch order (0=first) | 99 | `{.launch_order=1[,...]}`
 `name` | `char[]` | the name for this fiber; must be a constexpr; max length is FIBERNAMELEN | (empty) | `{.name="first"[,...]}`
 `join` | `bool` | when true, the fiber will join if joinable on destruction | false | `{.join=true[,...]}`
-`stacksz` | `size_t` | size in bytes of the stack to allocate; depending on type should be a 16 byte or page aligned value| SIGSTKSZ | `{.stacksz=65535[,...]}`
+`stacksz` | `size_t` | size in bytes of the stack to allocate; depending on type should be a 16 byte or page aligned value| `SIGSTKSZ` | `{.stacksz=65535[,...]}`
 `policy` | `launch::policy` | if `launch::dispatch` fiber will launch on construction; default launches after first `yield` depending on order| `launch::post` | `{.policy=launch::dispatch[,...]}`
 `stack` | `f8_stack_ptr` | An `f8_stack` object (`std::unique_ptr<f8_stack>`); see `f8_stack` below| `stack_type::heap` | `{..stack=make_stack<stack_type::mapped>()[,...]}`
 
@@ -68,9 +66,31 @@ The stack is allocated from a user supplied pointer to memory. The user is respo
 ```
 
 ```c++
-Destroy the fiber, releasing any resources (inlucing the stack if alloacted). Note that if the fiber is joinable and is not in a detached state, `std::terminate` will be called. However if the fiber flag `joinonexit` has been
+Destroy the fiber, releasing any resources (including the stack if allocated). Note that if the fiber is joinable and is not in a detached state, `std::terminate` will be called. However if the fiber flag `joinonexit` has been
 set (see `fiber::set_joinonexit()`), `fiber::join()` will be called before destruction.
 
+## Fiber operations
+### join
+Suspend the current fiber and wait until the specified fiber has completed. If the specified fiber is not `joinable()` or the current fiber is the same fiber as the joining fiber
+then an exception is thrown. Unlike a thread, the current fiber is not actually suspended, but rather yields to any other fibers.
+When the current fiber is re-scheduled, it will recheck the specified fiber to join.
+
+### join_if
+Same as `join()` but will check if the specified fiber is `joinable()`. If not, will just return rather than throw an exception.
+
+### detach
+Detach the specified fiber. The fiber will no longer be accessible or identifiabe from its `fiber_id`. Detached fibers will not be scheduled until the current thread terminates.
+At this point, the fiber is undetached and runs until completion. Detached fibers are not destroyed until thread termination.
+If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or `is_dispatched()` an exception is thrown.
+
+### suspend
+Same as `join()` but will check if the specified fiber is `joinable()`. If not, will just return rather than throw an exception.
+
+
+```c++
+## Fiber settings and info
+### ctor
+```c++
    fiber(fiber_base_ptr from) noexcept
    fiber(fiber&& other) noexcept;
    fiber& operator=(fiber&& other) noexcept;
