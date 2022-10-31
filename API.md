@@ -38,9 +38,9 @@ struct fiber_params
 ```
 | Member | Type | Description | Default | Example |
 --|--|--|--|--
-`launch_order` | `int` | where there is more than one active fiber, the launch order (0=first) | 99 | `{.launch_order=1[,...]}`
+`launch_order` | `int` | where there is more than one active fiber, the launch order (0=first) | `99` | `{.launch_order=1[,...]}`
 `name` | `char[]` | the name for this fiber; must be a constexpr; max length is FIBERNAMELEN | (empty) | `{.name="first"[,...]}`
-`join` | `bool` | when true, the fiber will join if joinable on destruction | false | `{.join=true[,...]}`
+`join` | `bool` | when true, the fiber will join if joinable on destruction | `false` | `{.join=true[,...]}`
 `stacksz` | `size_t` | size in bytes of the stack to allocate; depending on type should be a 16 byte or page aligned value| `SIGSTKSZ` | `{.stacksz=65535[,...]}`
 `policy` | `launch::policy` | if `launch::dispatch` fiber will launch on construction; default launches after first `yield` depending on order| `launch::post` | `{.policy=launch::dispatch[,...]}`
 `stack` | `f8_stack_ptr` | An `f8_stack` object (`std::unique_ptr<f8_stack>`); see `f8_stack` below| `stack_type::heap` | `{..stack=make_stack<stack_type::mapped>()[,...]}`
@@ -70,20 +70,47 @@ set (see `fiber::set_joinonexit()`), `fiber::join()` will be called before destr
 
 ## Fiber operations
 ### join
+```c++
+void join();
+```
 Suspend the current fiber and wait until the specified fiber has completed. If the specified fiber is not `joinable()` or the current fiber is the same fiber as the joining fiber
 then an exception is thrown. Unlike a thread, the current fiber is not actually suspended, but rather yields to any other fibers.
 When the current fiber is re-scheduled, it will recheck the specified fiber to join.
 
 ### join_if
+```c++
+void join_if();
+```
 Same as `join()` but will check if the specified fiber is `joinable()`. If not, will just return rather than throw an exception.
 
 ### detach
-Detach the specified fiber. The fiber will no longer be accessible or identifiabe from its `fiber_id`. Detached fibers will not be scheduled until the current thread terminates.
+```c++
+void detach();
+```
+Detach the specified fiber. The fiber will no longer be accessible or identifiable from its `fiber_id`. Detached fibers will not be scheduled until the current thread terminates.
 At this point, the fiber is undetached and runs until completion. Detached fibers are not destroyed until thread termination.
 If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or `is_dispatched()` an exception is thrown.
 
 ### suspend
-Same as `join()` but will check if the specified fiber is `joinable()`. If not, will just return rather than throw an exception.
+```c++
+void suspend();
+```
+Suspend the current fiber. The current fiber is not actually suspended, but rather yields to any other fibers.
+If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or `is_suspended()` an exception is thrown.
+
+### unsuspend
+```c++
+void unsuspend();
+```
+Unsuspend the current fiber.  If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or isn't suspended an exception is thrown.
+
+### kill
+```c++
+void kill();
+```
+Marks the specified fiber as finished. The fiber will no longer be scheduled. <F5>
+At this point, the fiber is undetached and runs until completion. Detached fibers are not destroyed until thread termination.
+If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or `is_dispatched()` an exception is thrown.
 
 
 ```c++
@@ -96,11 +123,6 @@ Same as `join()` but will check if the specified fiber is `joinable()`. If not, 
     fiber& set_joinonexit(bool set=true) noexcept;
     fiber& set_params(const char *nm, int lo=99, bool jn=false) noexcept;
    fiber& set_params(const std::string& nm, int lo=99, bool jn=false) noexcept;
-    void join();
-     void join_if();
-      void detach();
-      void suspend();
-   void unsuspend()
     void kill();
   void resume();
     void resume_if();
