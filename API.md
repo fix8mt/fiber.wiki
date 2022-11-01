@@ -239,41 +239,7 @@ int fiber::order(int ord=99);
 ```
 Get/set the launch order. Return the current or new launch order.
 
-## 5. Static Fiber methods
-### `sort`
-```c++
-void fiber::sort();
-```
-Performs a sort on the scheduler queue. Fibers are sorted by `launch_order`. Normally not required as this queue is sorted whenever a fiber is added.
-
-### `const_get_vars`
-```c++
-struct cvars
-{
-   std::set<fiber_base_ptr> _uniq, _det;
-   std::deque<fiber_base_ptr> _sched;
-   fiber_base_ptr _curr;
-   const fiber_base_ptr _main;
-   bool _term;
-   std::chrono::time_point<std::chrono::system_clock> _now;
-   std::bitset<static_cast<int>(global_fiber_flags::count)> _gflags;
-};
-
-const cvars& fiber::const_get_vars();
-```
-Obtain a `const&` to the internal context variable structure. This structure is a per-thread singleton and contains containers and flags used to manage all fibers within a thread. The members are as follows:
-| **Member** | **Type** | **Description** |
---|--|--
-|`_uniq` | `std::set<fiber_base_ptr>` | is a unique set of all fibers in this thread; sorted by fiber_id |
-|`_det` | `std::set<fiber_base_ptr>` | is a unique set of all detached fibers in this thread; sorted by fiber_id |
-|`_sched` | `std::dequeue<fiber_base_ptr>` | is a queue all runnable fibers in this thread; the next scheduled fiber is at the top position|
-|`_curr` | `fiber_base_ptr` | is a pointer to the currently running fiber|
-|`_main` | `const fiber_base_ptr` | is a pointer to the main fiber|
-|`_term` | `bool` | when true, the fiber manager is terminating|
-|`_now` | `std::chrono::time_point` | the current time (used by `wait_until` and `wait_for`)|
-|`_glags` | `std::bitset<global_fiber_flags::count>` | a set of system-wide flags |
-
-## 6. `this_fiber` namespace
+## 5. `this_fiber` namespace
 The `this_fiber` namespace is defined within the `FIX8` namespace and provides static access to a number of functions that operate or refer to the current fiber within the context that is has been called.
 
 ### `yield`
@@ -329,4 +295,91 @@ void this_fiber::sleep_for(const std::chrono::duration<Rep, Period>& retime);
 ```
 Suspend the current fiber for the specifed `duration`. The current fiber is not actually suspended, but rather yields to any other fibers.
 If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or `is_suspended()` an exception is thrown.
+
+## 6. `fibers` namespace
+The `fibers` namespace is defined within the `FIX8` namespace and provides static access to a number of functions that operate or refer to all fibers within the current thread.
+
+### `kill_all`
+```c++
+int fibers::kill_all();
+```
+Mark all runnable (schedulable) fibers as finished (non-joinable). This excludes `main` and detached fibers. The number of killed fibers is returned. Any killed fiber will be marked for deletion.
+
+### `sort`
+```c++
+void fibers::sort();
+```
+Performs a sort on the scheduler queue. Fibers are sorted by `launch_order`. Normally not required as this queue is sorted whenever a fiber is added.
+
+### `const_get_vars`
+```c++
+struct cvars
+{
+   std::set<fiber_base_ptr> _uniq, _det;
+   std::deque<fiber_base_ptr> _sched;
+   fiber_base_ptr _curr;
+   const fiber_base_ptr _main;
+   bool _term;
+   std::chrono::time_point<std::chrono::system_clock> _now;
+   std::bitset<static_cast<int>(global_fiber_flags::count)> _gflags;
+};
+
+const cvars& fibers::const_get_vars();
+```
+Obtain a `const&` to the internal context variable structure. This structure is a per-thread singleton and contains containers and flags used to manage all fibers within a thread. The members are as follows:
+| **Member** | **Type** | **Description** |
+--|--|--
+|`_uniq` | `std::set<fiber_base_ptr>` | is a unique set of all fibers in this thread; sorted by fiber_id |
+|`_det` | `std::set<fiber_base_ptr>` | is a unique set of all detached fibers in this thread; sorted by fiber_id |
+|`_sched` | `std::dequeue<fiber_base_ptr>` | is a queue all runnable fibers in this thread; the next scheduled fiber is at the top position|
+|`_curr` | `fiber_base_ptr` | is a pointer to the currently running fiber|
+|`_main` | `const fiber_base_ptr` | is a pointer to the main fiber|
+|`_term` | `bool` | when true, the fiber manager is terminating|
+|`_now` | `std::chrono::time_point` | the current time (used by `wait_until` and `wait_for`)|
+|`_glags` | `std::bitset<global_fiber_flags::count>` | a set of system-wide flags |
+
+### `size`
+```c++
+int fibers::size();
+```
+Return the number of runnable (joinable) fibers in the current thread (excluding detached and suspended fibers).
+
+### `has_fibers`
+```c++
+bool fibers::has_fibers();
+```
+Returns `true` if there are runnable (joinable) fibers in the current thread (excluding detached and suspended fibers).
+
+### `set_flag`
+```c++
+void fibers::set_flag(global_fiber_flags flag);
+```
+Set the specified `flag`. These are as follows:
+
+| **flag** | **Default** | **Description** |
+--|--|--
+|`retain` | `false` | when set, retain fiber records for finished fibers; these are available for intrumentation purposes only |
+|`fairshare` | `false` | this is a reserved flag; a future fairshare scheduler may be implemented |
+|`showdetached` | `false` | when set, the built-in printer will list schedulable as well as detached fibers |
+
+### `reset_flag`
+```c++
+void fibers::reset_flag(global_fiber_flags flag);
+```
+Clear the specified `flag`.
+
+### `print`
+```c++
+void fibers::printstd::ostream& os=std::cout);
+```
+Print all schedulable fibers including the current fiber to the specified `ostream`. The following is an example output:
+
+```
+#      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz   flags ord name
+0    * 5696 NaF  9856     13 0x556bab3d9cd8 0x556bab3d7eb0     464     8192 _______  99 sub08
+1      5392 NaF  5696     12 0x7f4d0134be28 0x7f4d0134a000     464     8192 _______  99 sub12
+2      NaF  NaF  5392     13 0x7ffd3c31b538              0       0  8388608 m______  99 main
+3      9856 NaF  NaF      13 0x556bab3e2338 0x556bab3e0420     224     8192 _f_____  99 sub04
+```
+
 
