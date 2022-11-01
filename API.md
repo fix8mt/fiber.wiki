@@ -382,4 +382,31 @@ Print all schedulable fibers including the current fiber to the specified `ostre
 3      9856 NaF  NaF      13 0x556bab3e2338 0x556bab3e0420     224     8192 _f_____  99 sub04
 ```
 
+The columns are as follows:
 
+| **Name** | **Description** |
+--|--
+|`#` | The position of the fiber in the scheduler queue. `0` is the current (active) fiber, also marked with an `*`|
+|`fid | The unique `fiber_id of the fiber|
+|`pfid | The unique parent `fiber_id` of the fiber. Blank for `main`|
+|`prev | The previous running `fiber_id`|
+|`ctxs | The number of context switches this fiber has be scheduled to execute|
+|`stack ptr` | The address of the current stack pointer (`esp`)|
+|`stack alloc` | The address of the stack allocation (`0` for `main`)|
+|`depth` | The depth in bytes for the current stack (stack used)|
+|`stacksz` | The total size in bytes of the initial available stack|
+|`flags` | A representation of the internal fiber flags (see below)|
+|`ord` | The `launch_order` of this fiber; defaults to `99`|
+|`name` | The optional name of the fiber|
+
+Fiber flags:
+
+| **Flag** | **Description** |
+--|--
+|`m` | This is the `main` fiber
+|`f` | This fiber is finished (non-joinable)
+|`s` | This fiber is suspended
+|`p` | This fiber is dispatched
+|`d` | This fiber is detached
+|`n` | This fiber hasn't started
+|`j` | This fiber has joinonexit flag set
