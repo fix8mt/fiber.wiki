@@ -390,6 +390,7 @@ Print all schedulable fibers including the current fiber to the specified `ostre
 
 The columns are as follows:
 
+#### Print columns
 | **Name** | **Description** |
 --|--
 |`#` | The position of the fiber in the scheduler queue. `0` is the current (active) fiber, also marked with an `*`|
@@ -405,7 +406,7 @@ The columns are as follows:
 |`ord` | The `launch_order` of this fiber; defaults to `99`|
 |`name` | The optional name of the fiber|
 
-Fiber flags:
+#### Fiber flags
 
 | **Flag** | **Description** |
 --|--
@@ -426,6 +427,7 @@ Other help with launching multiple fibers.
 template<typename Fn, typename... Args>
 std::future<typename std::invoke_result_t<typename std::decay_t<Fn>,typename std::decay_t<Args>...>>
 async(Fn&& fn, Args... args);
+
 template<typename Fn, typename... Args>
 std::future<typename std::invoke_result_t<typename std::decay_t<Fn>,typename std::decay_t<Args>...>>
 async(fiber_params&& params, Fn&& fn, Args... args);
@@ -441,6 +443,7 @@ See `f8fibertest4.cpp` for an example using async.
 ```c++
 template<typename Fn, typename... Fns>
 constexpr void launch_all(Fn&& func, Fns&& ...funcs);
+
 template<typename Ps, typename Fn, typename... Fns>
 constexpr void launch_all_with_params(Ps&& params, Fn&& func, Fns&& ...funcs);
 ```
