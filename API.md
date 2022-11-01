@@ -98,8 +98,6 @@ std::string fiber_id::to_string();
 ```
 Populates a `std::string` with the same as above.
 
-##### `stack_type::heap`
-This is the default. The stack is allocated on the heap, aligned on a 256 (0xff) boundary.
 ## 2. Fiber operations
 ### `join`
 ```c++
