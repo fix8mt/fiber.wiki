@@ -83,6 +83,23 @@ fiber::~fiber();
 Destroy the fiber, releasing any resources (including the stack if allocated). Note that if the fiber is joinable and is not in a detached state, `std::terminate` will be called. However if the fiber flag `joinonexit` has been
 set (see `fiber::set_joinonexit()`), `fiber::join()` will be called before destruction.
 
+### `fiber_id`
+Represents a unique id for each fiber. The fiber id is a 64 bit value. `fiber_id` is used by `fiber`
+#### `operator<<`
+```c++
+template<typename charT, class traitsT>
+std::basic_ostream<charT, traitsT>& operator<<(std::basic_ostream<charT, traitsT>& os, const fiber_id& what);
+```
+Prints a human readable value to the given `ostream`. For invalid `fiber_id` prints `NaF`.
+#### `to_string`
+```c++
+template<typename charT, class traitsT>
+std::string fiber_id::to_string();
+```
+Populates a `std::string` with the same as above.
+
+##### `stack_type::heap`
+This is the default. The stack is allocated on the heap, aligned on a 256 (0xff) boundary.
 ## 2. Fiber operations
 ### `join`
 ```c++
@@ -361,6 +378,7 @@ Returns `true` if there are runnable (joinable) fibers in the current thread (ex
 void fibers::set_flag(global_fiber_flags flag);
 ```
 Set the specified `flag`. These are as follows:
+#### Global flags
 
 | **flag** | **Default** | **Description** |
 --|--|--
@@ -447,4 +465,5 @@ constexpr void launch_all(Fn&& func, Fns&& ...funcs);
 template<typename Ps, typename Fn, typename... Fns>
 constexpr void launch_all_with_params(Ps&& params, Fn&& func, Fns&& ...funcs);
 ```
+Launch the provided fibers. The first version launches each fiber (use `std::bind` to bind arguments). The second version allows you to provide a `fiber_params` object for each fiber.
 See `f8fibertest12.cpp` for an example using `launch_all` and `launch_all_with_params`.
