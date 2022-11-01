@@ -212,6 +212,12 @@ fiber_id fiber::get_pid();
 ```
 Returns a unique id representing the parent fiber. The fiber id is a 64 bit value. If the parent fiber is `main`, the fiber id returned is the equivalent of a `nullptr`.
 
+### `get_prev_id`
+```c++
+fiber_id fiber::get_prev_id();
+```
+Returns a unique id representing the previously executing fiber. The fiber id is a 64 bit value.
+
 ## 4. Fiber mutators
 ### `set_params`
 ```c++
@@ -239,7 +245,7 @@ int fiber::order(int ord=99);
 ```
 Get/set the launch order. Return the current or new launch order.
 
-## 5. `this_fiber` namespace
+## 5. Namespace "`this_fiber`"
 The `this_fiber` namespace is defined within the `FIX8` namespace and provides static access to a number of functions that operate or refer to the current fiber within the context that is has been called.
 
 ### `yield`
@@ -296,7 +302,7 @@ void this_fiber::sleep_for(const std::chrono::duration<Rep, Period>& retime);
 Suspend the current fiber for the specifed `duration`. The current fiber is not actually suspended, but rather yields to any other fibers.
 If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or `is_suspended()` an exception is thrown.
 
-## 6. `fibers` namespace
+## 6. Namespace "`fibers`"
 The `fibers` namespace is defined within the `FIX8` namespace and provides static access to a number of functions that operate or refer to all fibers within the current thread.
 
 ### `kill_all`
@@ -370,7 +376,7 @@ Clear the specified `flag`.
 
 ### `print`
 ```c++
-void fibers::printstd::ostream& os=std::cout);
+void fibers::print(std::ostream& os=std::cout);
 ```
 Print all schedulable fibers including the current fiber to the specified `ostream`. The following is an example output:
 
@@ -387,12 +393,12 @@ The columns are as follows:
 | **Name** | **Description** |
 --|--
 |`#` | The position of the fiber in the scheduler queue. `0` is the current (active) fiber, also marked with an `*`|
-|`fid | The unique `fiber_id of the fiber|
-|`pfid | The unique parent `fiber_id` of the fiber. Blank for `main`|
-|`prev | The previous running `fiber_id`|
-|`ctxs | The number of context switches this fiber has be scheduled to execute|
+|`fid` | The unique `fiber_id of the fiber|
+|`pfid` | The unique parent `fiber_id` of the fiber. Blank for `main`|
+|`prev` | The previous running `fiber_id`|
+|`ctxs` | The number of context switches this fiber has be scheduled to execute|
 |`stack ptr` | The address of the current stack pointer (`esp`)|
-|`stack alloc` | The address of the stack allocation (`0` for `main`)|
+|`stack alloc` | The address of the allocated stack (`0` for `main`)|
 |`depth` | The depth in bytes for the current stack (stack used)|
 |`stacksz` | The total size in bytes of the initial available stack|
 |`flags` | A representation of the internal fiber flags (see below)|
