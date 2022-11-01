@@ -413,6 +413,35 @@ Fiber flags:
 |`f` | This fiber is finished (non-joinable)
 |`s` | This fiber is suspended
 |`p` | This fiber is dispatched
-|`d` | This fiber is detached
+|`d` | This fiber is detached (see `showdetached` flag above)
 |`n` | This fiber hasn't started
-|`j` | This fiber has joinonexit flag set
+|`j` | This fiber has `joinonexit` flag set
+
+## 7. Helper functions
+Within the `FIX8` namespace a number of helper functions are available. Some provide the necessary glue so that `fiber` will work with `std::future, std::promise, std::packaged_task`.
+Other help with launching multiple fibers.
+
+### `async`
+```c++
+template<typename Fn, typename... Args>
+std::future<typename std::invoke_result_t<typename std::decay_t<Fn>,typename std::decay_t<Args>...>>
+async(Fn&& fn, Args... args);
+template<typename Fn, typename... Args>
+std::future<typename std::invoke_result_t<typename std::decay_t<Fn>,typename std::decay_t<Args>...>>
+async(fiber_params&& params, Fn&& fn, Args... args);
+```
+The function template async runs the function fn asynchronously (either in a separate fiber or in the current fiber) and returns a std::future that will eventually hold the result of that function call.
+The first version runs the function with arguments. The second version runs the function with a `fiber_params` object and arguments.
+By default, the fiber is run with the policy `launch::post` meaning it runs when another fiber yields to it. To run the fiber immediately, set the launch policy to `launch::dispatch`.
+See `fiber_params` above.
+
+See `f8fibertest4.cpp` for an example using async.
+
+### `launch_all` and `launch_all_with_params`
+```c++
+template<typename Fn, typename... Fns>
+constexpr void launch_all(Fn&& func, Fns&& ...funcs);
+template<typename Ps, typename Fn, typename... Fns>
+constexpr void launch_all_with_params(Ps&& params, Fn&& func, Fns&& ...funcs);
+```
+See `f8fibertest12.cpp` for an example using `launch_all` and `launch_all_with_params`.
