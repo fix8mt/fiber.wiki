@@ -6,6 +6,7 @@ there are a few additional examples showcasing the `fiber_monitor` desribed on t
 ## f8fibertest.cpp
 This program creates 6 fibers:
 | **Var** | **Type** | **Description** | **Parameters** |
+--|--|--|--
 | sub_co | function | Creates fiber with stacksz=2048 calling function `void doit(int arg)` | 3 |
 | sub_co1 | member function | Creates fiber with stacksz=16384 calling `void foo::sub2()` | sub2 calls `doit(4)` |
 | sub_co2 | member function | Creates fiber with stacksz=32768 calling `void foo::sub(int arg)` | 5 |
