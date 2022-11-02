@@ -1,0 +1,467 @@
+
+## 1. Fiber construction, destruction
+### ctor
+```c++
+template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
+fiber(Fn&& func, Args&&... args);                                    (1)
+
+template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
+fiber(fiber_params&& params, Fn&& func, Args&&... args);             (2)
+
+template<typename Fn>
+fiber(Fn&& func);                                                    (3)
+
+template<typename Fn>
+fiber(fiber_params&& params, Fn&& func);                             (4)
+
+fiber(fiber&& other);                                                (5)
+
+fiber(fiber_base_ptr from);                                          (6)
+```
+
+Create a `fiber` from a callable object with optional `fiber_params`. Note that by default the fiber does not execute immediately unless the launch policy is specified in the `fiber_params` object as `launch::dispatch`.
+
+1. Construct fiber a with given callable object that is not a `std::bind` expression. This allows you to pass the callable object and any arguments directly. Arguments will be perfectly forwarded to the fiber.
+1. Construct fiber a with a `fiber_params` object and a given callable object that is not a `std::bind` expression. This allows you to pass the callable object and any arguments directly. Arguments will be perfectly forwarded to the fiber.
+1. Construct fiber a with a callable object that takes no parameters or is a `std::bind` expression.
+1. Construct fiber a with a `fiber_params` object and a given callable object that takes no parameters or is a `std::bind` expression.
+1. Construct fiber from another fiber with an rvalue reference (move). The other fiber is no longer valid after the move.
+1. Construct fiber from a `fiber_base (std::shared_ptr<fiber_base>)`.
+
+#### Using `fiber_params`
+This simple object is used to pass parameters to the `fiber` constructor. You can use aggregate member initialisation to selectively set the values (as long as they are in the order given below).
+```c++
+struct fiber_params
+{
+   int launch_order{99};
+   const char name[FIBERNAMELEN]{};
+   bool join{};
+   // these next values can't be modified once the fiber has been created
+   const size_t stacksz{SIGSTKSZ};
+   const launch policy{launch::post};
+   f8_stack_ptr stack{make_stack<stack_type::heap>()};
+};
+```
+| **Member** | **Type** | **Description** | **Default** | **Example** |
+--|--|--|--|--
+|`launch_order` | `int` | where there is more than one active fiber, the launch order (0=first) | `99` | `{.launch_order=1[,...]}`|
+|`name` | `char[]` | the name for this fiber; must be a constexpr; max length is FIBERNAMELEN | (empty) | `{.name="first"[,...]}`|
+|`join` | `bool` | when true, the fiber will join if joinable on destruction | `false` | `{.join=true[,...]}`|
+|`stacksz` | `size_t` | size in bytes of the stack to allocate; depending on type should be a 16 byte or page aligned value| `SIGSTKSZ` | `{.stacksz=65535[,...]}`|
+|`policy` | `launch::policy` | if `launch::dispatch` fiber will launch on construction; default launches after first `yield` depending on order| `launch::post` | `{.policy=launch::dispatch[,...]}`|
+|`stack` | `f8_stack_ptr` | An `f8_stack` object (`std::unique_ptr<f8_stack>`); see `f8_stack` below| `stack_type::heap` | `{..stack=make_stack<stack_type::mapped>()[,...]}`|
+
+#### Using `f8_stack`
+By default, `fiber` will use a heap based stack (`stack_type::heap`) of the default `stacksz`. You can specify alternative stack types (currently heap, mapped or placement).
+```c++
+enum class stack_type { heap, mapped, placement };
+```
+
+##### `stack_type::heap`
+This is the default. The stack is allocated on the heap, aligned on a 256 (0xff) boundary.
+
+##### `stack_type::mapped`
+The stack is allocated from an anonymous private memory mapped region. The memory is default page aligned.
+
+##### `stack_type::placement`
+The stack is allocated from a user supplied pointer to memory. The user is responsible for allocating and/or destroying this memory. This stack class takes a pointer to your memory
+as a parameter.
+
+You can use the supplied `fiber::make_stack` to create your stack pointer:
+```c++
+template<stack_type type, typename... Args>
+constexpr f8_stack_ptr make_stack(Args&&... args);
+```
+
+See `f8fibertest19.cpp` for an example using different stack types.
+
+### `fiber_id`
+Represents a unique id for each fiber. The fiber id is a 64 bit value. `fiber_id` is used by `fiber`
+#### `operator<<`
+```c++
+template<typename charT, class traitsT>
+std::basic_ostream<charT, traitsT>& operator<<(std::basic_ostream<charT, traitsT>& os, const fiber_id& what);
+```
+Prints a human readable value to the given `ostream`. For invalid `fiber_id` prints `NaF`.
+#### `to_string`
+```c++
+template<typename charT, class traitsT>
+std::string fiber_id::to_string();
+```
+Populates a `std::string` with the same as above.
+
+### dtor
+```c++
+fiber::~fiber();
+```
+
+Destroy the fiber, releasing any resources (including the stack if allocated). Note that if the fiber is joinable and is not in a detached state, `std::terminate` will be called. However if the fiber flag `joinonexit` has been
+set (see `fiber::set_joinonexit()`), `fiber::join()` will be called before destruction.
+
+## 2. Fiber operations
+### `join`
+```c++
+void fiber::join();
+```
+Suspend the current fiber and wait until the specified fiber has completed. If the specified fiber is not `joinable()` or the current fiber is the same fiber as the joining fiber
+then an exception is thrown. Unlike a thread, the current fiber is not actually suspended, but rather yields to any other fibers.
+When the current fiber is re-scheduled, it will recheck the specified fiber to join.
+
+### `join_if`
+```c++
+void fiber::join_if();
+```
+Same as `join()` but will check if the specified fiber is `joinable()`. If not, will just return rather than throw an exception.
+
+### `detach`
+```c++
+void fiber::detach();
+```
+Detach the specified fiber. The fiber will no longer be accessible or identifiable from its `fiber_id`. Detached fibers will not be scheduled until the current thread terminates.
+At this point, the fiber is undetached and runs until completion. Detached fibers are not destroyed until thread termination.
+If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or `is_dispatched()` an exception is thrown.
+
+### `suspend`
+```c++
+void fiber::suspend();
+```
+Suspend the current fiber. The current fiber is not actually suspended, but rather yields to any other fibers.
+If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or `is_suspended()` an exception is thrown.
+
+### `unsuspend`
+```c++
+void fiber::unsuspend();
+```
+Unsuspend the current fiber.  If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or isn't suspended an exception is thrown.
+
+### `kill`
+```c++
+void fiber::kill();
+```
+Marks the specified fiber as finished. The fiber will no longer be scheduled and will be removed shortly. If you want the fiber to be retained
+you can set the global fiber flag `global_fiber_flags::retain` with `fibers::set_flag(global_fiber_flags::retain)`. The fiber will be removed when the thread terminates.
+If the specified fiber is not `joinable()` or the fiber is `is_detached()` an exception is thrown.
+
+### `resume`
+```c++
+void fiber::resume();
+```
+Resume the specified fiber. This has the same effect as if the specified fiber was promoted in the round-robin queue to be the next scheduled fiber to run.
+If the specified fiber is not `joinable()` or the current fiber is the same fiber as the resuming fiber or the fiber is `is_detached()` an exception is thrown.
+
+### `resume_if`
+```c++
+void fiber::resume_if();
+```
+Same as `resume()` but will check if the specified fiber is `joinable()`. If not, will just return rather than throw an exception.
+
+### `resume_with`
+```c++
+template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
+void resume_with(Fn&& func, Args&&... args);
+
+template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
+void resume_with(Fn&& func, Args&&... args);
+```
+Resume the specified fiber but replace the callable object with the object provided. The new callable object has the same signature as the ctor (1) and (3) above.
+Any parameters that were given to the original fiber remain. This method provides a compatible `continuation` method.
+
+## 3. Fiber accessors
+### `joinable`
+```c++
+bool fiber::joinable();
+```
+Returns `true` if the specified fiber is joinable. In this context, joinable means not finished.
+
+### `operator bool`
+```c++
+operator bool();
+```
+Returns `true` if the specified fiber is joinable. In this context, joinable means not finished.
+
+### `operator!`
+```c++
+operator! ();
+```
+Returns `false` if the specified fiber is joinable. In this context, joinable means not finished.
+
+### `is_main`
+```c++
+bool fiber::is_main();
+```
+Returns `true` if the specified fiber is the main fiber. The main fiber is the parent thread that created the first fiber in the current thread. It is immutable, cannot be killed or suspended.
+
+### `is_detached`
+```c++
+bool fiber::is_detached();
+```
+Returns `true` if the specified fiber is detached.
+
+### `is_suspended`
+```c++
+bool fiber::is_suspended();
+```
+Returns `true` if the specified fiber is suspended.
+
+### `is_joinonexit`
+```c++
+bool fiber::is_joinonexit();
+```
+Returns `true` if the specified fiber has the `joinonexit` flag set.
+
+### `is_dispatched`
+```c++
+bool fiber::is_dispatched();
+```
+Returns `true` if the specified fiber is the `dispatched` flag set. The dispatched flag mean the fiber will execute as soon as it is constructed.
+
+### `get_id`
+```c++
+fiber_id fiber::get_id();
+```
+Returns a unique id representing this fiber. The fiber id is a 64 bit value.
+
+### `get_pid`
+```c++
+fiber_id fiber::get_pid();
+```
+Returns a unique id representing the parent fiber. The fiber id is a 64 bit value. If the parent fiber is `main`, the fiber id returned is the equivalent of a `nullptr`.
+
+### `get_prev_id`
+```c++
+fiber_id fiber::get_prev_id();
+```
+Returns a unique id representing the previously executing fiber. The fiber id is a 64 bit value.
+
+## 4. Fiber mutators
+### `set_params`
+```c++
+fiber& fiber::set_params(const char *nm, int lo=99, bool jn=false);
+fiber& fiber::set_params(const std::string& nm, int lo=99, bool jn=false);
+```
+Optionally set the fiber name, launch order and joinonexit flag. These parameters can be set anytime during the life of a fiber.
+Returns a reference to the current object.
+
+### `name`
+```c++
+const char *fiber::name(const char *what=nullptr);
+```
+Get and/or optionally set the fiber name. The `const char *` string will be truncated if it is longer than FIBERNAMELEN.
+
+### `set_joinonexit`
+```c++
+fiber& fiber::set_joinonexit(bool set=false);
+```
+Set the joinonexit flag on or off. Returns a reference to the current object.
+
+### `order`
+```c++
+int fiber::order(int ord=99);
+```
+Get/set the launch order. Return the current or new launch order.
+
+## 5. Namespace "`this_fiber`"
+The `this_fiber` namespace is defined within the `FIX8` namespace and provides static access to a number of functions that operate or refer to the current fiber within the context that is has been called.
+
+### `yield`
+```c++
+void this_fiber::yield();
+```
+Suspend execution of the current fiber and yield to the next available runnable fiber. The order in which fibers are executed is by default the order they were created in. This order can be changed by
+specifying the `launch_order` in the constructor or by using one of the mutator methods above. Fibers that are suspended, detached or not joinable (finished) are not considered when choosing the next fiber to run.
+
+### `resume_main`
+```c++
+void this_fiber::resume_main();
+```
+Suspend execution of the current fiber and yield to the `main` fiber. If the current fiber is the same fiber as main an exception is thrown.
+
+### `name`
+```c++
+const char *this_fiber::name(const char *what=nullptr);
+```
+Get and/or optionally set the fiber name. The `const char *` string will be truncated if it is longer than FIBERNAMELEN.
+
+### `get_id`
+```c++
+fiber_id this_fiber::get_id();
+```
+Returns a unique id representing this fiber. The fiber id is a 64 bit value.
+
+### `get_prev_id`
+```c++
+fiber_id this_fiber::get_prev_id();
+```
+Returns a unique id representing the previously executing fiber. The fiber id is a 64 bit value.
+
+### `get_pid`
+```c++
+fiber_id this_fiber::get_pid();
+```
+Returns a unique id representing the parent fiber of this fiber. The fiber id is a 64 bit value. If the parent fiber is `main`, the fiber id returned is the equivalent of a `nullptr`.
+
+### `sleep_until`
+```c++
+template<typename Clock, typename Duration>
+void this_fiber::sleep_until(const std::chrono::time_point<Clock, Duration>& sltime);
+```
+Suspend the current fiber until the specifed `time_point` is reached.
+The current fiber is not actually suspended, but rather yields to any other fibers.
+If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or `is_suspended()` an exception is thrown.
+
+### `sleep_for`
+```c++
+template<typename Rep, typename Period>
+void this_fiber::sleep_for(const std::chrono::duration<Rep, Period>& retime);
+```
+Suspend the current fiber for the specifed `duration`. The current fiber is not actually suspended, but rather yields to any other fibers.
+If the specified fiber is not `joinable()` or the fiber is already `is_detached()` or `is_suspended()` an exception is thrown.
+
+## 6. Namespace "`fibers`"
+The `fibers` namespace is defined within the `FIX8` namespace and provides static access to a number of functions that operate or refer to all fibers within the current thread.
+
+### `kill_all`
+```c++
+int fibers::kill_all();
+```
+Mark all runnable (schedulable) fibers as finished (non-joinable). This excludes `main` and detached fibers. The number of killed fibers is returned. Any killed fiber will be marked for deletion.
+
+### `sort`
+```c++
+void fibers::sort();
+```
+Performs a sort on the scheduler queue. Fibers are sorted by `launch_order`. Normally not required as this queue is sorted whenever a fiber is added.
+
+### `const_get_vars`
+```c++
+struct cvars
+{
+   std::set<fiber_base_ptr> _uniq, _det;
+   std::deque<fiber_base_ptr> _sched;
+   fiber_base_ptr _curr;
+   const fiber_base_ptr _main;
+   bool _term;
+   std::chrono::time_point<std::chrono::system_clock> _now;
+   std::bitset<static_cast<int>(global_fiber_flags::count)> _gflags;
+};
+
+const cvars& fibers::const_get_vars();
+```
+Obtain a `const&` to the internal context variable structure. This structure is a per-thread singleton and contains containers and flags used to manage all fibers within a thread. The members are as follows:
+| **Member** | **Type** | **Description** |
+--|--|--
+|`_uniq` | `std::set<fiber_base_ptr>` | is a unique set of all fibers in this thread; sorted by fiber_id |
+|`_det` | `std::set<fiber_base_ptr>` | is a unique set of all detached fibers in this thread; sorted by fiber_id |
+|`_sched` | `std::dequeue<fiber_base_ptr>` | is a queue all runnable fibers in this thread; the next scheduled fiber is at the top position|
+|`_curr` | `fiber_base_ptr` | is a pointer to the currently running fiber|
+|`_main` | `const fiber_base_ptr` | is a pointer to the main fiber|
+|`_term` | `bool` | when true, the fiber manager is terminating|
+|`_now` | `std::chrono::time_point` | the current time (used by `wait_until` and `wait_for`)|
+|`_glags` | `std::bitset<global_fiber_flags::count>` | a set of system-wide flags |
+
+### `size`
+```c++
+int fibers::size();
+```
+Return the number of runnable (joinable) fibers in the current thread (excluding detached and suspended fibers).
+
+### `has_fibers`
+```c++
+bool fibers::has_fibers();
+```
+Returns `true` if there are runnable (joinable) fibers in the current thread (excluding detached and suspended fibers).
+
+### `set_flag`
+```c++
+void fibers::set_flag(global_fiber_flags flag);
+```
+Set the specified `flag`. These are as follows:
+#### Global flags
+
+| **flag** | **Default** | **Description** |
+--|--|--
+|`retain` | `false` | when set, retain fiber records for finished fibers; these are available for intrumentation purposes only |
+|`fairshare` | `false` | this is a reserved flag; a future fairshare scheduler may be implemented |
+|`showdetached` | `false` | when set, the built-in printer will list schedulable as well as detached fibers |
+
+### `reset_flag`
+```c++
+void fibers::reset_flag(global_fiber_flags flag);
+```
+Clear the specified `flag`.
+
+### `print`
+```c++
+void fibers::print(std::ostream& os=std::cout);
+```
+Print all schedulable fibers including the current fiber to the specified `ostream`. The following is an example output:
+
+```
+#      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz   flags ord name
+0    * 5696 NaF  9856     13 0x556bab3d9cd8 0x556bab3d7eb0     464     8192 _______  99 sub08
+1      5392 NaF  5696     12 0x7f4d0134be28 0x7f4d0134a000     464     8192 _______  99 sub12
+2      NaF  NaF  5392     13 0x7ffd3c31b538              0       0  8388608 m______  99 main
+3      9856 NaF  NaF      13 0x556bab3e2338 0x556bab3e0420     224     8192 _f_____  99 sub04
+```
+
+The columns are as follows:
+
+#### Print columns
+| **Name** | **Description** |
+--|--
+|`#` | The position of the fiber in the scheduler queue. `0` is the current (active) fiber, also marked with an `*`|
+|`fid` | The unique `fiber_id of the fiber|
+|`pfid` | The unique parent `fiber_id` of the fiber. Blank for `main`|
+|`prev` | The previous running `fiber_id`|
+|`ctxs` | The number of context switches this fiber has be scheduled to execute|
+|`stack ptr` | The address of the current stack pointer (`esp`)|
+|`stack alloc` | The address of the allocated stack (`0` for `main`)|
+|`depth` | The depth in bytes for the current stack (stack used)|
+|`stacksz` | The total size in bytes of the initial available stack|
+|`flags` | A representation of the internal fiber flags (see below)|
+|`ord` | The `launch_order` of this fiber; defaults to `99`|
+|`name` | The optional name of the fiber|
+
+#### Fiber flags
+
+| **Flag** | **Description** |
+--|--
+|`m` | This is the `main` fiber
+|`f` | This fiber is finished (non-joinable)
+|`s` | This fiber is suspended
+|`p` | This fiber is dispatched
+|`d` | This fiber is detached (see `showdetached` flag above)
+|`n` | This fiber hasn't started
+|`j` | This fiber has `joinonexit` flag set
+
+## 7. Helper functions
+Within the `FIX8` namespace a number of helper functions are available. Some provide the necessary glue so that `fiber` will work with `std::future, std::promise, std::packaged_task`.
+Other help with launching multiple fibers.
+
+### `async`
+```c++
+template<typename Fn, typename... Args>
+std::future<typename std::invoke_result_t<typename std::decay_t<Fn>,typename std::decay_t<Args>...>>
+async(Fn&& fn, Args... args);
+
+template<typename Fn, typename... Args>
+std::future<typename std::invoke_result_t<typename std::decay_t<Fn>,typename std::decay_t<Args>...>>
+async(fiber_params&& params, Fn&& fn, Args... args);
+```
+The function template async runs the function fn asynchronously (either in a separate fiber or in the current fiber) and returns a std::future that will eventually hold the result of that function call.
+The first version runs the function with arguments. The second version runs the function with a `fiber_params` object and arguments.
+By default, the fiber is run with the policy `launch::post` meaning it runs when another fiber yields to it. To run the fiber immediately, set the launch policy to `launch::dispatch`.
+See `fiber_params` above.
+
+See `f8fibertest4.cpp` for an example using async.
+
+### `launch_all` and `launch_all_with_params`
+```c++
+template<typename Fn, typename... Fns>
+constexpr void launch_all(Fn&& func, Fns&& ...funcs);
+
+template<typename Ps, typename Fn, typename... Fns>
+constexpr void launch_all_with_params(Ps&& params, Fn&& func, Fns&& ...funcs);
+```
+Launch the provided fibers. The first version launches each fiber (use `std::bind` to bind arguments). The second version allows you to provide a `fiber_params` object for each fiber.
+See `f8fibertest12.cpp` for an example using `launch_all` and `launch_all_with_params`.
