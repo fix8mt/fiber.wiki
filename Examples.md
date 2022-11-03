@@ -40,5 +40,10 @@ returns true if any runnable fibers are available.
 Creates a `fiber` from a lambda, passing an `int` and a `std::promise<int>` reference as arguments. Each iteration simply yields, main loops then waits till
 the fiber has completed. The fiber sets the promise value to 100 and main displays the `future` result. The main thread then attempts `get` the future
 result again which causes a `std::future_error` to be thrown and caught.
+
+## f8fibertest3.cpp
+Creates a `std::packaged_task<int(int)>` and used `std::bind` to bind an instance of `foo` and a class member function. Since a `packaged_task`
+is a callable object, a `fiber` can use it directly as a runnbable parameter. A `std::future<int>` is obtained from the task.
+Each iteration simply yields, main loops then waits till the fiber has completed. The fiber returns its argument * 100, which is displayed by the `future<int>::get()`.
 ```c++
 ```
