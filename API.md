@@ -90,6 +90,18 @@ std::string fiber_id::to_string();
 ```
 Populates a `std::string` with the same as above.
 
+## `fiber_error`
+This exception class is used for all fiber exceptions
+```c++
+class fiber_error : public std::system_error // from boost::fiber
+{
+public:
+   explicit fiber_error(std::error_code ec) : std::system_error{ec} {}
+   fiber_error(std::error_code ec, const char *what_arg) : std::system_error{ec, what_arg} {}
+   fiber_error(std::error_code ec, const std::string& what_arg) : std::system_error{ec, what_arg} {}
+};
+```
+
 ## dtor
 ```c++
 fiber::~fiber();
@@ -105,7 +117,8 @@ void fiber::join();
 ```
 Suspend the current fiber and wait until this fiber has completed. If this fiber is not `joinable()` or the current fiber is the same fiber as the joining fiber
 then an exception is thrown. Unlike a thread, the current fiber is not actually suspended, but rather yields to any other fibers.
-When the current fiber is re-scheduled, it will recheck this fiber to join.
+When the current fiber is re-scheduled, it will recheck this fiber to join;
+throws `fiber_error(std::errc::invalid_argument)` and `fiber_error(std::errc::resource_deadlock_would_occur)`.
 
 ## `join_if`
 ```c++
@@ -119,20 +132,23 @@ void fiber::detach();
 ```
 Detach this fiber. The fiber will no longer be accessible or identifiable from its `fiber_id`. Detached fibers will not be scheduled until the current thread terminates.
 At this point, the fiber is undetached and runs until completion. Detached fibers are not destroyed until thread termination.
-If this fiber is not `joinable()` or the fiber is already `is_detached()` or `is_dispatched()` an exception is thrown.
+If this fiber is not `joinable()` or the fiber is already `is_detached()` or `is_dispatched()` an exception is thrown,
+throws `fiber_error(std::errc::invalid_argument)`.
 
 ## `suspend`
 ```c++
 void fiber::suspend();
 ```
 Suspend the current fiber. The current fiber is not actually suspended, but rather yields to any other fibers.
-If this fiber is not `joinable()` or the fiber is already `is_detached()` or `is_suspended()` an exception is thrown.
+If this fiber is not `joinable()` or the fiber is already `is_detached()` or `is_suspended()` an exception is thrown,
+throws `fiber_error(std::errc::invalid_argument)`.
 
 ## `unsuspend`
 ```c++
 void fiber::unsuspend();
 ```
-Unsuspend the current fiber.  If this fiber is not `joinable()` or the fiber is already `is_detached()` or isn't suspended an exception is thrown.
+Unsuspend the current fiber.  If this fiber is not `joinable()` or the fiber is already `is_detached()` or isn't suspended an exception is thrown,
+throws `fiber_error(std::errc::invalid_argument)`.
 
 ## `kill`
 ```c++
@@ -140,14 +156,16 @@ void fiber::kill();
 ```
 Marks this fiber as finished. The fiber will no longer be scheduled and will be removed shortly. If you want the fiber to be retained
 you can set the global fiber flag `global_fiber_flags::retain` with `fibers::set_flag(global_fiber_flags::retain)`. The fiber will be removed when the thread terminates.
-If this fiber is not `joinable()` or the fiber is `is_detached()` an exception is thrown.
+If this fiber is not `joinable()` or the fiber is `is_detached()` an exception is thrown,
+throws `fiber_error(std::errc::invalid_argument)`.
 
 ## `resume`
 ```c++
 void fiber::resume();
 ```
 Resume this fiber. This has the same effect as if this fiber was promoted in the round-robin queue to be the next scheduled fiber to run.
-If this fiber is not `joinable()` or the current fiber is the same fiber as the resuming fiber or the fiber is `is_detached()` an exception is thrown.
+If this fiber is not `joinable()` or the current fiber is the same fiber as the resuming fiber or the fiber is `is_detached()` an exception is thrown,
+throws `fiber_error(std::errc::invalid_argument)` and `fiber_error(std::errc::resource_deadlock_would_occur)`.
 
 ## `resume_if`
 ```c++
