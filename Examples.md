@@ -91,3 +91,33 @@ int main(void)
    return 0;
 }
 ```
+
+```bash
+%./f8fibertest3
+main: 1
+        starting 10
+        10: 1
+main: 2
+        10: 2
+main: 3
+        10: 3
+main: 4
+        10: 4
+main: 5
+        10: 5
+main: 6
+        10: 6
+main: 7
+        10: 7
+main: 8
+        10: 8
+main: 9
+        10: 9
+main: 10
+        10: 10
+main: 11
+        leaving 10
+Exiting from main
+Future result = 1000
+%
+```
