@@ -90,18 +90,6 @@ std::string fiber_id::to_string();
 ```
 Populates a `std::string` with the same as above.
 
-## `fiber_error`
-This exception class is used for all fiber exceptions
-```c++
-class fiber_error : public std::system_error // from boost::fiber
-{
-public:
-   explicit fiber_error(std::error_code ec) : std::system_error{ec} {}
-   fiber_error(std::error_code ec, const char *what_arg) : std::system_error{ec, what_arg} {}
-   fiber_error(std::error_code ec, const std::string& what_arg) : std::system_error{ec, what_arg} {}
-};
-```
-
 ## dtor
 ```c++
 fiber::~fiber();
@@ -119,6 +107,18 @@ Suspend the current fiber and wait until this fiber has completed. If this fiber
 then an exception is thrown. Unlike a thread, the current fiber is not actually suspended, but rather yields to any other fibers.
 When the current fiber is re-scheduled, it will recheck this fiber to join;
 throws `fiber_error(std::errc::invalid_argument)` and `fiber_error(std::errc::resource_deadlock_would_occur)`.
+
+## `fiber_error`
+This exception class is used for all fiber exceptions
+```c++
+class fiber_error : public std::system_error // from boost::fiber
+{
+public:
+   explicit fiber_error(std::error_code ec) : std::system_error{ec} {}
+   fiber_error(std::error_code ec, const char *what_arg) : std::system_error{ec, what_arg} {}
+   fiber_error(std::error_code ec, const std::string& what_arg) : std::system_error{ec, what_arg} {}
+};
+```
 
 ## `join_if`
 ```c++
