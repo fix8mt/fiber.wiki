@@ -78,7 +78,7 @@ int main(void)
 }
 ```
 
-Note the declaration of `FIBER_NO_INSTRUMENTATION` which removes a lot of instrumented code, producing a leaner result.
+Note the declaration of `FIBER_NO_INSTRUMENTATION` which removes most of the instrumention code, producing potentially faster code.
 
 ```bash
 % ./f8fibertest3
@@ -111,6 +111,6 @@ Future result = 1000
 ```
 
 ## `f8fibertest4.cpp`
-Creates a `std::packaged_task<int(int)>` and used `std::bind` to bind an instance of `foo` and a class member function. Since a `packaged_task`
-is a callable object, a `fiber` can use it directly as a runnbable parameter. A `std::future<int>` is obtained from the task.
-Each iteration simply yields, main loops then waits till the fiber has completed. The fiber returns its argument * 100, which is displayed by the `future<int>::get()`.
+Creates an task that is to be run asynchronously from an instance of `foo` and a class member function. Using the `fiber` supplied `async` function, the fiber is set
+to launch as a `launch::dispatched`. This means it will be run immediately. When a fiber is started using `async` it is detached. We use `std::future<int>` to obtain
+the result. The fiber returns its argument * 100, which is displayed by the `future<int>::get()`.
