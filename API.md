@@ -65,7 +65,11 @@ The stack is allocated from an anonymous private memory mapped region. The memor
 
 #### `stack_type::placement`
 The stack is allocated from a user supplied pointer to memory. The user is responsible for allocating and/or destroying this memory. This stack class takes a pointer to your memory
-as a parameter.
+and an optional offset as parameters:
+
+```c++
+constexpr f8_fixedsize_placement_stack::f8_fixedsize_placement_stack(char *top, size_t offs=0);
+```
 
 You can use the supplied `fiber::make_stack` to create your stack pointer:
 ```c++
@@ -381,13 +385,13 @@ Obtain a `const&` to the internal context variable structure. This structure is 
 ```c++
 int fibers::size();
 ```
-Return the number of runnable (joinable) fibers in the current thread (excluding detached and suspended fibers).
+Return the number of runnable (joinable) fibers in the current thread (excluding detached, suspended fibers and the current fiber).
 
 ## `has_fibers`
 ```c++
 bool fibers::has_fibers();
 ```
-Returns `true` if there are runnable (joinable) fibers in the current thread (excluding detached and suspended fibers).
+Returns true if there are runnable (joinable) fibers in the current thread (excluding detached, suspended fibers and the current fiber).
 
 ## `set_flag`
 ```c++
@@ -415,7 +419,7 @@ void fibers::print(std::ostream& os=std::cout);
 Print all schedulable fibers including the current fiber to the specified `ostream`. The following is an example output:
 
 ```
-#      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz   flags ord name
+#      fid  pfid prev  ctxsw      stack ptr    stack alloc   depth  stacksz   flags ord name
 0    * 5696 NaF  9856     13 0x556bab3d9cd8 0x556bab3d7eb0     464     8192 _______  99 sub08
 1      5392 NaF  5696     12 0x7f4d0134be28 0x7f4d0134a000     464     8192 _______  99 sub12
 2      NaF  NaF  5392     13 0x7ffd3c31b538              0       0  8388608 m______  99 main
@@ -431,7 +435,7 @@ The columns are as follows:
 |`fid` | The unique `fiber_id` of the fiber|
 |`pfid` | The unique parent `fiber_id` of the fiber. Blank for `main`|
 |`prev` | The previous running `fiber_id`|
-|`ctxs` | The number of context switches this fiber has be scheduled to execute|
+|`ctxsw` | The number of context switches this fiber has be scheduled to execute|
 |`stack ptr` | The address of the current stack pointer (`esp`)|
 |`stack alloc` | The address of the allocated stack (`0` for `main`)|
 |`depth` | The depth in bytes for the current stack (stack used)|
@@ -454,7 +458,7 @@ The columns are as follows:
 
 # 7. Helper functions
 Within the `FIX8` namespace a number of helper functions are available. Some provide the necessary glue so that `fiber` will work with `std::future, std::promise, std::packaged_task`.
-Other help with launching multiple fibers.
+Others help with launching multiple fibers.
 
 ## `async`
 ```c++
@@ -468,7 +472,7 @@ async(fiber_params&& params, Fn&& fn, Args... args);
 ```
 The function template async runs the function fn asynchronously (either in a separate fiber or in the current fiber) and returns a `std::future` that will eventually hold the result of that function call.
 The first version runs the function with arguments. The second version runs the function with a `fiber_params` object and arguments.
-By default, the fiber is run with the policy `launch::post` meaning it runs when another fiber yields to it. To run the fiber immediately, set the launch policy to `launch::dispatch`.
+In this implementation `async` launches its fiber immediately (launch policy is set to `launch::dispatch`).
 See `fiber_params` above.
 
 See `f8fibertest4.cpp` for an example using async.
@@ -481,5 +485,5 @@ constexpr void launch_all(Fn&& func, Fns&& ...funcs);
 template<typename Ps, typename Fn, typename... Fns>
 constexpr void launch_all_with_params(Ps&& params, Fn&& func, Fns&& ...funcs);
 ```
-Launch the provided fibers. The first version launches each fiber (use `std::bind` to bind arguments). The second version allows you to provide a `fiber_params` object for each fiber.
-See `f8fibertest12.cpp` for an example using `launch_all` and `launch_all_with_params`.
+Launch the provided fibers. The first version launches each fiber. The second version allows you to provide a `fiber_params` object for each fiber.
+See `f8fibertest12.cpp` for an example using `launch_all` and `launch_all_with_params`. Use `std::bind` to bind any arguments.

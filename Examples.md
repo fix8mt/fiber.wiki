@@ -111,6 +111,6 @@ Future result = 1000
 ```
 
 ## `f8fibertest4.cpp`
-Creates an task that is to be run asynchronously from an instance of `foo` and a class member function. Using the `fiber` supplied `async` function, the fiber is set
-to launch as a `launch::dispatched`. This means it will be run immediately. When a fiber is started using `async` it is detached. We use `std::future<int>` to obtain
+Creates an task that is to be run asynchronously from an instance of `foo` and a class member function. Using the `fiber` supplied `async` function which will automatically
+set the fiber to launch as `launch::dispatched`. This means it will be run immediately. When a fiber is started using `async` it is detached. We use `std::future<int>` to obtain
 the result. The fiber returns its argument * 100, which is displayed by the `future<int>::get()`.
