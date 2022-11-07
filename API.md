@@ -340,7 +340,7 @@ Suspend the current fiber for the specifed `duration`. The current fiber is not 
 If this fiber is not `joinable()` or the fiber is already `is_detached()` or `is_suspended()` an exception is thrown.
 
 # 6. Namespace "`fibers`"
-The `fibers` namespace is defined within the `FIX8` namespace and provides static access to a number of functions that operate or refer to all fibers within the current thread.
+The `fibers` namespace is defined within the `FIX8` namespace and provides static access to a number of functions that operate on or refer to all fibers within the current thread.
 
 ## `kill_all`
 ```c++
@@ -374,7 +374,7 @@ Obtain a `const&` to the internal context variable structure. This structure is 
 --|--|--
 |`_uniq` | `std::set<fiber_base_ptr>` | is a unique set of all fibers in this thread; sorted by fiber_id |
 |`_det` | `std::set<fiber_base_ptr>` | is a unique set of all detached fibers in this thread; sorted by fiber_id |
-|`_sched` | `std::dequeue<fiber_base_ptr>` | is a queue all runnable fibers in this thread; the next scheduled fiber is at the top position|
+|`_sched` | `std::dequeue<fiber_base_ptr>` | is a queue of all runnable fibers in this thread; the next scheduled fiber is at the top position|
 |`_curr` | `fiber_base_ptr` | is a pointer to the currently running fiber|
 |`_main` | `const fiber_base_ptr` | is a pointer to the main fiber|
 |`_term` | `bool` | when true, the fiber manager is terminating|
@@ -402,7 +402,7 @@ Set the specified `flag`. These are as follows:
 
 | **flag** | **Default** | **Description** |
 --|--|--
-|`retain` | `false` | when set, retain fiber records for finished fibers; these are available for intrumentation purposes only |
+|`retain` | `false` | when set, retain fiber record after it finishes; these are available for intrumentation purposes only and cannot be joined |
 |`fairshare` | `false` | this is a reserved flag; a future fairshare scheduler may be implemented |
 |`showdetached` | `false` | when set, the built-in printer will list schedulable as well as detached fibers |
 
@@ -433,7 +433,7 @@ The columns are as follows:
 --|--
 |`#` | The position of the fiber in the scheduler queue. `0` is the current (active) fiber, also marked with an `*`|
 |`fid` | The unique `fiber_id` of the fiber|
-|`pfid` | The unique parent `fiber_id` of the fiber. Blank for `main`|
+|`pfid` | The unique parent `fiber_id` of the fiber. "NaF" for `main`|
 |`prev` | The previous running `fiber_id`|
 |`ctxsw` | The number of context switches this fiber has be scheduled to execute|
 |`stack ptr` | The address of the current stack pointer (`esp`)|
