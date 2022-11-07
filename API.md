@@ -432,7 +432,7 @@ The columns are as follows:
 | **Name** | **Description** |
 --|--
 |`#` | The position of the fiber in the scheduler queue. `0` is the current (active) fiber, also marked with an `*`|
-|`fid` | The unique `fiber_id` of the fiber|
+|`fid` | The unique `fiber_id` of the fiber. "NaF" for `main`|
 |`pfid` | The unique parent `fiber_id` of the fiber. "NaF" for `main`|
 |`prev` | The previous running `fiber_id`|
 |`ctxsw` | The number of context switches this fiber has be scheduled to execute|
