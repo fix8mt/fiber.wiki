@@ -1,4 +1,3 @@
-
 # 1. Fiber construction, destruction
 ## ctor
 ```c++

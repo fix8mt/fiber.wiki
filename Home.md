@@ -3,7 +3,7 @@
 </p>
 
 # f8fiber
-### A novel C++17 fiber implementation with some ideas from `boost::fiber`, header-only / x86_64 / Linux only / stackful / built-in scheduler
+### A novel C++17 fiber implementation with some ideas from `boost::fiber`, header-only / x86_64 / Linux only / stackful / built-in scheduler / thread shareable
 
 ------------------------------------------------------------------------
 ## Introduction
@@ -12,11 +12,17 @@ This is a novel fiber implementation, with some ideas from boost::fiber.
 - single _header-only_
 - auto cleanup - fiber will be removed when it goes out of scope without needing it to 'return'
 - context switch implemented with inline assembly
+- ctor based fiber parameters (POD)
+- fibers can be moved to other threads
 - `std::bind` can be omitted with args forwarded by ctor
-- exception safe - all exceptions can be captured by a `std::exception_ptr` within the fiber, and can be rethrown by the caller
+- exception handling
+- extended API, supporting resume, resume_if, resume_with, kill, kill_all, suspend, join, join_if, detach and more
 - fiber printer
-- supports any callable object
-- built-in scheduler
+- helper functions including `async`, `launch_all` and `launch_all_with_params`
+- supports any callable object (eg. function, class member, lambda) with optional arguments
+- supports `fibers` and `this_fiber` namespaces
+- built-in round-robin scheduler
+- optional built-in terminal based monitor
 - fast, very lightweight
 
 ## To build
@@ -28,6 +34,7 @@ cd build
 cmake ..
 make -j4
 ```
+See build options page for more details.
 
 ## Runtime Options
 
@@ -65,21 +72,25 @@ catch (const std::exception& e)
 }
 ```
 ### Printer
-You can print an `fiber`. The printer will print the `fiber_id`, the raw pointer to the resource object and a pointer to the typing object:
+You can print a `fiber` or print all fibers.
 ```c++
 .
 .
 .
-std::cout << my_fiber << endl;
+fibers::print();
 .
 .
 .
 ```
-Will produce something like this:
+Will print something like the following:
 ```
-0x7f46a6a94df0 (0x7f46a6a94f00,0x555b69e2ad60)
+Thread id 0x7fb5e65ff6c0
+#      fid  pfid prev  ctxsw      stack ptr    stack alloc   depth  stacksz     flags ord name
+0    * 5696 NaF  9856     13 0x556bab3d9cd8 0x556bab3d7eb0     464     8192 _________  99 sub08
+1      5392 NaF  5696     12 0x7f4d0134be28 0x7f4d0134a000     464     8192 _________  99 sub12
+2      NaF  NaF  5392     13 0x7ffd3c31b538              0       0  8388608 m________  99 main
+3      9856 NaF  NaF      13 0x556bab3e2338 0x556bab3e0420     224     8192 _f_______  99 sub04
 ```
-
 
 ## Example
 ```c++
@@ -101,7 +112,6 @@ public:
    void func (bool& flags)
    {
       std::cout << "\tfunc:entry\n";
-      std::cout << "\tcaller id:" << f.get_id() << '\n';
       for (int kk{}; kk < _cnt; ++kk)
       {
          std::cout << "\tfunc:" << kk << '\n';
@@ -121,7 +131,7 @@ int main(int argc, char *argv[])
    std::cout << "fiber id:" << f0.get_id() << '\n';
    std::cout << "flags=" << std::boolalpha << flags << '\n';
 
-   for (int ii{}; f0; ++ii)
+   for (int ii{}; fibers::has_fibers(); ++ii)
    {
       std::cout << "main:" << ii << '\n';
       this_fiber::yield();
@@ -139,7 +149,6 @@ fiber id:0x7fdcce843f50
 flags=false
 main:0
         func:entry
-        caller id:0x7ffcd6370b30
         func:0
 main:0 (resumed)
 main:1
