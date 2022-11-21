@@ -188,6 +188,17 @@ void resume_with(Fn&& func, Args&&... args);
 Resume this fiber but replace the callable object with the object provided. The new callable object has the same signature as the ctor (1) and (3) above.
 Any parameters that were given to the original fiber remain. This method provides a compatible `continuation` method.
 
+## `move`
+```c++
+void fiber::move(std::thread::id id);
+```
+Attempts to move the current fiber from `std::this_thread` to the thread with the given `std::thread::id`.
+If this target thread is not joinable or not running, or the current fiber is not active, an exception is thrown. After a move, the framework will call `this_fiber::yield()`.
+The moved fiber is not guarenteed to run immediately - or at all as this will depend on the number of other fibers running in the target thread and when (if at all) the
+target thread yields. If the target thread does not run the moved fiber, and the fiber has not finished, an exception will be thrown when the thread is destroyed.
+If an exception is thrown in either thread by a fiber, it should be caught (`fiber_error` or `std::system_error`). To ensure safe termination, your application
+should call `fibers::kill_all()` in the exception handler.
+
 # 3. Fiber accessors
 ## `joinable`
 ```c++
@@ -235,7 +246,19 @@ Returns `true` if this fiber has the `joinonexit` flag set.
 ```c++
 bool fiber::is_dispatched();
 ```
-Returns `true` if this fiber is the `dispatched` flag set. The dispatched flag mean the fiber will execute as soon as it is constructed.
+Returns `true` if this fiber has the `dispatched` flag set. The dispatched flag mean the fiber will execute as soon as it is constructed.
+
+## `is_transferring`
+```c++
+bool fiber::is_transferring();
+```
+Returns `true` if this fiber is currently being `moved`. Moving fibers are asynchronously picked up by other threads.
+
+## `is_moved`
+```c++
+bool fiber::is_moved();
+```
+Returns `true` if this fiber has been `moved`. The target thread may reset this flag.
 
 ## `get_id`
 ```c++
@@ -339,6 +362,17 @@ void this_fiber::sleep_for(const std::chrono::duration<Rep, Period>& retime);
 Suspend the current fiber for the specifed `duration`. The current fiber is not actually suspended, but rather yields to any other fibers.
 If this fiber is not `joinable()` or the fiber is already `is_detached()` or `is_suspended()` an exception is thrown.
 
+## `move`
+```c++
+void this_fiber::move(std::thread::id id);
+```
+Attempts to move the current fiber from `std::this_thread` to the thread with the given `std::thread::id`.
+If this target thread is not joinable or not running, or the current fiber is not active, an exception is thrown. After a move, the framework will call `this_fiber::yield()`.
+The moved fiber is not guarenteed to run immediately - or at all as this will depend on the number of other fibers running in the target thread and when (if at all) the
+target thread yields. If the target thread does not run the moved fiber, and the fiber has not finished, an exception will be thrown when the thread is destroyed.
+If an exception is thrown in either thread by a fiber, it should be caught (`fiber_error` or `std::system_error`). To ensure safe termination, your application
+should call `fibers::kill_all()` in the exception handler.
+
 # 6. Namespace "`fibers`"
 The `fibers` namespace is defined within the `FIX8` namespace and provides static access to a number of functions that operate on or refer to all fibers within the current thread.
 
@@ -347,6 +381,8 @@ The `fibers` namespace is defined within the `FIX8` namespace and provides stati
 int fibers::kill_all();
 ```
 Mark all runnable (schedulable) fibers as finished (non-joinable). This excludes `main` and detached fibers. The number of killed fibers is returned. Any killed fiber will be marked for deletion.
+If an exception is thrown by a fiber (rather than within a fiber), it should be caught (`fiber_error` or `std::system_error`). To ensure safe termination, your application
+should call `fibers::kill_all()` in the exception handler if no other recovery strategy is made.
 
 ## `sort`
 ```c++
@@ -380,6 +416,28 @@ Obtain a `const&` to the internal context variable structure. This structure is 
 |`_term` | `bool` | when true, the fiber manager is terminating|
 |`_now` | `std::chrono::time_point` | the current time (used by `wait_until` and `wait_for`)|
 |`_glags` | `std::bitset<global_fiber_flags::count>` | a set of system-wide flags |
+
+
+## `const_get_all_cvars`
+```c++
+class all_cvars final
+{
+	mutable f8_spin_lock _tvs_spl;
+	std::unordered_map<std::thread::id, cvars *> _tvs;
+	std::unordered_multimap<std::thread::id, fiber_base_ptr> _trf;
+.
+.
+.
+};
+
+const all_cvars& const_get_all_cvars() noexcept;
+```
+Obtain a `const&` to the internal all context variable structure. This structure is a per-process singleton and contains pointers to all `cvars` for each thread in the process. The members are as follows:
+| **Member** | **Type** | **Description** |
+--|--|--
+|`_tvs_spl` | `f8_spin_lock` | spin lock used to concurrently manage the containers |
+|`_tvs` | `std::unordered_map<std::thread::id, cvars *>` | is a map of thread ids to cvars |
+|`_trf` | `std::unordered_multimap<std::thread::id, fiber_base_ptr>` | is a multimap of fibers waiting to be inserted into the given thread |
 
 ## `size`
 ```c++
@@ -416,14 +474,16 @@ Clear the specified `flag`.
 ```c++
 void fibers::print(std::ostream& os=std::cout);
 ```
-Print all schedulable fibers including the current fiber to the specified `ostream`. The following is an example output:
+Print all schedulable fibers including the current fiber to the specified `ostream`. If the current process has more than one thread containing fibers
+this function will also print the `std::thread::id` of the current thread.  The following is an example output:
 
 ```
-#      fid  pfid prev  ctxsw      stack ptr    stack alloc   depth  stacksz   flags ord name
-0    * 5696 NaF  9856     13 0x556bab3d9cd8 0x556bab3d7eb0     464     8192 _______  99 sub08
-1      5392 NaF  5696     12 0x7f4d0134be28 0x7f4d0134a000     464     8192 _______  99 sub12
-2      NaF  NaF  5392     13 0x7ffd3c31b538              0       0  8388608 m______  99 main
-3      9856 NaF  NaF      13 0x556bab3e2338 0x556bab3e0420     224     8192 _f_____  99 sub04
+Thread id 0x7fb5e65ff6c0
+#      fid  pfid prev  ctxsw      stack ptr    stack alloc   depth  stacksz     flags ord name
+0    * 5696 NaF  9856     13 0x556bab3d9cd8 0x556bab3d7eb0     464     8192 _________  99 sub08
+1      5392 NaF  5696     12 0x7f4d0134be28 0x7f4d0134a000     464     8192 _________  99 sub12
+2      NaF  NaF  5392     13 0x7ffd3c31b538              0       0  8388608 m________  99 main
+3      9856 NaF  NaF      13 0x556bab3e2338 0x556bab3e0420     224     8192 _f_______  99 sub04
 ```
 
 The columns are as follows:
@@ -455,6 +515,8 @@ The columns are as follows:
 |`d` | This fiber is detached (see `showdetached` flag above)
 |`n` | This fiber hasn't started
 |`j` | This fiber has `joinonexit` flag set
+|`t` | This fiber is being transferred(moved)
+|`v` | This fiber has been transferred(moved)
 
 # 7. Helper functions
 Within the `FIX8` namespace a number of helper functions are available. Some provide the necessary glue so that `fiber` will work with `std::future, std::promise, std::packaged_task`.
