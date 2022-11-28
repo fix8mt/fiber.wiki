@@ -8,6 +8,9 @@
 ------------------------------------------------------------------------
 ## Introduction
 This is a novel fiber implementation, with some ideas from boost::fiber.
+
+See [wiki](https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
+
 - **x86_64 Linux only**
 - single _header-only_
 - auto cleanup - fiber will be removed when it goes out of scope without needing it to 'return'
@@ -86,10 +89,10 @@ Will print something like the following:
 ```
 Thread id 0x7fb5e65ff6c0
 #      fid  pfid prev  ctxsw      stack ptr    stack alloc   depth  stacksz     flags ord name
-0    * 5696 NaF  9856     13 0x556bab3d9cd8 0x556bab3d7eb0     464     8192 _________  99 sub08
-1      5392 NaF  5696     12 0x7f4d0134be28 0x7f4d0134a000     464     8192 _________  99 sub12
+0    * 5696 NaF  9856     13 0x556bab3d9cd8 0x556bab3d7eb0     464     8192 _________  99 myfiber0
+1      5392 NaF  5696     12 0x7f4d0134be28 0x7f4d0134a000     464     8192 _________  99 myfiber1
 2      NaF  NaF  5392     13 0x7ffd3c31b538              0       0  8388608 m________  99 main
-3      9856 NaF  NaF      13 0x556bab3e2338 0x556bab3e0420     224     8192 _f_______  99 sub04
+3      9856 NaF  NaF      13 0x556bab3e2338 0x556bab3e0420     224     8192 _f_______  99 myfiber2
 ```
 
 ## Example
@@ -111,7 +114,7 @@ public:
 
    void func (bool& flags)
    {
-      std::cout << "\tfunc:entry\n";
+		std::cout << "\tfunc:entry (fiber id:" << this_fiber::get_id() << ")\n";
       for (int kk{}; kk < _cnt; ++kk)
       {
          std::cout << "\tfunc:" << kk << '\n';
@@ -119,6 +122,7 @@ public:
          std::cout << "\tfunc:" << kk << " (resumed)\n";
       }
       flags = true;
+		fibers::print();
       std::cout << "\tfunc:exit\n";
    }
 };
@@ -126,9 +130,8 @@ public:
 int main(int argc, char *argv[])
 {
    bool flags{};
-   foo bar(argc > 1 ? std::stol(argv[1]) : 5);
-   fiber f0(&foo::func, &bar, std::ref(flags));
-   std::cout << "fiber id:" << f0.get_id() << '\n';
+   foo bar(5);
+   fiber f0({.name="foo::func"}, &foo::func, &bar, std::ref(flags));
    std::cout << "flags=" << std::boolalpha << flags << '\n';
 
    for (int ii{}; fibers::has_fibers(); ++ii)
@@ -144,11 +147,10 @@ int main(int argc, char *argv[])
 ```
 ### Output
 ```bash
-% ./f8fibertest1
-fiber id:0x7fdcce843f50
+% ./f8fibertest0
 flags=false
 main:0
-        func:entry
+        func:entry (fiber id:2896)
         func:0
 main:0 (resumed)
 main:1
@@ -169,8 +171,13 @@ main:4
 main:4 (resumed)
 main:5
         func:4 (resumed)
+#      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz     flags ord name
+0    * 8576 NaF  NaF       6 0x7f9fb3632ea8 0x7f9fb3613010     352   131072 _________  99 foo::func
+1      NaF  NaF  8576      6 0x7fff7628f8a8              0       0  8388608 m________  99 main
         func:exit
 main:5 (resumed)
+main:6
+main:6 (resumed)
 flags=true
 main:exit
 %

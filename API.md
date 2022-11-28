@@ -19,6 +19,7 @@ fiber(fiber_base_ptr from);                                          (6)
 ```
 
 Create a `fiber` from a callable object with optional `fiber_params`. Note that by default the fiber does not execute immediately unless the launch policy is specified in the `fiber_params` object as `launch::dispatch`.
+All of `fiber` is within the namespace `FIX8`.
 
 1. Construct fiber a with given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly. Arguments will be perfectly forwarded to the fiber.
 1. Construct fiber a with a `fiber_params` object and a given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly. Arguments will be perfectly forwarded to the fiber.
@@ -101,16 +102,6 @@ fiber::~fiber();
 Destroy the fiber, releasing any resources (including the stack if allocated). Note that if the fiber is joinable and is not in a detached state, `std::terminate` will be called. However if the fiber flag `joinonexit` has been
 set (see `fiber::set_joinonexit()`), `fiber::join()` will be called before destruction.
 
-# 2. Fiber operations
-## `join`
-```c++
-void fiber::join();
-```
-Suspend the current fiber and wait until this fiber has completed. If this fiber is not `joinable()` or the current fiber is the same fiber as the joining fiber
-then an exception is thrown. Unlike a thread, the current fiber is not actually suspended, but rather yields to any other fibers.
-When the current fiber is re-scheduled, it will recheck this fiber to join;
-throws `fiber_error(std::errc::invalid_argument)` and `fiber_error(std::errc::resource_deadlock_would_occur)`.
-
 ## `fiber_error`
 This exception class is used for all fiber exceptions
 ```c++
@@ -122,6 +113,16 @@ public:
    fiber_error(std::error_code ec, const std::string& what_arg) : std::system_error{ec, what_arg} {}
 };
 ```
+
+# 2. Fiber operations
+## `join`
+```c++
+void fiber::join();
+```
+Suspend the current fiber and wait until this fiber has completed. If this fiber is not `joinable()` or the current fiber is the same fiber as the joining fiber
+then an exception is thrown. Unlike a thread, the current fiber is not actually suspended, but rather yields to any other fibers.
+When the current fiber is re-scheduled, it will recheck this fiber to join;
+throws `fiber_error(std::errc::invalid_argument)` and `fiber_error(std::errc::resource_deadlock_would_occur)`.
 
 ## `join_if`
 ```c++
@@ -192,9 +193,9 @@ Any parameters that were given to the original fiber remain. This method provide
 void fiber::move(std::thread::id id);
 ```
 Attempts to move the current fiber from `std::this_thread` to the thread with the given `std::thread::id`.
-If this target thread is not joinable or not running, or the current fiber is not active, an exception is thrown. After a move, the framework will call `this_fiber::yield()`.
+If the target thread is not joinable or not running, or the current fiber is not active, an exception is thrown. After a move, the framework will call `this_fiber::yield()`.
 The moved fiber is not guarenteed to run immediately - or at all as this will depend on the number of other fibers running in the target thread and when (if at all) the
-target thread yields. If the target thread does not run the moved fiber, and the fiber has not finished, an exception will be thrown when the thread is destroyed.
+target thread's currently running fiber yields. If the target thread does not run the moved fiber, and the fiber has not finished, an exception will be thrown when the thread is destroyed.
 If an exception is thrown in either thread by a fiber, it should be caught (`fiber_error` or `std::system_error`). To ensure safe termination, your application
 should call `fibers::kill_all()` in the exception handler.
 
@@ -276,6 +277,18 @@ Returns a unique id representing the parent fiber. The fiber id is a 64 bit valu
 fiber_id fiber::get_prev_id();
 ```
 Returns a unique id representing the previously executing fiber. The fiber id is a 64 bit value.
+
+## `get_id`
+```c++
+fiber_id fiber::get_id();
+```
+Returns a unique id representing this fiber. The fiber id is a 64 bit value.
+
+## `get_ctx`
+```c++
+fiber_base_ptr fiber::get_ctx();
+```
+Returns the `fiber_base_ptr` of the the fiber. This is a `std::shared_ptr`.
 
 # 4. Fiber mutators
 ## `set_params`
@@ -366,7 +379,7 @@ If this fiber is not `joinable()` or the fiber is already `is_detached()` or `is
 void this_fiber::move(std::thread::id id);
 ```
 Attempts to move the current fiber from `std::this_thread` to the thread with the given `std::thread::id`.
-If this target thread is not joinable or not running, or the current fiber is not active, an exception is thrown. After a move, the framework will call `this_fiber::yield()`.
+If the target thread is not joinable or not running, or the current fiber is not active, an exception is thrown. After a move, the framework will call `this_fiber::yield()`.
 The moved fiber is not guarenteed to run immediately - or at all as this will depend on the number of other fibers running in the target thread and when (if at all) the
 target thread yields. If the target thread does not run the moved fiber, and the fiber has not finished, an exception will be thrown when the thread is destroyed.
 If an exception is thrown in either thread by a fiber, it should be caught (`fiber_error` or `std::system_error`). To ensure safe termination, your application
@@ -444,11 +457,28 @@ int fibers::size();
 ```
 Return the number of runnable (joinable) fibers in the current thread (excluding detached, suspended fibers and the current fiber).
 
+## `size_detached`
+```c++
+int fibers::size_detached();
+```
+Return the number of detached fibers in the current thread.
+
 ## `has_fibers`
 ```c++
 bool fibers::has_fibers();
 ```
 Returns true if there are runnable (joinable) fibers in the current thread (excluding detached, suspended fibers and the current fiber).
+
+## `move`
+```c++
+void fibers::move(std::thread::id id, fiber_base_ptr ptr);
+```
+Attempts to move the specifed fiber (as a `fiber_base_ptr`) from `std::this_thread` to the thread with the given `std::thread::id`.
+If the target thread is not joinable or not running, or the current fiber is not active, an exception is thrown. After a move, the framework will call `this_fiber::yield()`.
+The moved fiber is not guarenteed to run immediately - or at all as this will depend on the number of other fibers running in the target thread and when (if at all) the
+target thread yields. If the target thread does not run the moved fiber, and the fiber has not finished, an exception will be thrown when the thread is destroyed.
+If an exception is thrown in either thread by a fiber, it should be caught (`fiber_error` or `std::system_error`). To ensure safe termination, your application
+should call `fibers::kill_all()` in the exception handler.
 
 ## `set_flag`
 ```c++
@@ -491,10 +521,10 @@ The columns are as follows:
 | **Name** | **Description** |
 --|--
 |`#` | The position of the fiber in the scheduler queue. `0` is the current (active) fiber, also marked with an `*`|
-|`fid` | The unique `fiber_id` of the fiber. "NaF" for `main`|
-|`pfid` | The unique parent `fiber_id` of the fiber. "NaF" for `main`|
+|`fid` | The unique `fiber_id` of the fiber. `NaF` for `main`|
+|`pfid` | The unique parent `fiber_id` of the fiber. `NaF` for `main`|
 |`prev` | The previous running `fiber_id`|
-|`ctxsw` | The number of context switches this fiber has be scheduled to execute|
+|`ctxsw` | The number of context switches this fiber has been scheduled to execute|
 |`stack ptr` | The address of the current stack pointer (`esp`)|
 |`stack alloc` | The address of the allocated stack (`0` for `main`)|
 |`depth` | The depth in bytes for the current stack (stack used)|
@@ -514,8 +544,8 @@ The columns are as follows:
 |`d` | This fiber is detached (see `showdetached` flag above)
 |`n` | This fiber hasn't started
 |`j` | This fiber has `joinonexit` flag set
-|`t` | This fiber is being transferred(moved)
-|`v` | This fiber has been transferred(moved)
+|`t` | This fiber is being transferred (moved)
+|`v` | This fiber has been transferred (moved)
 
 # 7. Helper functions
 Within the `FIX8` namespace a number of helper functions are available. Some provide the necessary glue so that `fiber` will work with `std::future, std::promise, std::packaged_task`.
