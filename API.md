@@ -163,11 +163,22 @@ you can set the global fiber flag `global_fiber_flags::retain` with `fibers::set
 If this fiber is not `joinable()` or the fiber is `is_detached()` an exception is thrown,
 throws `fiber_error(std::errc::invalid_argument)`.
 
+## `schedule`
+```c++
+bool fiber::schedule(bool check=true);
+```
+Schedule this fiber to run next. This fiber will be promoted in the round-robin queue to be the next scheduled fiber to run.
+The defult argument `check` causes the method to check for joinability and detachment.
+If this fiber is not `joinable()` or the current fiber is the same fiber as the scheduled fiber or the fiber is `is_detached()` an exception is thrown,
+throws `fiber_error(std::errc::invalid_argument)` and `fiber_error(std::errc::resource_deadlock_would_occur)`. If the fiber was successfully
+scheduled, true is returned. For the scheduled fiber to run next, the current fiber must yield.
+
 ## `resume`
 ```c++
-void fiber::resume();
+void fiber::resume(bool check=true);
 ```
-Resume this fiber. This has the same effect as if this fiber was promoted in the round-robin queue to be the next scheduled fiber to run.
+Resume this fiber. This has the same effect as if this fiber was promoted in the round-robin queue to be the next scheduled fiber to run. The defult argument
+`check` causes the method to check for joinability and detachment.
 If this fiber is not `joinable()` or the current fiber is the same fiber as the resuming fiber or the fiber is `is_detached()` an exception is thrown,
 throws `fiber_error(std::errc::invalid_argument)` and `fiber_error(std::errc::resource_deadlock_would_occur)`.
 
@@ -187,6 +198,12 @@ void resume_with(Fn&& func, Args&&... args);
 ```
 Resume this fiber but replace the callable object with the object provided. The new callable object has the same signature as the ctor (1) and (3) above.
 Any parameters that were given to the original fiber remain. This method provides a compatible `continuation` method.
+
+## `schedule_if`
+```c++
+bool fiber::schedule_if();
+```
+Same as `schedule()` but will check if this fiber is `joinable()`. If not, will just return false rather than throw an exception.
 
 ## `move`
 ```c++
@@ -326,6 +343,15 @@ void this_fiber::yield();
 ```
 Suspend execution of the current fiber and yield to the next available runnable fiber. The order in which fibers are executed is by default the order they were created in. This order can be changed by
 specifying the `launch_order` in the constructor or by using one of the mutator methods above. Fibers that are suspended, detached or not joinable (finished) are not considered when choosing the next fiber to run.
+
+## `schedule_main`
+```c++
+void this_fiber::schedule_main();
+```
+Schedule main fiber to run next with main promoted in the round-robin queue to be the next scheduled fiber to run.
+If main is not `joinable()` or the current fiber is the same fiber as the main fiber an exception is thrown,
+throws `fiber_error(std::errc::invalid_argument)` and `fiber_error(std::errc::resource_deadlock_would_occur)`.
+For main to run next, the current fiber must yield.
 
 ## `resume_main`
 ```c++
@@ -469,7 +495,18 @@ bool fibers::has_fibers();
 ```
 Returns true if there are runnable (joinable) fibers in the current thread (excluding detached, suspended fibers and the current fiber).
 
-## `move`
+## `move` (fiber)
+```c++
+void fibers::move(std::thread::id id, const fiber& fb);
+```
+Attempts to move the specifed fiber from `std::this_thread` to the thread with the given `std::thread::id`.
+If the target thread is not joinable or not running, or the current fiber is not active, or the target and source threads are the same, an exception is thrown. After a move, the framework will call `this_fiber::yield()`.
+The moved fiber is not guarenteed to run immediately - or at all as this will depend on the number of other fibers running in the target thread and when (if at all) the
+target thread yields. If the target thread does not run the moved fiber, and the fiber has not finished, an exception will be thrown when the thread is destroyed.
+If an exception is thrown in either thread by a fiber, it should be caught (`fiber_error` or `std::system_error`). To ensure safe termination, your application
+should call `fibers::kill_all()` in the exception handler.
+
+## `move` (fiber ptr)
 ```c++
 void fibers::move(std::thread::id id, fiber_base_ptr ptr);
 ```

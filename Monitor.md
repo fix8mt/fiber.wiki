@@ -39,7 +39,7 @@ void update(window_frame winpos=window_frame(), const fiber::cvars *vs=nullptr);
 Update the terminal monitor screen with the latest fiber info for all fibers. Parameters:
 | **Parameter** | **Type** | **Description** |
 --|--|--
-|`winpos` | `window_frame` | top left xy, lower right xy window position (screen co-ordinates) |
+|`winpos` | `window_frame` | top left xy, lower right xy window position (screen co-ordinates), default is the entire screen |
 |`vs` | `const fiber::cvars *` | pointer to cvars record to use; if `nullptr` use default |
 
 ## is_quit
@@ -61,11 +61,15 @@ std::pair<int, int> get_dimensions();
 Return a xy conordinates of the current screen.
 
 # 3. Usage
-### `join`
-```c++
-void fiber::join();
-```
-Suspend the current fiber and wait until the specified fiber has completed. If the specified fiber is not `joinable()` or the current fiber is the same fiber as the joining fiber
-then an exception is thrown. Unlike a thread, the current fiber is not actually suspended, but rather yields to any other fibers.
-When the current fiber is re-scheduled, it will recheck the specified fiber to join.
+## Setting up your monitor
+To use the monitor, instantiate a `fiber_monitor` object (see parameters above). The default arguments are usually sufficient
+for most use cases. After construction, nothing is displayed yet. You can call `get_dimensions()` to obtain the xy dimensions
+of the default display window.
+When you wish to update the screen, call `update()`. With no arguments, update will display using the entire screen. If you wish to
+update only part of the screen, you can specify the upper left xy and lower right xy by passing a `window_frame` object. The reason this
+is made available is if you have multiple threads updating the monitor, you can partition the physical update to the window given.
+Note that the monitor is not thread safe. You will need to manage any potential data race by either using some form of concurrency
+primitive or copy the `fiber::cvars` object within the thread, and pass the copy to the update.
 
+## User input
+Within the call to `update()`, the user can enter a few keyboard commands.

@@ -7,131 +7,57 @@
 
 ------------------------------------------------------------------------
 ## Introduction
-This is a novel fiber implementation, with some ideas from boost::fiber.
+This is a novel fiber implementation. It has a similar interface to `std::thread`. Taking any callable object, fibers cooperatively yield amongst
+themselves within a single thread. Using fibers single threaded applications can be written as though they were multi-threaded, with the advantge that no
+concurrency management is required.
+For multi-threaded applications, each thread maintains its own list of running fibers, leaving the user to implement their own concurrency controls. This
+implementation allows you to move fibers between threads. This can be used to share work or scale an application by adding more fibers to other or new threads.
 
 See [wiki](https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
 
 - **x86_64 Linux only**
 - single _header-only_
-- auto cleanup - fiber will be removed when it goes out of scope without needing it to 'return'
+- supports any callable object (eg. function, class member, lambda) with optional arguments
+- auto cleanup - fibers will be removed when it goes out of scope without needing it to 'return'
 - context switch implemented with inline assembly
-- ctor based fiber parameters (POD)
 - fibers can be moved to other threads
 - `std::bind` can be omitted with args forwarded by ctor
 - exception handling
-- extended API, supporting resume, resume_if, resume_with, kill, kill_all, suspend, join, join_if, detach and more
+- extended API, supporting resume, resume_if, resume_with, kill, kill_all, suspend, schedule, join, join_if, detach, resume_main, schedule_if, move, suspend_if and more
 - fiber printer
-- helper functions including `async`, `launch_all` and `launch_all_with_params`
-- supports any callable object (eg. function, class member, lambda) with optional arguments
-- supports `fibers` and `this_fiber` namespaces
-- built-in round-robin scheduler
 - optional built-in terminal based monitor
+- helper functions including `async`, `launch_all` and `launch_all_with_params`
+- supports `fibers` and `this_fiber` namespaces
+- ctor based fiber parameters (POD)
+- built-in round-robin scheduler
 - fast, very lightweight
 
-## To build
-```bash
-git clone git@github.com:fix8mt/f8fiber.git
-cd f8fiber
-mkdir build
-cd build
-cmake ..
-make -j4
-```
-See build options page for more details.
-
-## Runtime Options
-
-### Exceptions
-Any exceptions caught within a fiber should be assigned to a `std::exception_ptr` using `std::current_exception`. The calling function should then rethrow using
-`std::rethrow_exception`, as in the following example:
-
+## Examples
+### A simple resumable function
+The following example each iteration of `main` and `func` simply yields, printing the iteration count. Before exiting `func` calls the built-in printer.
+When `func` exits, the `has_fibers` function returns false indicating there are no runnable fibers.
 ```c++
-std::exception_ptr _eptr;
-
-// in my_fiber
-try
-{
-   .
-   .
-   .
-}
-catch (...)
-{
-   _eptr = std::current_exception();
-}
-.
-.
-.
-// in caller
-try
-{
-   this_fiber::yield();
-   if (_eptr)
-      std::rethrow_exception(std::exchange(_eptr, nullptr));
-}
-catch (const std::exception& e)
-{
-   std::cout << e.what() << '\n';
-}
-```
-### Printer
-You can print a `fiber` or print all fibers.
-```c++
-.
-.
-.
-fibers::print();
-.
-.
-.
-```
-Will print something like the following:
-```
-Thread id 0x7fb5e65ff6c0
-#      fid  pfid prev  ctxsw      stack ptr    stack alloc   depth  stacksz     flags ord name
-0    * 5696 NaF  9856     13 0x556bab3d9cd8 0x556bab3d7eb0     464     8192 _________  99 myfiber0
-1      5392 NaF  5696     12 0x7f4d0134be28 0x7f4d0134a000     464     8192 _________  99 myfiber1
-2      NaF  NaF  5392     13 0x7ffd3c31b538              0       0  8388608 m________  99 main
-3      9856 NaF  NaF      13 0x556bab3e2338 0x556bab3e0420     224     8192 _f_______  99 myfiber2
-```
-
-## Example
-```c++
-#include <iostream>
-#include <iomanip>
-#include <thread>
-#include <string>
 #include <fix8/f8fiber.hpp>
-
 using namespace FIX8;
 
-class foo
+void func (bool& flags, int cnt)
 {
-   int _cnt{};
-
-public:
-   foo(int cnt) : _cnt(cnt) {}
-
-   void func (bool& flags)
-   {
-		std::cout << "\tfunc:entry (fiber id:" << this_fiber::get_id() << ")\n";
-      for (int kk{}; kk < _cnt; ++kk)
-      {
-         std::cout << "\tfunc:" << kk << '\n';
-         this_fiber::yield();
-         std::cout << "\tfunc:" << kk << " (resumed)\n";
-      }
-      flags = true;
-		fibers::print();
-      std::cout << "\tfunc:exit\n";
-   }
-};
+	std::cout << "\tfunc:entry (id:" << this_fiber::get_id() << ")\n";
+	for (int kk{}; kk < cnt; ++kk)
+	{
+		std::cout << "\tfunc:" << kk << '\n';
+		this_fiber::yield();
+		std::cout << "\tfunc:" << kk << " (resumed)\n";
+	}
+	flags = true;
+	fibers::print();
+	std::cout << "\tfunc:exit\n";
+}
 
 int main(int argc, char *argv[])
 {
-   bool flags{};
-   foo bar(5);
-   fiber f0({.name="foo::func"}, &foo::func, &bar, std::ref(flags));
+   bool flags{false};
+   fiber f0({.name="func"}, &func, std::ref(flags), 5);
    std::cout << "flags=" << std::boolalpha << flags << '\n';
 
    for (int ii{}; fibers::has_fibers(); ++ii)
@@ -150,7 +76,7 @@ int main(int argc, char *argv[])
 % ./f8fibertest0
 flags=false
 main:0
-        func:entry (fiber id:2896)
+        func:entry (id:2896)
         func:0
 main:0 (resumed)
 main:1
@@ -172,7 +98,7 @@ main:4 (resumed)
 main:5
         func:4 (resumed)
 #      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz     flags ord name
-0    * 8576 NaF  NaF       6 0x7f9fb3632ea8 0x7f9fb3613010     352   131072 _________  99 foo::func
+0    * 8576 NaF  NaF       6 0x7f9fb3632ea8 0x7f9fb3613010     352   131072 _________  99 func
 1      NaF  NaF  8576      6 0x7fff7628f8a8              0       0  8388608 m________  99 main
         func:exit
 main:5 (resumed)
@@ -182,3 +108,121 @@ flags=true
 main:exit
 %
 ```
+### A generator class
+The following example implements a simple generator pattern, with a producer and a consumer. each iteration of `main` and `func` simply yields, printing the iteration count. When `func` exits, the `has_fibers` function
+returns false indicating there are no runnable fibers.
+```c++
+#include <queue>
+#include <random>
+#include <fix8/f8fiber.hpp>
+using namespace FIX8;
+
+class foo
+{
+   std::queue<long> _queue;
+   fiber _produce, _consume;
+
+   void producer(int numtogen)
+   {
+      std::cout << "\tproducer:fiber entry (id:" << this_fiber::get_id() << ")\n";
+      std::mt19937_64 rnde {std::random_device{}()};
+      auto dist{std::uniform_int_distribution<long>(1, std::numeric_limits<long>().max())};
+      for (; numtogen; --numtogen)
+      {
+         while(_queue.size() < 5)
+            _queue.push(dist(rnde));
+         std::cout << "\tproduced: " << _queue.size() << '\n';
+         _consume.resume(); // switch to consumer
+      }
+      _consume.schedule(); // consumer is next fiber to run
+      std::cout << "\tproducer:fiber exit\n";
+   }
+   void consumer()
+   {
+      std::cout << "\tconsumer:fiber entry (id:" << this_fiber::get_id() << ")\n";
+      while (_produce)
+      {
+         std::cout << "\tconsuming: " << _queue.size() << '\n';
+         while(!_queue.empty())
+         {
+            std::cout << "\t\t" << _queue.front() << '\n';
+            _queue.pop();
+         }
+         _produce.resume(); // switch to producer
+      }
+      std::cout << "\tconsumer:fiber exit\n";
+   }
+
+public:
+   foo(int num) : _produce(&foo::producer, this, num), _consume(&foo::consumer, this)
+   {
+      _produce.resume(); // switch to producer
+   }
+};
+
+int main(int argc, char *argv[])
+{
+   std::cout << "main:entry\n";
+   foo bar(argc > 1 ? std::stoi(argv[1]) : 10);
+   std::cout << "main:exit\n";
+   return 0;
+}
+```
+### Output
+```bash
+% ./f8fibertest22 5
+main:entry
+        producer:fiber entry (id:1264)
+        produced: 5
+        consumer:fiber entry (id:7680)
+        consuming: 5
+                9006504732960815355
+                1781103120749064705
+                6966354033646592350
+                4358010012647317115
+                603768905407925817
+        produced: 5
+        consuming: 5
+                8734939180434996784
+                1676384271993826509
+                869932529665057971
+                4816699585965817430
+                5637662178269693061
+        produced: 5
+        consuming: 5
+                4135914334369669228
+                1903312331837899726
+                8829513953489580190
+                2292755538778589903
+                6104959425910156539
+        produced: 5
+        consuming: 5
+                1024622781262238278
+                3563469294337977128
+                5927565148155393990
+                8084244269773541229
+                3096242194760390707
+        produced: 5
+        consuming: 5
+                486757676517117182
+                7100513006800877057
+                8974964789426151320
+                2186761309412901617
+                5280778837716280722
+        producer:fiber exit
+        consumer:fiber exit
+main:exit
+%
+```
+
+## To build
+```bash
+git clone git@github.com:fix8mt/f8fiber.git
+cd f8fiber
+mkdir build
+cd build
+cmake ..
+make -j4
+```
+See build options page for more details.
+
