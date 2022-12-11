@@ -34,7 +34,7 @@ See [wiki](https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
 
 ## Examples
 ### A simple resumable function
-The following example each iteration of `main` and `func` simply yields, printing the iteration count. Before exiting `func` calls the built-in printer.
+In the following example each iteration of `main` and `func` simply yields, printing the iteration count. Before exiting `func` calls the built-in printer.
 When `func` exits, the `has_fibers` function returns false indicating there are no runnable fibers.
 ```c++
 #include <fix8/f8fiber.hpp>
@@ -109,11 +109,15 @@ main:exit
 %
 ```
 ### A generator class
-The following example implements a simple generator pattern. Both the `producer()` and `consumer()` methods of `foo` are passed as callable objects to the `fiber`
-members `_produce` and `_consume`. Note that the ctor requires `this` for member functions. Also note the additonal parameter `num` passed to `_produce`. After construction of the fibers,
-the `foo` ctor calls `_produce.resume()` which immediately switches to `producer()`. Each iteration of the for loop generates 5 random numbers that are pushed to a queue after which `producer()`
-switches to `consumer()`. Note that `consumer()` will only continue to run while the `_produce` fiber is still running, consuming all numbers pushed to the queue and when empty
-switching back to `producer()`. When `producer()` has looped `numtogen` times, it calls `_consume.schedule()` which instructs the fiber scheduler to schedule `consumer()` as the next fiber to run;
+The following example implements a simple generator pattern.
+Both the `producer()` and `consumer()` methods of `foo` are passed as callable objects to the `fiber`
+members `_produce` and `_consume`.
+Note that the ctor requires `this` for member functions. Also note the additonal parameter `num` passed to `_produce`.
+After construction of the fibers, the `foo` ctor calls `_produce.resume()` which immediately switches to `producer()`. Each iteration of the for loop generates 5 random numbers that are pushed to a queue after which `producer()`
+switches to `consumer()`.
+Note that `consumer()` will only continue to run while the `_produce` fiber is still running, consuming all numbers pushed to the queue and when empty
+switching back to `producer()`.
+When `producer()` has looped `numtogen` times, it calls `_consume.schedule()` which instructs the fiber scheduler to schedule `consumer()` as the next fiber to run;
 `producer()` then exits and `consumer()` is resumed - but since the `_produce` fiber has exited, `while (_produce)` will return `false` causing `consumer()` to also exit.
 ```c++
 #include <queue>
