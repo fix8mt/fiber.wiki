@@ -8,7 +8,7 @@
 ------------------------------------------------------------------------
 ## Introduction
 This is a novel fiber implementation. It has a similar interface to `std::thread`. Taking any callable object, fibers cooperatively yield amongst
-themselves within a single thread. Using fibers single threaded applications can be written as though they were multi-threaded, with the advantge that no
+themselves within a single thread. Using fibers, single threaded applications can be written as though they were multi-threaded, with the advantge that no
 concurrency management is required.
 For multi-threaded applications, each thread maintains its own list of running fibers, leaving the user to implement their own concurrency controls. This
 implementation allows you to move fibers between threads. This can be used to share work or scale an application by adding more fibers to other or new threads.
@@ -23,10 +23,10 @@ See [wiki](https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
 - fibers can be moved to other threads
 - `std::bind` can be omitted with args forwarded by ctor
 - exception handling
-- extended API, supporting resume, resume_if, resume_with, kill, kill_all, suspend, schedule, join, join_if, detach, resume_main, schedule_if, move, suspend_if and more
+- extended API, supporting `resume`, `resume_if`, `resume_with`, `kill`, `kill_all`, `suspend`, `schedule`, `join`, `join_if`, `detach`, `resume_main`, `schedule_if`, `move`, `suspend_if` and more
 - fiber printer
 - optional built-in terminal based monitor
-- helper functions including `async`, `launch_all` and `launch_all_with_params`
+- helper templates including `async`, `launch_all` and `launch_all_with_params`
 - supports `fibers` and `this_fiber` namespaces
 - ctor based fiber parameters (POD)
 - built-in round-robin scheduler
@@ -36,6 +36,8 @@ See [wiki](https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
 ### A simple resumable function
 In the following example each iteration of `main` and `func` simply yields, printing the iteration count. Before exiting `func` calls the built-in printer.
 When `func` exits, the `has_fibers` function returns false indicating there are no runnable fibers.
+
+Note that you can name a fiber using `fiber_params`, and using named aggregate initialsation (here we use `.name`).
 ```c++
 #include <fix8/f8fiber.hpp>
 using namespace FIX8;
@@ -71,7 +73,7 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
-### Output
+#### Output
 ```bash
 % ./f8fibertest0
 flags=false
@@ -113,7 +115,8 @@ The following example implements a simple generator pattern.
 
 Both the `producer()` and `consumer()` methods of `foo` are passed as callable objects to the `fiber` members `_produce` and `_consume`.
 
-Note that the ctor requires `this` for member functions. Also note the additonal parameter `num` passed to `_produce`.
+Note that the fiber ctor requires `this` for pointer to member functions. Also note the additonal parameter `num` passed to `_produce`. Your callable object definition
+must match the parameters passed to fiber.
 
 After construction of the fibers, the `foo` ctor calls `_produce.resume()` which immediately switches to `producer()`.
 Each iteration of the for loop generates 5 random numbers that are pushed to a queue after which `producer()` switches to `consumer()`.
@@ -180,53 +183,104 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
-### Output
+#### Output
 ```bash
 % ./f8fibertest22 5
 main:entry
-        producer:fiber entry (id:1264)
-        produced: 5
-        consumer:fiber entry (id:7680)
-        consuming: 5
-                9006504732960815355
-                1781103120749064705
-                6966354033646592350
-                4358010012647317115
-                603768905407925817
-        produced: 5
-        consuming: 5
-                8734939180434996784
-                1676384271993826509
-                869932529665057971
-                4816699585965817430
-                5637662178269693061
-        produced: 5
-        consuming: 5
-                4135914334369669228
-                1903312331837899726
-                8829513953489580190
-                2292755538778589903
-                6104959425910156539
-        produced: 5
-        consuming: 5
-                1024622781262238278
-                3563469294337977128
-                5927565148155393990
-                8084244269773541229
-                3096242194760390707
-        produced: 5
-        consuming: 5
-                486757676517117182
-                7100513006800877057
-                8974964789426151320
-                2186761309412901617
-                5280778837716280722
-        producer:fiber exit
-        consumer:fiber exit
+    producer:fiber entry (id:1264)
+    produced: 5
+    consumer:fiber entry (id:7680)
+    consuming: 5
+        9006504732960815355
+        1781103120749064705
+        6966354033646592350
+        4358010012647317115
+        603768905407925817
+    produced: 5
+    consuming: 5
+        8734939180434996784
+        1676384271993826509
+        869932529665057971
+        4816699585965817430
+        5637662178269693061
+    produced: 5
+    consuming: 5
+        4135914334369669228
+        1903312331837899726
+        8829513953489580190
+        2292755538778589903
+        6104959425910156539
+    produced: 5
+    consuming: 5
+        1024622781262238278
+        3563469294337977128
+        5927565148155393990
+        8084244269773541229
+        3096242194760390707
+    produced: 5
+    consuming: 5
+        486757676517117182
+        7100513006800877057
+        8974964789426151320
+        2186761309412901617
+        5280778837716280722
+    producer:fiber exit
+    consumer:fiber exit
 main:exit
 %
 ```
 
+### Detached fiber workpiece
+In this example, four fibers are created in a new thread and then detached.
+
+When the thread ends, the detached fibers are run independantly (at the `join()`)..
+Each fiber prints every fourth word until the array is complete. The order that each fiber runs is important so that the phrase is printed in the correct order. You cannot
+rely on the array order as fibers are not necessarily run in this order. To ensure the fibers run in a particular order we set launch order using the `fiber_params` object.
+
+Each fiber prints one word and the yields until completion.
+```c++
+#include <string_view>
+#include <thread>
+#include <array>
+#include <fix8/f8fiber.hpp>
+using namespace FIX8;
+
+int main()
+{
+   std::thread([]()
+   {
+      static constexpr const std::array<std::array<std::string_view, 6>, 4> wordset
+      {{
+         {  R"("I)",    "all",   "said",  "It’s",     "I’m",      "\n  –",    },
+         {  "am",       "of",    "no",    "because",  "doing",    "Albert",   },
+         {  "thankful", "those", "to",    "of",       "it",       "Einstein"  },
+         {  "for",      "who",   "me.",   "them",     "myself.\"",            },
+      }};
+      int order{};
+      for (const auto& pp : wordset)
+      {
+         fiber ({.launch_order=order++}, [](const auto& words)
+         {
+            for (const auto& pp : words)
+            {
+               std::cout << pp << ' ';
+               this_fiber::yield();
+            }
+         },pp).detach();
+      }
+   }).join();
+
+   std::cout << std::endl;
+   return 0;
+}
+```
+#### Output
+```bash
+% ./f8fibertest10
+"I am thankful for all of those who said no to me. It’s because of them I’m doing it myself."
+  – Albert Einstein
+%
+```
 ## To build
 ```bash
 git clone git@github.com:fix8mt/f8fiber.git
