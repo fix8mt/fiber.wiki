@@ -231,13 +231,12 @@ main:exit
 ```
 
 ### Detached fiber workpiece
-In this example, four fibers are created in a new thread and then detached.
+In this example, four detached fibers are created in a new thread.
 
-When the thread ends, the detached fibers are run independantly (at the `join()`)..
-Each fiber prints every fourth word until the array is complete. The order that each fiber runs is important so that the phrase is printed in the correct order. You cannot
-rely on the array order as fibers are not necessarily run in this order. To ensure the fibers run in a particular order we set launch order using the `fiber_params` object.
+When the thread ends, the detached fibers are run (at `join()`).
+Each fiber takes a lambda function as its callable object, which prints from an array constructed with every fourth word until the array is exhausted.
 
-Each fiber prints one word and the yields until completion.
+Note the ctor for each fiber takes a reference to one of the string_view arrays, passed as an argument.
 ```c++
 #include <string_view>
 #include <thread>
@@ -251,22 +250,21 @@ int main()
    {
       static constexpr const std::array<std::array<std::string_view, 6>, 4> wordset
       {{
-         {  R"("I)",    "all",   "said",  "It’s",     "I’m",      "\n  –",    },
+         {  R"("I)",    "all",   "said",  "It’s",     "I’m",      "\n –",    },
          {  "am",       "of",    "no",    "because",  "doing",    "Albert",   },
          {  "thankful", "those", "to",    "of",       "it",       "Einstein"  },
-         {  "for",      "who",   "me.",   "them",     "myself.\"",            },
+         {  "for",      "who",   "me.",   "them",     R"(myself.")",          },
       }};
-      int order{};
       for (const auto& pp : wordset)
       {
-         fiber ({.launch_order=order++}, [](const auto& words)
+         fiber ([](const auto& words)
          {
-            for (const auto& pp : words)
+            for (const auto& qq : words)
             {
-               std::cout << pp << ' ';
+               std::cout << qq << ' ';
                this_fiber::yield();
             }
-         },pp).detach();
+         }, pp).detach();
       }
    }).join();
 
@@ -278,7 +276,67 @@ int main()
 ```bash
 % ./f8fibertest10
 "I am thankful for all of those who said no to me. It’s because of them I’m doing it myself."
-  – Albert Einstein
+ – Albert Einstein
+%
+```
+### Using std::packaged_task and std::future
+Using `std::packaged_task` we create a task, binding a lambda function taking an int and returning an int. We then obtain a `std::future` from the task, and `std::move`
+the task to a fiber. The fiber will call the task execute operator.
+
+The fiber and main switch control between each other until the fiber has completed. When it completes, it returns a value. This value is then obtained by
+the call to `myfuture.get()`.
+```c++
+#include <functional>
+#include <future>
+#include <fix8/f8fiber.hpp>
+using namespace FIX8;
+
+int main(void)
+{
+   std::packaged_task<int(int)> task(std::bind([](int arg)
+   {
+      std::cout << "\tstarting sub\n";
+      for (int ii{}; ii < arg; this_fiber::yield())
+         std::cout << "\tsub: " << ++ii << '\n';
+      std::cout << "\tleaving sub\n";
+      return arg * 100;
+   }, std::placeholders::_1));
+   auto myfuture { task.get_future() };
+   fiber myfiber(std::move(task), 10);
+   for (int ii{}; myfiber; this_fiber::yield())
+      std::cout << "main: " << ++ii << '\n';
+   std::cout << "Future result = " << myfuture.get() << "\nExiting from main\n";
+   return 0;
+}
+```
+#### Output
+```bash
+% ./f8fibertest3
+main: 1
+        starting sub
+        sub: 1
+main: 2
+        sub: 2
+main: 3
+        sub: 3
+main: 4
+        sub: 4
+main: 5
+        sub: 5
+main: 6
+        sub: 6
+main: 7
+        sub: 7
+main: 8
+        sub: 8
+main: 9
+        sub: 9
+main: 10
+        sub: 10
+main: 11
+        leaving sub
+Future result = 1000
+Exiting from main
 %
 ```
 ## To build
