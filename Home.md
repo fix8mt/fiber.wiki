@@ -33,7 +33,7 @@ See [wiki](https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
 - fast, very lightweight
 
 ## Examples
-### A simple resumable function
+### 1. A simple resumable function
 In the following example each iteration of `main` and `func` simply yields, printing the iteration count. Before exiting `func` calls the built-in printer.
 When `func` exits, the `has_fibers` function returns false indicating there are no runnable fibers.
 
@@ -73,7 +73,7 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
-#### Output
+#### 1.1 Output
 ```bash
 % ./f8fibertest0
 flags=false
@@ -110,7 +110,7 @@ flags=true
 main:exit
 %
 ```
-### A generator class
+### 2. A generator class
 The following example implements a simple generator pattern.
 
 Both the `producer()` and `consumer()` methods of `foo` are passed as callable objects to the `fiber` members `_produce` and `_consume`.
@@ -183,7 +183,7 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
-#### Output
+#### 2.1 Output
 ```bash
 % ./f8fibertest22 5
 main:entry
@@ -230,7 +230,7 @@ main:exit
 %
 ```
 
-### Detached fiber workpiece
+### 3. Detached fiber workpiece
 In this example, four detached fibers are created in a new thread.
 
 When the thread ends, the detached fibers are run (at `join()`).
@@ -272,14 +272,14 @@ int main()
    return 0;
 }
 ```
-#### Output
+#### 3.1 Output
 ```bash
 % ./f8fibertest10
 "I am thankful for all of those who said no to me. It’s because of them I’m doing it myself."
  – Albert Einstein
 %
 ```
-### Example using std::packaged_task and std::future
+### 4. Example using std::packaged_task and std::future
 Using `std::packaged_task` we create a task, binding a lambda function taking an int and returning an int. We then obtain a `std::future` from the task, and `std::move`
 the task to a fiber. The fiber will call the task execute operator.
 
@@ -309,7 +309,7 @@ int main(void)
    return 0;
 }
 ```
-#### Output
+#### 4.1 Output
 ```bash
 % ./f8fibertest3
 main: 1
@@ -339,7 +339,7 @@ Future result = 1000
 Exiting from main
 %
 ```
-### Example from Dilwar's blog
+### 5. Example from Dilwar's blog
 The following example is based on [Dilawar's Blog](https://dilawar.github.io/posts/2021/2021-11-14-example-boost-fiber/). The following description is also based on the text in the blog.
 
 >The program has two lambdas: print_a prints a and print_b prints b and then launches a thread that prints B (in detached mode).
@@ -394,7 +394,7 @@ int main()
    return 0;
 }
 ```
-#### Output
+#### 5.1 Output
 ```bash
 % ./f8fibertest7
 XabababBabBabBBabababBBababBBaBB
