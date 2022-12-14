@@ -18,6 +18,8 @@ implementation allows you to move fibers between threads. This can be used to sh
 - [Examples](https://github.com/fix8mt/f8fiber/Examples.md) for examples documentation.
 - [Monitor](https://github.com/fix8mt/f8fiber/Monitor.md) for built-in monitor documentation.
 
+## Features
+
 - **x86_64 Linux only**
 - single _header-only_
 - supports any callable object (eg. function, class member, lambda) with optional arguments
