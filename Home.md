@@ -340,9 +340,9 @@ Exiting from main
 %
 ```
 ### Example from Dilwar's blog
-The following example is based on [Dilawar's Blog](https://dilawar.github.io/posts/2021/2021-11-14-example-boost-fiber/). The following description is also based on the etxt in the blog:
+The following example is based on [Dilawar's Blog](https://dilawar.github.io/posts/2021/2021-11-14-example-boost-fiber/). The following description is also based on the text in the blog.
 
-"The program has two lambdas: print_a prints a and print_b prints b and then launches a thread that prints B (in detached mode).
+>The program has two lambdas: print_a prints a and print_b prints b and then launches a thread that prints B (in detached mode).
 We created a shared variable ii initialized to 0. We use this a global state. We create two detached fibers.
 First one keeps calling print_a till `ii < 20`. Similarly, the second one loops on print_b till `ii < 20`. Both increment ii by 1. When `ii = 20`, both fibers should be able to join.
 Let’s guess the output of this program. It is most likely to be the same as if std::threads were used instead of fiber.
@@ -357,7 +357,7 @@ The fiber manager wakes up first fiber again that calls print_a again and a is p
 When ii hits 20, both fibers terminates and joined and the main function return 0;.
 
 >So we have print_a called 10 times and print_b is also called 10 times. In the output, we should have 10 as, 10 bs and 10 Bs. B may not strictly follow b but b must come after the a.
-Note that the location of B is not deterministic."
+Note that the location of B is not deterministic.
 ```c++
 #include <iostream>
 #include <thread>
