@@ -350,9 +350,11 @@ Exiting from main
 This example is similar to example #1. However, after a few iterations, the main function resumes the fiber with a new function (in fact it is the
 same function with different arguments). The original function stack is completely overwritten by the new resumed function. To demonstrate the impact of this on
 the stack, a simple object is created that takes a single integer parameter. The ctor shows the paramter value and its address. Note that when the
-new resumed function is called, the value is different but the address is the same. Note how the dtor for `foo(10)` is never called.
+new resumed function is called, the value is different but the address is the same. Note the dtor for `foo(10)` is never called. It is important
+to keep this in mind when using `resume_with`.
 
 Also note that in order to rename the fiber, we must use `set_params()`. This can be conveniently bundled with the `resume_with()` call since it returns a `fiber&`.
+The usual test for a running fiber is used to signal the exiting the application.
 ```c++
 #include <iostream>
 #include <string>
@@ -381,21 +383,16 @@ void sub(int arg, int spacer)
 
 int main()
 {
-   const int limit{10};
-   fiber myfiber({.name="sub"}, &sub, limit, 1);
-   for (int ii{}; myfiber; )
+   int ii{};
+   for (fiber myfiber({.name="sub"}, &sub, 10, 1); myfiber; this_fiber::yield())
    {
       std::cout << "main: " << ++ii << '\n';
-      if (ii == limit - 1)
+      if (ii == 9)
       {
          myfiber.set_params("sub1").resume_with(&sub, 5, 2);
-         for (int jj{}; myfiber; )
-         {
+         for (int jj{}; myfiber; this_fiber::yield())
             std::cout << "main1: " << ++jj << '\n';
-            this_fiber::yield();
-         }
       }
-      this_fiber::yield();
    }
    std::cout << "Exiting from main\n";
    return 0;
