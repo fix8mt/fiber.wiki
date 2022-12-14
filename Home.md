@@ -14,9 +14,9 @@ For multi-threaded applications, each thread maintains its own list of running f
 implementation allows you to move fibers between threads. This can be used to share work or scale an application by adding more fibers to other or new threads.
 
 - See [wiki](https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
-- [API](https://github.com/fix8mt/f8fiber/API.md) for API documentation.
-- [Examples](https://github.com/fix8mt/f8fiber/Examples.md) for examples documentation.
-- [Monitor](https://github.com/fix8mt/f8fiber/Monitor.md) for built-in monitor documentation.
+- [API](https://github.com/fix8mt/f8fiber/API) for API documentation.
+- [Examples](https://github.com/fix8mt/f8fiber/Examples) for examples documentation.
+- [Monitor](https://github.com/fix8mt/f8fiber/Monitor) for built-in monitor documentation.
 
 ## Features
 
