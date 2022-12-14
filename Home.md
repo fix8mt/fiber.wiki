@@ -73,7 +73,7 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
-#### 1.1 Output
+#### Output
 ```bash
 % ./f8fibertest0
 flags=false
@@ -183,7 +183,7 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
-#### 2.1 Output
+#### Output
 ```bash
 % ./f8fibertest22 5
 main:entry
@@ -272,14 +272,14 @@ int main()
    return 0;
 }
 ```
-#### 3.1 Output
+#### Output
 ```bash
 % ./f8fibertest10
 "I am thankful for all of those who said no to me. It’s because of them I’m doing it myself."
  – Albert Einstein
 %
 ```
-### 4. Example using std::packaged_task and std::future
+### 4. Example with `std::packaged_task` and `std::future`
 Using `std::packaged_task` we create a task, binding a lambda function taking an int and returning an int. We then obtain a `std::future` from the task, and `std::move`
 the task to a fiber. The fiber will call the task execute operator.
 
@@ -309,7 +309,7 @@ int main(void)
    return 0;
 }
 ```
-#### 4.1 Output
+#### Output
 ```bash
 % ./f8fibertest3
 main: 1
@@ -394,7 +394,7 @@ int main()
    return 0;
 }
 ```
-#### 5.1 Output
+#### Output
 ```bash
 % ./f8fibertest7
 XabababBabBabBBabababBBababBBaBB
