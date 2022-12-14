@@ -344,11 +344,13 @@ void this_fiber::yield();
 Suspend execution of the current fiber and yield to the next available runnable fiber. The order in which fibers are executed is by default the order they were created in. This order can be changed by
 specifying the `launch_order` in the constructor or by using one of the mutator methods above. Fibers that are suspended, detached or not joinable (finished) are not considered when choosing the next fiber to run.
 
+When you create a fiber, it is not executed until you either `yield` or `resume` (except for fibers created with `launch::dispatch`).
+
 ## `schedule_main`
 ```c++
 void this_fiber::schedule_main();
 ```
-Schedule main fiber to run next with main promoted in the round-robin queue to be the next scheduled fiber to run.
+Schedule main fiber to run next. Main is promoted in the round-robin queue to be the next scheduled fiber to run.
 If main is not `joinable()` or the current fiber is the same fiber as the main fiber an exception is thrown,
 throws `fiber_error(std::errc::invalid_argument)` and `fiber_error(std::errc::resource_deadlock_would_occur)`.
 For main to run next, the current fiber must yield.

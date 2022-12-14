@@ -13,7 +13,10 @@ concurrency management is required.
 For multi-threaded applications, each thread maintains its own list of running fibers, leaving the user to implement their own concurrency controls. This
 implementation allows you to move fibers between threads. This can be used to share work or scale an application by adding more fibers to other or new threads.
 
-See [wiki](https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
+- See [wiki](https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
+- [API](https://github.com/fix8mt/f8fiber/API.md) for API documentation.
+- [Examples](https://github.com/fix8mt/f8fiber/Examples.md) for examples documentation.
+- [Monitor](https://github.com/fix8mt/f8fiber/Monitor.md) for built-in monitor documentation.
 
 - **x86_64 Linux only**
 - single _header-only_
@@ -30,6 +33,7 @@ See [wiki](https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
 - supports `fibers` and `this_fiber` namespaces
 - ctor based fiber parameters (POD)
 - built-in round-robin scheduler
+- can be used with `std::packaged_task`, `std::future`, `std::promise` and so forth
 - fast, very lightweight
 
 ## Examples
@@ -339,7 +343,7 @@ Future result = 1000
 Exiting from main
 %
 ```
-### 5. Example from Dilwar's blog
+### 5. Example from Dilwar's blog "An Example of Boost Fiber"
 The following example is based on [Dilawar's Blog](https://dilawar.github.io/posts/2021/2021-11-14-example-boost-fiber/). The following description is also based on the text in the blog.
 
 >The program has two lambdas: print_a prints a and print_b prints b and then launches a thread that prints B (in detached mode).
@@ -361,7 +365,6 @@ Note that the location of B is not deterministic.
 ```c++
 #include <iostream>
 #include <thread>
-#include <cstdlib>
 #include <fix8/f8fiber.hpp>
 using namespace FIX8;
 
