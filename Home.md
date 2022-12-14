@@ -340,19 +340,21 @@ Exiting from main
 %
 ```
 ### Example from Dilwar's blog
-The following example is taken from [Dilawar's Blog](https://dilawar.github.io/posts/2021/2021-11-14-example-boost-fiber/)
+The following example is based on [Dilawar's Blog](https://dilawar.github.io/posts/2021/2021-11-14-example-boost-fiber/).
 The program has two lambdas: print_a prints a and print_b prints b and then launches a thread that prints B (in detached mode).
 We created a shared variable ii initialized to 0. We use this a global state. We create two detached fibers.
 First one keeps calling print_a till ii < 20. Similarly, the second one loops on print_b till ii < 20. Both increment ii by 1. When ii = 20, both fibers should be able to join.
 Let’s guess the output of this program. It is most likely to be the same as if std::threads were used instead of fiber.
-X is printed first? Yes. Note that detach() is called on each fibers so neither of their functions are called.
-They are put in the background. Control passes to the fiber manager at return 0; when it asks the fibers to join.
+X is printed first? Yes. Note that detach() is called on each fibers so neither of their functions are called. They are put in the background.
+
+Control passes to the fiber manager at return 0; when it asks the fibers to join.
 In fact, you can put more computations after the printf("X"); statement and it would be computed before any fiber is called.
 As soon as we try to return from the main, fiber manager is asked to join the fibers. The first fiber awakes, a is printed and the fiber yields the control to the manager.
 Fiber manager then wakes up the second fiber (who was waiting in the queue) that prints b and also launched a thread in the background that prints B.
 We can not be sure if B will be printed immediately after the b (it is a std::thread). print_b yields the cotrol and goes to sleep.
 The fiber manager wakes up first fiber again that calls print_a again and a is printed and so on. Note that i is also incremented every time either of the fibers are called.
 When ii hits 20, both fibers terminates and joined and the main function return 0;.
+
 So we have print_a called 10 times and print_b is also called 10 times. In the output, we should have 10 as, 10 bs and 10 Bs. B may not strictly follow b but b must come after the a.
 Note that the location of B is not deterministic.
 ```c++
