@@ -131,7 +131,8 @@ Note that `consumer()` will only continue to run while the `_produce` fiber is s
 switching back to `producer()`.
 
 When `producer()` has looped `numtogen` times, it calls `_consume.schedule()` which instructs the fiber scheduler to schedule `consumer()` as the next fiber to run;
-`producer()` then exits and `consumer()` is resumed - but since the `_produce` fiber has exited, `while (_produce)` will return `false` causing `consumer()` to also exit.
+`producer()` then exits and `consumer()` is resumed (exiting a fiber causes the scheduler to switch to the next scheduled fiber) -
+but since the `_produce` fiber has exited, `while (_produce)` will return `false` causing `consumer()` to also exit.
 ```c++
 #include <queue>
 #include <random>
@@ -239,10 +240,10 @@ main:exit
 ### 3. Detached fiber workpiece
 In this example, four detached fibers are created in a new thread.
 
-When the thread ends, the detached fibers are run (at `join()`).
+When the thread ends, the detached fibers are run (at `join()`) in creation order.
 Each fiber takes a lambda function as its callable object, which prints from an array constructed with every fourth word until the array is exhausted.
 
-Note the ctor for each fiber takes a reference to one of the string_view arrays, passed as an argument.
+Note the ctor for each fiber takes a reference to one of the `string_view` arrays, passed as an argument.
 ```c++
 #include <string_view>
 #include <thread>
@@ -289,8 +290,8 @@ int main()
 Using `std::packaged_task` we create a task, binding a lambda function taking an int and returning an int. We then obtain a `std::future` from the task, and `std::move`
 the task to a fiber. The fiber will call the task execute operator.
 
-The fiber and main switch control between each other until the fiber has completed. When it completes, it returns a value. This value is then obtained by
-the call to `myfuture.get()`.
+The fiber and main switch control between each other until the fiber has completed. When it completes, it returns a value which the task makes available to the future.
+This value is then obtained by the call to `myfuture.get()`.
 ```c++
 #include <functional>
 #include <future>
@@ -345,7 +346,101 @@ Future result = 1000
 Exiting from main
 %
 ```
-### 5. Example from Dilwar's blog "An Example of Boost Fiber"
+### 5. Resuming with a different function
+This example is similar to example #1. However, after a few iterations, the main function resumes the fiber with a new function (in fact it is the
+same function with different arguments). The original function stack is completely overwritten by the new resumed function. To demonstrate the impact of this on
+the stack, a simple object is created that takes a single integer parameter. The ctor shows the paramter value and its address. Note that when the
+new resumed function is called, the value is different but the address is the same. Note how the dtor for `foo(10)` is never called.
+
+Also note that in order to rename the fiber, we must use `set_params()`. This can be conveniently bundled with the `resume_with()` call since it returns a `fiber&`.
+```c++
+#include <iostream>
+#include <string>
+#include <fix8/f8fiber.hpp>
+using namespace FIX8;
+
+struct foo
+{
+   int _a;
+   foo(int a) : _a(a) { std::cout << "foo(" << _a << ",&_a=" << &_a << ")\n"; }
+   ~foo() { std::cout << "~foo(" << _a << ")\n"; }
+};
+
+void sub(int arg, int spacer)
+{
+   foo a(arg);
+   const auto tabs { std::string(spacer, '\t') };
+   std::cout << tabs << "starting " << this_fiber::name() << '\n';
+   for (int ii{}; ii < arg; )
+   {
+      std::cout << tabs << this_fiber::name() << ": " << ++ii << '\n';
+      this_fiber::yield();
+   }
+   std::cout << tabs << "leaving " << this_fiber::name() << '\n';
+}
+
+int main()
+{
+   const int limit{10};
+   fiber myfiber({.name="sub"}, &sub, limit, 1);
+   for (int ii{}; myfiber; )
+   {
+      std::cout << "main: " << ++ii << '\n';
+      if (ii == limit - 1)
+      {
+         myfiber.set_params("sub1").resume_with(&sub, 5, 2);
+         for (int jj{}; myfiber; )
+         {
+            std::cout << "main1: " << ++jj << '\n';
+            this_fiber::yield();
+         }
+      }
+      this_fiber::yield();
+   }
+   std::cout << "Exiting from main\n";
+   return 0;
+}
+```
+#### Output
+```bash
+% ./f8fibertest8
+main: 1
+foo(10,&_a=0x7f91323b9f8c)
+        starting sub
+        sub: 1
+main: 2
+        sub: 2
+main: 3
+        sub: 3
+main: 4
+        sub: 4
+main: 5
+        sub: 5
+main: 6
+        sub: 6
+main: 7
+        sub: 7
+main: 8
+        sub: 8
+main: 9
+foo(5,&_a=0x7f91323b9f8c)
+                starting sub1
+                sub1: 1
+main1: 1
+                sub1: 2
+main1: 2
+                sub1: 3
+main1: 3
+                sub1: 4
+main1: 4
+                sub1: 5
+main1: 5
+                leaving sub1
+~foo(5)
+Exiting from main
+%
+```
+### 6. Example from Dilwar's blog "An Example of Boost Fiber"
 The following example is based on [Dilawar's Blog](https://dilawar.github.io/posts/2021/2021-11-14-example-boost-fiber/). The following description is also based on the text in the blog.
 
 >The program has two lambdas: print_a prints a and print_b prints b and then launches a thread that prints B (in detached mode).
