@@ -446,6 +446,7 @@ After five loops, the main thread moves one of its fibers to the other thread (`
 - The third print shows the remaining main thread's fibers `main` and `second` (after `first` was moved to the other thread).
 - The fourth print shows the remaining main thread's fibers `main` (after `second` has finished).
 - The fifth print shows the second thread's fibers `main`, `thread:first` and `first` (after `first` has been moved to this thread).
+
 When the main thread finishes, it does a thread join, and waits till the second thread has finished.
 ```c++
 #include <thread>
