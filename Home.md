@@ -37,7 +37,7 @@ implementation allows you to move fibers between threads. This can be used to sh
 - fast, very lightweight
 - fiber exceptions and handling
 - built-in instrumentation (can be configured out for performance)
-- lots of examples
+- lots of examples (see `./examples`)
 - full API docuemntation
 - C++20 ready, supports `fiber` and `jfiber`
 
