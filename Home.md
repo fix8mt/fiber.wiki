@@ -3,11 +3,11 @@
 </p>
 
 # f8fiber
-### A novel C++17 fiber implementation with some ideas from `boost::fiber`, header-only / x86_64 / Linux only / stackful / built-in scheduler / thread shareable
+### A novel C++17 fiber implementation with some ideas from `std::thread` and `boost::fiber`, header-only / x86_64 / Linux only / stackful / built-in scheduler / thread shareable
 
 ------------------------------------------------------------------------
 ## Introduction
-This is a novel fiber implementation. It has a similar interface to `std::thread`. Taking any callable object, fibers cooperatively yield amongst
+This is a novel fiber implementation with a similar interface to `std::thread`. Taking any callable object, fibers cooperatively yield amongst
 themselves within a single thread. Using fibers, single threaded applications can be written as though they were multi-threaded, with the advantge that no
 concurrency management is required.
 For multi-threaded applications, each thread maintains its own list of running fibers, leaving the user to implement their own concurrency controls. This
