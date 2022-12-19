@@ -292,8 +292,6 @@ To demonstrate the use of `launch_all` and `launch_all_with_params`,
 one example simply creates the fibers in the order they are defined; the second example create the fibers with a specifed launch order (hence the need for
 'with params').
 
-The `launch_all` and `launch_all_with_params` templates always detach the fibers they create.
-
 ```c++
 template<typename Fn, typename... Fns>
 constexpr void launch_all(Fn&& func, Fns&& ...funcs);
@@ -301,6 +299,8 @@ constexpr void launch_all(Fn&& func, Fns&& ...funcs);
 template<typename Ps, typename Fn, typename... Fns>
 constexpr void launch_all_with_params(Ps&& params, Fn&& func, Fns&& ...funcs);
 ```
+
+The `launch_all` and `launch_all_with_params` templates always detach the fibers they create.
 
 ```c++
 #include <iostream>
