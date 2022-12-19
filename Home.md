@@ -437,7 +437,176 @@ main1: 5
 Exiting from main
 %
 ```
-### 6. Example from Dilwar's blog "An Example of Boost Fiber"
+### 6. Moving a fiber to another thread
+In this example we are creating two fibers in the main thread and another fiber in a different thread. All fibers are executing the same function which loops 10 times, yielding on each iteration.
+Each fiber prints the iteration count, as does the main fiber in both threads.
+After five loops, the main thread moves one of its fibers to the other thread (`t1`). At various intervals, both threads `fibers::print()` showing which thread has which fibers.
+The first print shows the second thread's `main` and `first` fibers.
+The second print shows the main thread's `main`, `first` and `second` fibers.
+The third print shows the remaining main thread's fibers `main` and `second` (after `first` was moved to the other thread).
+The fourth print shows the remaining main thread's fibers `main` (after `second` has finished).
+The fifth print shows the second thread's fibers `main`, `thread:first` and `first` (after `first` has been moved to this thread).
+When the main thread finishes, it does a thread join, and waits till the second thread has finished.
+```c++
+#include <thread>
+#include <fix8/f8fiber.hpp>
+using namespace FIX8;
+using namespace std::chrono_literals;
+
+void sub(int arg)
+{
+   std::cout << "\tstarting " << this_fiber::name() << '\n';
+   for (int ii{}; ii < arg; this_fiber::yield())
+   {
+      std::cout << '\t' << std::this_thread::get_id() << ' ' << this_fiber::name() << ' ' << ++ii << '\n';
+      std::this_thread::sleep_for(250ms);
+   }
+   std::cout << "\tleaving " << this_fiber::name() << '\n';
+}
+
+int main(void)
+{
+   fiber f0({.name="first"}, &sub, 10), f2({.name="second"}, &sub, 10);
+   std::thread t1([]()
+   {
+      jfiber ft1({.name="thread:first"}, &sub, 10);
+      for (int ii{}; fibers::has_fibers(); ++ii)
+      {
+         std::cout << "main1 " << ii << '\n';
+         switch(ii)
+         {
+         case 1:
+         case 9:
+            fibers::print();
+            [[fallthrough]];
+         default:
+            std::this_thread::sleep_for(250ms);
+            this_fiber::yield();
+            break;
+         }
+      }
+      std::cout << std::this_thread::get_id() << " Exiting from main1\n";
+   });
+
+   std::this_thread::sleep_for(100ms);
+
+   for (int ii{}; fibers::has_fibers(); ++ii)
+   {
+      std::cout << "main " << ii << '\n';
+      switch(ii)
+      {
+      case 5:
+         std::cout << "transferring " << f0.get_id() << " from "
+            << std::this_thread::get_id() << " to " << t1.get_id() << '\n';
+         f0.move(t1.get_id());
+         break;
+      case 4:
+      case 9:
+         fibers::print();
+         [[fallthrough]];
+      default:
+         this_fiber::yield();
+         break;
+      }
+   }
+   std::cout << "waiting at join...\n";
+   fibers::print();
+   t1.join();
+   std::cout << std::this_thread::get_id() << " Exiting from main\n";
+   return 0;
+}
+```
+#### Output
+```bash
+% ./f8fibertest24
+main1 0
+main 0
+        starting first
+        140162105964928 first 1
+        starting thread:first
+        140162099050176 thread:first 1
+        starting second
+        140162105964928 second 1
+main1 1
+Thread id 140162099050176
+#      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz     flags ord name
+0    * NaF  NaF  640       2 0x7f7a081fea18              0       0  8388608 m________  99 main
+1      640  NaF  NaF       1 0x7f7a000209e8 0x7f7a00000ba0     432   131072 ______j__  99 thread:first
+main 1
+        140162105964928 first 2
+        140162099050176 thread:first 2
+        140162105964928 second 2
+main1 2
+main 2
+        140162105964928 first 3
+        140162099050176 thread:first 3
+        140162105964928 second 3
+main1 3
+main 3
+        140162105964928 first 4
+        140162099050176 thread:first 4
+        140162105964928 second 4
+main1 4
+main 4
+Thread id 140162105964928
+#      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz     flags ord name
+0    * NaF  NaF  9152      5 0x7ffc66f3bb38              0       0  8388608 m________  99 main
+1      2736 NaF  NaF       4 0x7f7a088e2e58 0x7f7a088c3010     432   131072 _________  99 first
+2      9152 NaF  2736      4 0x7f7a08893e58 0x7f7a08874010     432   131072 _________  99 second
+        140162105964928 first 5
+        140162099050176 thread:first 5
+        140162105964928 second 5
+main1 5
+main 5
+transferring 2736 from 140162105964928 to 140162099050176
+        140162105964928 second 6
+        140162099050176 thread:first 6
+main 6
+        140162105964928 second 7
+        140162099050176 first 6
+main 7
+        140162105964928 second 8
+main1 6
+main 8
+        140162105964928 second 9
+        140162099050176 thread:first 7
+main 9
+Thread id 140162105964928
+#      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz     flags ord name
+0    * NaF  NaF  9152     10 0x7ffc66f3bb38              0       0  8388608 m________  99 main
+1      9152 NaF  NaF       9 0x7f7a08893e58 0x7f7a08874010     432   131072 _________  99 second
+        140162105964928 second 10
+        140162099050176 first 7
+main 10
+        leaving second
+main 11
+waiting at join...
+Thread id 140162105964928
+#      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz     flags ord name
+0    * NaF  NaF  9152     12 0x7ffc66f3bb38              0       0  8388608 m________  99 main
+main1 7
+        140162099050176 thread:first 8
+        140162099050176 first 8
+main1 8
+        140162099050176 thread:first 9
+        140162099050176 first 9
+main1 9
+Thread id 140162099050176
+#      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz     flags ord name
+0    * NaF  NaF  2736     10 0x7f7a081fea18              0       0  8388608 m________  99 main
+1      640  NaF  NaF       9 0x7f7a000209e8 0x7f7a00000ba0     432   131072 ______j__  99 thread:first
+2      2736 NaF  640       9 0x7f7a088e2e58 0x7f7a088c3010     432   131072 ________v  99 first
+        140162099050176 thread:first 10
+        140162099050176 first 10
+main1 10
+        leaving thread:first
+        leaving first
+main1 11
+140162099050176 Exiting from main1
+140162105964928 Exiting from main
+%
+```
+### 7. Example from Dilwar's blog "An Example of Boost Fiber"
 The following example is based on [Dilawar's Blog](https://dilawar.github.io/posts/2021/2021-11-14-example-boost-fiber/). The following description is also based on the text in the blog.
 
 >The program has two lambdas: print_a prints a and print_b prints b and then launches a thread that prints B (in detached mode).

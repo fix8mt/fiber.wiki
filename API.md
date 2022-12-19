@@ -113,6 +113,29 @@ public:
    fiber_error(std::error_code ec, const std::string& what_arg) : std::system_error{ec, what_arg} {}
 };
 ```
+## jfiber ctor
+```c++
+template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
+jfiber(Fn&& func, Args&&... args);                                   (1)
+
+template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
+jfiber(fiber_params&& params, Fn&& func, Args&&... args);            (2)
+
+template<typename Fn>
+jfiber(Fn&& func);                                                   (3)
+
+template<typename Fn>
+jfiber(fiber_params&& params, Fn&& func);                            (4)
+```
+
+Create a `jfiber` from a callable object with optional `fiber_params`. A `jfiber` differs from a `fiber` in that it automatically joins on destructioin that it automatically joins on destruction.
+Note that by default the fiber does not execute immediately unless the launch policy is specified in the `fiber_params` object as `launch::dispatch`.
+All of `jfiber` is within the namespace `FIX8`.
+
+1. Construct jfiber a with given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly. Arguments will be perfectly forwarded to the jfiber.
+1. Construct jfiber a with a `fiber_params` object and a given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly. Arguments will be perfectly forwarded to the jfiber.
+1. Construct jfiber a with a callable object that takes no parameters or is a `std::bind` expression.
+1. Construct jfiber a with a `fiber_params` object and a given callable object that takes no parameters or is a `std::bind` expression.
 
 # 2. Fiber operations
 ## `join`
@@ -123,6 +146,7 @@ Suspend the current fiber and wait until this fiber has completed. If this fiber
 then an exception is thrown. Unlike a thread, the current fiber is not actually suspended, but rather yields to any other fibers.
 When the current fiber is re-scheduled, it will recheck this fiber to join;
 throws `fiber_error(std::errc::invalid_argument)` and `fiber_error(std::errc::resource_deadlock_would_occur)`.
+A `jfiber` will automatically join on destruction.
 
 ## `join_if`
 ```c++
@@ -496,6 +520,14 @@ Return the number of detached fibers in the current thread.
 bool fibers::has_fibers();
 ```
 Returns true if there are runnable (joinable) fibers in the current thread (excluding detached, suspended fibers and the current fiber).
+
+## `terminating`
+```c++
+bool fibers::terminating();
+```
+Returns true if the current thread is terminating. This is triggered when the static `thread_local` fiber manager goes out of scope. If you have active fibers in a thread (or in main)
+and the fiber goes out of scope, the fiber manager will wake up any suspended or detached fibers and will also join any jfibers or fibers with `joinonexit` set.
+This method allows a fiber to test for this condition.
 
 ## `move` (fiber)
 ```c++
