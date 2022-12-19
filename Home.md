@@ -39,7 +39,7 @@ implementation allows you to move fibers between threads. This can be used to sh
 - fast, very lightweight
 
 ## Examples
-### 1. A simple resumable function
+## 1. A simple resumable function
 In the following example each iteration of `main` and `func` simply yields, printing the iteration count. Before exiting `func` calls the built-in printer.
 When `func` exits, the `has_fibers` function returns false indicating there are no runnable fibers.
 
@@ -79,7 +79,7 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
-#### Output
+### Output
 ```bash
 % ./f8fibertest0
 flags=false
@@ -116,7 +116,7 @@ flags=true
 main:exit
 %
 ```
-### 2. A generator class
+## 2. A generator class
 The following example implements a simple generator pattern.
 
 Both the `producer()` and `consumer()` methods of `foo` are passed as callable objects to the `fiber` members `_produce` and `_consume`.
@@ -190,7 +190,7 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
-#### Output
+### Output
 ```bash
 % ./f8fibertest22 5
 main:entry
@@ -237,7 +237,7 @@ main:exit
 %
 ```
 
-### 3. Detached fiber workpiece
+## 3. Detached fiber workpiece
 In this example, four detached fibers are created in a new thread.
 
 When the thread ends, the detached fibers are run (at `join()`) in creation order.
@@ -279,14 +279,14 @@ int main()
    return 0;
 }
 ```
-#### Output
+### Output
 ```bash
 % ./f8fibertest10
 "I am thankful for all of those who said no to me. It’s because of them I’m doing it myself."
  – Albert Einstein
 %
 ```
-### 4. Example with `std::packaged_task` and `std::future`
+## 4. Example with `std::packaged_task` and `std::future`
 Using `std::packaged_task` we create a task, binding a lambda function taking an int and returning an int. We then obtain a `std::future` from the task, and `std::move`
 the task to a fiber. The fiber will call the task execute operator.
 
@@ -316,7 +316,7 @@ int main(void)
    return 0;
 }
 ```
-#### Output
+### Output
 ```bash
 % ./f8fibertest3
 main: 1
@@ -346,7 +346,7 @@ Future result = 1000
 Exiting from main
 %
 ```
-### 5. Resuming with a different function
+## 5. Resuming with a different function
 This example is similar to example #1. However, after a few iterations, the main function resumes the fiber with a new function (in fact it is the
 same function with different arguments). The original function stack is completely overwritten by the new resumed function. To demonstrate the impact of this on
 the stack, a simple object is created that takes a single integer parameter. The ctor shows the paramter value and its address. Note that when the
@@ -398,7 +398,7 @@ int main()
    return 0;
 }
 ```
-#### Output
+### Output
 ```bash
 % ./f8fibertest8
 main: 1
@@ -437,7 +437,7 @@ main1: 5
 Exiting from main
 %
 ```
-### 6. Moving a fiber to another thread
+## 6. Moving a fiber to another thread
 In this example we are creating two fibers in the main thread and another fiber in a different thread. All fibers are executing the same function which loops 10 times, yielding on each iteration.
 Each fiber prints the iteration count, as does the main fiber in both threads.
 After five loops, the main thread moves one of its fibers to the other thread (`t1`). At various intervals, both threads `fibers::print()` showing which thread has which fibers:
@@ -517,7 +517,7 @@ int main(void)
    return 0;
 }
 ```
-#### Output
+### Output
 ```bash
 % ./f8fibertest24
 main1 0
@@ -607,7 +607,7 @@ main1 11
 140162105964928 Exiting from main
 %
 ```
-### 7. Example from Dilwar's blog "An Example of Boost Fiber"
+## 7. Example from Dilwar's blog "An Example of Boost Fiber"
 The following example is based on [Dilawar's Blog](https://dilawar.github.io/posts/2021/2021-11-14-example-boost-fiber/). The following description is also based on the text in the blog.
 
 >The program has two lambdas: print_a prints a and print_b prints b and then launches a thread that prints B (in detached mode).
@@ -661,7 +661,7 @@ int main()
    return 0;
 }
 ```
-#### Output
+### Output
 ```bash
 % ./f8fibertest7
 XabababBabBabBBabababBBababBBaBB
