@@ -38,7 +38,7 @@ implementation allows you to move fibers between threads. This can be used to sh
 - can be used with `std::packaged_task`, `std::future`, `std::promise` and so forth
 - fast, very lightweight
 
-## Examples
+# Examples
 ## 1. A simple resumable function
 In the following example each iteration of `main` and `func` simply yields, printing the iteration count. Before exiting `func` calls the built-in printer.
 When `func` exits, the `has_fibers` function returns false indicating there are no runnable fibers.
