@@ -86,7 +86,7 @@ Represents a unique id for each fiber. The fiber id is a 64 bit value. `fiber_id
 template<typename charT, class traitsT>
 std::basic_ostream<charT, traitsT>& operator<<(std::basic_ostream<charT, traitsT>& os, const fiber_id& what);
 ```
-Prints a human readable value to the given `ostream`. For invalid `fiber_id` prints `NaF`.
+Prints a human readable value to the given `ostream`. For invalid `fiber_id` prints `NaF` (Not a Fiber).
 ### `to_string`
 ```c++
 template<typename charT, class traitsT>
@@ -578,7 +578,7 @@ Print all schedulable fibers including the current fiber to the specified `ostre
 this function will also print the `std::thread::id` of the current thread.  The following is an example output:
 
 ```
-Thread id 0x7fb5e65ff6c0
+Thread id 140467943503552
 #      fid  pfid prev  ctxsw      stack ptr    stack alloc   depth  stacksz     flags ord name
 0    * 5696 NaF  9856     13 0x556bab3d9cd8 0x556bab3d7eb0     464     8192 _________  99 sub08
 1      5392 NaF  5696     12 0x7f4d0134be28 0x7f4d0134a000     464     8192 _________  99 sub12
@@ -609,12 +609,12 @@ The columns are as follows:
 | **Flag** | **Description** |
 --|--
 |`m` | This is the `main` fiber
-|`f` | This fiber is finished (non-joinable)
+|`f` | This fiber has finished (non-joinable)
 |`s` | This fiber is suspended
 |`p` | This fiber is dispatched
 |`d` | This fiber is detached (see `showdetached` flag above)
 |`n` | This fiber hasn't started
-|`j` | This fiber has `joinonexit` flag set
+|`j` | This fiber will join on exit
 |`t` | This fiber is being transferred (moved)
 |`v` | This fiber has been transferred (moved)
 

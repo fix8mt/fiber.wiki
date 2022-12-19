@@ -286,7 +286,75 @@ int main()
  – Albert Einstein
 %
 ```
-## 4. Example with `std::packaged_task` and `std::future`
+## 4. Another detached fiber workpiece using `launch_all` and `launch_all_with_params`
+Similar to the previous example, two times four detached fibers are created in a new thread. To demonstrate the use of `launch_all` and `launch_all_with_params`,
+one example simply creates the fibers in the order they are defined; the second example create the fibers with a specifed launch order (hence the need for
+'with params').
+
+```c++
+#include <iostream>
+#include <string_view>
+#include <array>
+#include <utility>
+#include <fix8/f8fiber.hpp>
+using namespace FIX8;
+
+int main()
+{
+   static constexpr const std::array<std::array<std::string_view, 6>, 4> wordset
+   {{
+      {  R"("I)",    "all",   "said",  "It’s",     "I’m",                        },
+      {  "for",      "who",   "me.",   "them",     "myself.\"\n"                 },
+      {  "am",       "of",    "no",    "because",  "doing",       "- Albert",    },
+      {  "thankful", "those", "to",    "of",       "it",          "Einstein\n"   },
+   }};
+
+   static const auto func([](const auto& words)
+   {
+      for (const auto& pp : words)
+      {
+         if (static thread_local bool notfirst{}; std::exchange(notfirst, true))
+            std::cout << ' ';
+         std::cout << pp;
+         this_fiber::yield();
+      }
+   });
+
+   std::thread([]()
+   {
+      launch_all // will print in fiber work order
+      (
+         std::bind(func, wordset[0]),
+         std::bind(func, wordset[1]),
+         std::bind(func, wordset[2]),
+         std::bind(func, wordset[3])
+      );
+   }).join();
+
+   std::thread([]()
+   {
+      launch_all_with_params // will print in specified order
+      (
+         fiber_params{.launch_order=0}, std::bind(func, wordset[0]),
+         fiber_params{.launch_order=3}, std::bind(func, wordset[1]),
+         fiber_params{.launch_order=1}, std::bind(func, wordset[2]),
+         fiber_params{.launch_order=2}, std::bind(func, wordset[3])
+      );
+   }).join();
+
+   return 0;
+}
+```
+```bash
+% ./f8fibertest12
+"I for am thankful all who of those said me. no to It’s them because of I’m myself."
+ doing it   - Albert Einstein
+
+"I am thankful for all of those who said no to me. It’s because of them I’m doing it myself."
+  - Albert Einstein
+%
+```
+## 5. Example with `std::packaged_task` and `std::future`
 Using `std::packaged_task` we create a task, binding a lambda function taking an int and returning an int. We then obtain a `std::future` from the task, and `std::move`
 the task to a fiber. The fiber will call the task execute operator.
 
@@ -345,7 +413,7 @@ Future result = 1000
 Exiting from main
 %
 ```
-## 5. Resuming with a different function
+## 6. Resuming with a different function
 This example is similar to example #1. However, after a few iterations, the main function resumes the fiber with a new function (in fact it is the
 same function with different arguments). The original function stack is completely overwritten by the new resumed function. To demonstrate the impact of this on
 the stack, a simple object is created that takes a single integer parameter. The ctor shows the paramter value and its address. Note that when the
@@ -435,11 +503,11 @@ main1: 5
 Exiting from main
 %
 ```
-## 6. Using `jfiber`
+## 7. Using `jfiber`
 A `jfiber` differs from a `fiber` in that it automatically joins on destruction. This example demonstrates the difference between the two.
 With no command line arguments, the application will create a `jfiber` otherwise a normal `fiber` is created. With the normal fiber, `main` will exit before
-the fiber has completed. The default behaviour is the same as a `std::thread` that has not been joined - `abort`. The the `jfiber`, when `main` exits, the jfiber
-will join, so that the fiber is resumed. When the fiber has finished, the aplictaion can end.
+the fiber has completed. The default behaviour is the same as a `std::thread` that has not been joined - `abort`. But with the `jfiber`, when `main` exits, the jfiber
+will join, so that the fiber is resumed. When the fiber has finished, the application can end.
 ```c++
 #include <iostream>
 #include <functional>
@@ -496,7 +564,7 @@ Exiting from main
         leaving jfiber
 %
 ```
-## 7. Moving a fiber to another thread
+## 8. Moving a fiber to another thread
 In this example we are creating two fibers in the main thread and another fiber in a different thread. All fibers are executing the same function which loops 10 times, yielding on each iteration.
 Each fiber prints the iteration count, as does the main fiber in both threads.
 After five loops, the main thread moves one of its fibers to the other thread (`t1`). At various intervals, both threads `fibers::print()` showing which thread has which fibers:
@@ -665,7 +733,7 @@ main1 11
 140162105964928 Exiting from main
 %
 ```
-## 8. Creating fibers using different callable objects
+## 9. Creating fibers using different callable objects
 This program creates 6 fibers:
 | **Var** | **Type** | **Description** | **Parameters** |
 --|--|--|--
@@ -926,7 +994,7 @@ fiber_params: 48
 ```bash
 %
 ```
-## 9. Example from Dilwar's blog "An Example of Boost Fiber"
+## 10. Example from Dilwar's blog "An Example of Boost Fiber"
 The following example is based on [Dilawar's Blog](https://dilawar.github.io/posts/2021/2021-11-14-example-boost-fiber/). The following description is also based on the text in the blog.
 
 >The program has two lambdas: print_a prints a and print_b prints b and then launches a thread that prints B (in detached mode).
