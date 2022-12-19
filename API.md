@@ -2,16 +2,16 @@
 ## ctor
 ```c++
 template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
-fiber(Fn&& func, Args&&... args);                                    (1)
+constexpr fiber(Fn&& func, Args&&... args);                          (1)
 
 template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
-fiber(fiber_params&& params, Fn&& func, Args&&... args);             (2)
+constexpr fiber(fiber_params&& params, Fn&& func, Args&&... args);   (2)
 
 template<typename Fn>
-fiber(Fn&& func);                                                    (3)
+constexpr fiber(Fn&& func);                                          (3)
 
 template<typename Fn>
-fiber(fiber_params&& params, Fn&& func);                             (4)
+constexpr fiber(fiber_params&& params, Fn&& func);                   (4)
 
 fiber(fiber&& other);                                                (5)
 
@@ -116,19 +116,19 @@ public:
 ## jfiber ctor
 ```c++
 template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
-jfiber(Fn&& func, Args&&... args);                                   (1)
+constexpr jfiber(Fn&& func, Args&&... args);                         (1)
 
 template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
-jfiber(fiber_params&& params, Fn&& func, Args&&... args);            (2)
+constexpr jfiber(fiber_params&& params, Fn&& func, Args&&... args);  (2)
 
 template<typename Fn>
-jfiber(Fn&& func);                                                   (3)
+constexpr jfiber(Fn&& func);                                         (3)
 
 template<typename Fn>
-jfiber(fiber_params&& params, Fn&& func);                            (4)
+constexpr jfiber(fiber_params&& params, Fn&& func);                  (4)
 ```
 
-Create a `jfiber` from a callable object with optional `fiber_params`. A `jfiber` differs from a `fiber` in that it automatically joins on destructioin that it automatically joins on destruction.
+Create a `jfiber` from a callable object with optional `fiber_params`. A `jfiber` differs from a `fiber` in that it automatically joins on destruction.
 Note that by default the fiber does not execute immediately unless the launch policy is specified in the `fiber_params` object as `launch::dispatch`.
 All of `jfiber` is within the namespace `FIX8`.
 

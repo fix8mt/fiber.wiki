@@ -437,7 +437,69 @@ main1: 5
 Exiting from main
 %
 ```
-## 6. Moving a fiber to another thread
+## 6. Using `jfiber`
+A `jfiber` differs from a `fiber` in that it automatically joins on destruction. This example demonstrates the difference between the two.
+With no command line arguments, the application will create a `jfiber` otherwise a normal `fiber` is created. With the normal fiber, `main` will exit before
+the fiber has completed. The default behaviour is the same as a std::thread that has not been joined - `abort`. The the `jfiber`, when `main` exist, the jfiber
+will join, so that the fiber is resumed. When the fiber has finished, the aplictaion can end.
+```c++
+#include <iostream>
+#include <functional>
+#include <fix8/f8fiber.hpp>
+using namespace FIX8;
+using namespace std::literals;
+
+void doit()
+{
+   std::cout << "\tstarting " << this_fiber::name() << '\n';
+   this_fiber::yield();
+   for(int ii{}; ii < 10; std::this_thread::sleep_for(100ms))
+      std::cout << '\t' << this_fiber::name() << ": " << ++ii << '\n';
+   std::cout << "\tleaving " << this_fiber::name() << '\n';
+}
+
+int main(int argc, char *argv[])
+{
+   std::unique_ptr<fiber> fb { argc > 1 ? new fiber({.name="fiber"}, &doit)
+                                        : new jfiber({.name="jfiber"}, &doit) };
+   this_fiber::yield();
+   fibers::print();
+   std::cout << "Exiting from main\n";
+   return 0;
+}
+```
+### Output
+```bash
+% ./f8fibertest25 1
+        starting fiber
+#      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz     flags ord name
+0    * NaF  NaF  2544      2 0x7ffffe9423a8              0       0  8388608 m________  99 main
+1      2544 NaF  NaF       1 0x7fa75c873e58 0x7fa75c854010     432   131072 _________  99 fiber
+Exiting from main
+fiber has exited. Terminating application.
+terminate called without an active exception
+Aborted (core dumped)
+%
+% ./f8fibertest25
+        starting jfiber
+#      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz     flags ord name
+0    * NaF  NaF  5168      2 0x7ffe8e345e68              0       0  8388608 m________  99 main
+1      5168 NaF  NaF       1 0x7fe177935e58 0x7fe177916010     432   131072 ______j__  99 jfiber
+Exiting from main
+        jfiber: 1
+        jfiber: 2
+        jfiber: 3
+        jfiber: 4
+        jfiber: 5
+        jfiber: 6
+        jfiber: 7
+        jfiber: 8
+        jfiber: 9
+        jfiber: 10
+        leaving jfiber
+%
+```
+## 7. Moving a fiber to another thread
 In this example we are creating two fibers in the main thread and another fiber in a different thread. All fibers are executing the same function which loops 10 times, yielding on each iteration.
 Each fiber prints the iteration count, as does the main fiber in both threads.
 After five loops, the main thread moves one of its fibers to the other thread (`t1`). At various intervals, both threads `fibers::print()` showing which thread has which fibers:
@@ -607,7 +669,7 @@ main1 11
 140162105964928 Exiting from main
 %
 ```
-## 7. Example from Dilwar's blog "An Example of Boost Fiber"
+## 8. Example from Dilwar's blog "An Example of Boost Fiber"
 The following example is based on [Dilawar's Blog](https://dilawar.github.io/posts/2021/2021-11-14-example-boost-fiber/). The following description is also based on the text in the blog.
 
 >The program has two lambdas: print_a prints a and print_b prints b and then launches a thread that prints B (in detached mode).
