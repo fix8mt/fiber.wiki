@@ -440,12 +440,12 @@ Exiting from main
 ### 6. Moving a fiber to another thread
 In this example we are creating two fibers in the main thread and another fiber in a different thread. All fibers are executing the same function which loops 10 times, yielding on each iteration.
 Each fiber prints the iteration count, as does the main fiber in both threads.
-After five loops, the main thread moves one of its fibers to the other thread (`t1`). At various intervals, both threads `fibers::print()` showing which thread has which fibers.
-The first print shows the second thread's `main` and `first` fibers.
-The second print shows the main thread's `main`, `first` and `second` fibers.
-The third print shows the remaining main thread's fibers `main` and `second` (after `first` was moved to the other thread).
-The fourth print shows the remaining main thread's fibers `main` (after `second` has finished).
-The fifth print shows the second thread's fibers `main`, `thread:first` and `first` (after `first` has been moved to this thread).
+After five loops, the main thread moves one of its fibers to the other thread (`t1`). At various intervals, both threads `fibers::print()` showing which thread has which fibers:
+- The first print shows the second thread's `main` and `first` fibers.
+- The second print shows the main thread's `main`, `first` and `second` fibers.
+- The third print shows the remaining main thread's fibers `main` and `second` (after `first` was moved to the other thread).
+- The fourth print shows the remaining main thread's fibers `main` (after `second` has finished).
+- The fifth print shows the second thread's fibers `main`, `thread:first` and `first` (after `first` has been moved to this thread).
 When the main thread finishes, it does a thread join, and waits till the second thread has finished.
 ```c++
 #include <thread>
