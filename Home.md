@@ -295,6 +295,14 @@ one example simply creates the fibers in the order they are defined; the second 
 The `launch_all` and `launch_all_with_params` templates always detach the fibers they create.
 
 ```c++
+template<typename Fn, typename... Fns>
+constexpr void launch_all(Fn&& func, Fns&& ...funcs);
+
+template<typename Ps, typename Fn, typename... Fns>
+constexpr void launch_all_with_params(Ps&& params, Fn&& func, Fns&& ...funcs);
+```
+
+```c++
 #include <iostream>
 #include <string_view>
 #include <array>
