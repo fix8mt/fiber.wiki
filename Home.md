@@ -287,9 +287,12 @@ int main()
 %
 ```
 ## 4. Another detached fiber workpiece using `launch_all` and `launch_all_with_params`
-Similar to the previous example, two times four detached fibers are created in a new thread. To demonstrate the use of `launch_all` and `launch_all_with_params`,
+Similar to the previous example, four detached fibers are created in a new thread. Two versions of this are presented.
+To demonstrate the use of `launch_all` and `launch_all_with_params`,
 one example simply creates the fibers in the order they are defined; the second example create the fibers with a specifed launch order (hence the need for
 'with params').
+
+The `launch_all` and `launch_all_with_params` templates always detach the fibers they create.
 
 ```c++
 #include <iostream>
