@@ -781,6 +781,7 @@ int main(void)
    return 0;
 }
 ```
+```
 % ./f8fibertest
 #      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz     flags ord name
 0    * NaF  NaF  NaF       1              0              0       0  8388608 m________  99 main
