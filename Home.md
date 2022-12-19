@@ -15,7 +15,6 @@ implementation allows you to move fibers between threads. This can be used to sh
 
 - See [wiki]( https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
 - [API](https://github.com/fix8mt/f8fiber/wiki/API) for API documentation.
-- [Examples](https://github.com/fix8mt/f8fiber/wiki/Examples) for examples documentation.
 - [Monitor](https://github.com/fix8mt/f8fiber/wiki/Monitor) for built-in monitor documentation.
 
 ## Features
@@ -27,7 +26,6 @@ implementation allows you to move fibers between threads. This can be used to sh
 - context switch implemented with inline assembly
 - fibers can be moved to other threads
 - `std::bind` can be omitted with args forwarded by ctor
-- exception handling
 - extended API, supporting `resume`, `resume_if`, `resume_with`, `kill`, `kill_all`, `suspend`, `schedule`, `join`, `join_if`, `detach`, `resume_main`, `schedule_if`, `move`, `suspend_if` and more
 - fiber printer
 - optional built-in terminal based monitor
@@ -37,6 +35,11 @@ implementation allows you to move fibers between threads. This can be used to sh
 - built-in round-robin scheduler
 - can be used with `std::packaged_task`, `std::future`, `std::promise` and so forth
 - fast, very lightweight
+- fiber exceptions and handling
+- built-in instrumentation (can be configured out for performance)
+- lots of examples
+- full API docuemntation
+- C++20 ready, supports `fiber` and `jfiber`
 
 # Examples
 ## 1. A simple resumable function
@@ -145,7 +148,7 @@ class foo
 
    void producer(int numtogen)
    {
-      std::cout << "\tproducer:fiber entry (id:" << this_fiber::get_id() << ")\n";
+      std::cout << "\tproducer:entry (id:" << this_fiber::get_id() << ")\n";
       std::mt19937_64 rnde {std::random_device{}()};
       auto dist{std::uniform_int_distribution<long>(1, std::numeric_limits<long>().max())};
       for (; numtogen; --numtogen)
@@ -156,11 +159,11 @@ class foo
          _consume.resume(); // switch to consumer
       }
       _consume.schedule(); // consumer is next fiber to run
-      std::cout << "\tproducer:fiber exit\n";
+      std::cout << "\tproducer:exit\n";
    }
    void consumer()
    {
-      std::cout << "\tconsumer:fiber entry (id:" << this_fiber::get_id() << ")\n";
+      std::cout << "\tconsumer:entry (id:" << this_fiber::get_id() << ")\n";
       while (_produce)
       {
          std::cout << "\tconsuming: " << _queue.size() << '\n';
@@ -171,7 +174,7 @@ class foo
          }
          _produce.resume(); // switch to producer
       }
-      std::cout << "\tconsumer:fiber exit\n";
+      std::cout << "\tconsumer:exit\n";
    }
 
 public:
@@ -192,9 +195,9 @@ int main(int argc, char *argv[])
 ```bash
 % ./f8fibertest22 5
 main:entry
-    producer:fiber entry (id:1264)
+    producer:entry (id:1264)
     produced: 5
-    consumer:fiber entry (id:7680)
+    consumer:entry (id:7680)
     consuming: 5
         9006504732960815355
         1781103120749064705
@@ -229,8 +232,8 @@ main:entry
         8974964789426151320
         2186761309412901617
         5280778837716280722
-    producer:fiber exit
-    consumer:fiber exit
+    producer:exit
+    consumer:exit
 main:exit
 %
 ```
@@ -255,7 +258,7 @@ int main()
    {
       static constexpr const std::array<std::array<std::string_view, 6>, 4> wordset
       {{
-         {  R"("I)",    "all",   "said",  "It’s",     "I’m",      "\n –",    },
+         {  R"("I)",    "all",   "said",  "It’s",     "I’m",      "\n –",     },
          {  "am",       "of",    "no",    "because",  "doing",    "Albert",   },
          {  "thankful", "those", "to",    "of",       "it",       "Einstein"  },
          {  "for",      "who",   "me.",   "them",     R"(myself.")",          },
