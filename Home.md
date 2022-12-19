@@ -79,7 +79,6 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
-### Output
 ```bash
 % ./f8fibertest0
 flags=false
@@ -190,7 +189,6 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
-### Output
 ```bash
 % ./f8fibertest22 5
 main:entry
@@ -279,7 +277,6 @@ int main()
    return 0;
 }
 ```
-### Output
 ```bash
 % ./f8fibertest10
 "I am thankful for all of those who said no to me. It’s because of them I’m doing it myself."
@@ -316,7 +313,6 @@ int main(void)
    return 0;
 }
 ```
-### Output
 ```bash
 % ./f8fibertest3
 main: 1
@@ -398,7 +394,6 @@ int main()
    return 0;
 }
 ```
-### Output
 ```bash
 % ./f8fibertest8
 main: 1
@@ -440,7 +435,7 @@ Exiting from main
 ## 6. Using `jfiber`
 A `jfiber` differs from a `fiber` in that it automatically joins on destruction. This example demonstrates the difference between the two.
 With no command line arguments, the application will create a `jfiber` otherwise a normal `fiber` is created. With the normal fiber, `main` will exit before
-the fiber has completed. The default behaviour is the same as a std::thread that has not been joined - `abort`. The the `jfiber`, when `main` exist, the jfiber
+the fiber has completed. The default behaviour is the same as a `std::thread` that has not been joined - `abort`. The the `jfiber`, when `main` exits, the jfiber
 will join, so that the fiber is resumed. When the fiber has finished, the aplictaion can end.
 ```c++
 #include <iostream>
@@ -468,7 +463,6 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
-### Output
 ```bash
 % ./f8fibertest25 1
         starting fiber
@@ -579,7 +573,6 @@ int main(void)
    return 0;
 }
 ```
-### Output
 ```bash
 % ./f8fibertest24
 main1 0
@@ -723,7 +716,6 @@ int main()
    return 0;
 }
 ```
-### Output
 ```bash
 % ./f8fibertest7
 XabababBabBabBBabababBBababBBaBB
