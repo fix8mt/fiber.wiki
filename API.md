@@ -71,12 +71,42 @@ and an optional offset as parameters:
 constexpr f8_fixedsize_placement_stack::f8_fixedsize_placement_stack(char *top, size_t offs=0);
 ```
 
-You can use the supplied `fiber::make_stack` to create your stack pointer:
+You can use the supplied `fiber::make_stack` to create your stack pointer. The first version takes the `stack_type` enumeration and any additional parameters:
 ```c++
 template<stack_type type, typename... Args>
 constexpr f8_stack_ptr make_stack(Args&&... args);
+.
+.
+.
+fiber f1 { {.name="sub09",.stacksz=8192,.stack=make_stack<stack_type::mapped>()}, &func, 3 },
 ```
-
+The second version takes a `f8_stack` derived class and any additional parameters:
+```c++
+template<typename T, typename... Args>
+constexpr f8_stack_ptr make_stack(Args&&... args);
+.
+.
+.
+class my_stack : public f8_stack
+{
+public:
+	char *allocate(std::size_t size) override
+   {
+      if (!_ptr)
+      {
+			static char *stk;
+         _size = size & ~0xff;
+         _ptr = _ptr;
+      }
+      return _ptr;
+   }
+   void deallocate() noexcept override
+   {
+      f8_stack::deallocate();
+   }
+};
+fiber f1 { {.name="sub09",.stacksz=8192,.stack=make_stack<my_stack>()}, &func, 3 },
+```
 See `f8fibertest19.cpp` for an example using different stack types.
 
 ## `fiber_id`
