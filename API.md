@@ -53,6 +53,7 @@ struct fiber_params
 
 ### Using `f8_stack`
 By default, `fiber` will use a heap based stack (`stack_type::heap`) of the default `stacksz`. You can specify alternative stack types (currently heap, mapped or placement).
+Alternatively you can create you own stack class by deriving from `f8_stack`.
 ```c++
 enum class stack_type { heap, mapped, placement };
 ```
@@ -77,7 +78,7 @@ template<stack_type type, typename... Args>
 constexpr f8_stack_ptr make_stack(Args&&... args);
 ```
 ```
-fiber f1 { {.name="sub09",.stacksz=8192,.stack=make_stack<stack_type::mapped>()}, &func, 3 },
+fiber f1 { {.name="sub09",.stacksz=8192,.stack=make_stack<stack_type::mapped>()}, &func, 3 };
 ```
 The second version takes a `f8_stack` derived class and any additional parameters:
 ```c++
@@ -102,7 +103,7 @@ public:
       f8_stack::deallocate();
    }
 };
-fiber f1 { {.name="sub09",.stacksz=8192,.stack=make_stack<my_stack>()}, &func, 3 },
+fiber f1 { {.name="sub09",.stacksz=8192,.stack=make_stack<my_stack>()}, &func, 3 };
 ```
 See `f8fibertest19.cpp` for an example using different stack types.
 
