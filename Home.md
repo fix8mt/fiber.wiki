@@ -15,6 +15,7 @@ implementation allows you to move fibers between threads. This can be used to sh
 
 - See [wiki]( https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
 - [API](https://github.com/fix8mt/f8fiber/wiki/API) for API documentation.
+- [Building](https://github.com/fix8mt/f8fiber/wiki/Building) for build options and settings
 - [Monitor](https://github.com/fix8mt/f8fiber/wiki/Monitor) for built-in monitor documentation.
 
 ## Features
@@ -237,8 +238,153 @@ main:entry
 main:exit
 %
 ```
+## 3. Reentrant non-blocking message reader
+This example demonstrates the use of a fiber to incrementally read a message, yielding to the caller when there is insuffient data
+to be read. The caller can perform other processing, and return to the reader to resume reading more of a message. When a message is fully
+read, a process function is called.
 
-## 3. Detached fiber workpiece
+The fiber entry point `read_nb(int rdcnt)` will read `rdcnt` messages. Each message consists of a variable header (length 12 - 16 bytes);
+a variable body (length 80 - 102) and a fixed length trailer (length 10). Bytes are chosen randomly from a Base64 string.
+Each component of the message is read using the method `read_some()`
+which will randmonly choose to not fully complete a read, randomly reading some count less than requested. Reading will continue, yielding to
+the caller when insufficient data is available.
+
+`read_some()` will also randomnly throw a `std::runtime_error`. `read_nb()` catches any exception and assigns it to a `std::exception_ptr`. If
+an exception is caught, the method will not attempt to read any more messages, exiting the fiber and returning to `main`. When control is
+returned, `main` checks for a non-empty `std::exception_ptr` and rethrows the stored exception.
+
+Note our reader class inherits from `fiber`, and constructs the fiber with a pointer to a member class, a `this` and an integer
+parameter.
+```c++
+#include <iostream>
+#include <iomanip>
+#include <array>
+#include <string>
+#include <string_view>
+#include <random>
+#include <exception>
+#include <fix8/f8fiber.hpp>
+using namespace FIX8;
+
+class Reader : public fiber
+{
+   static constexpr std::string_view b64set{ "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/" };
+   static const int _max_msg_len{256}, _trl_len{10};
+   std::exception_ptr _eptr;
+   std::mt19937_64 _rnd_engine{ std::random_device{}() }; // uses /dev/urandom
+   std::uniform_int_distribution<int> _chardist{0, b64set.size() - 1}, _hdrdist{12, 16}, _mlendist{80, 102};
+
+   // simulate a read that doesn't guarentee to read all that was requested
+   int read_some(char *where, int cnt)
+   {
+      // 50% will not read all requested (will resume and try again)
+      if (std::bernoulli_distribution()(_rnd_engine))
+         cnt = std::uniform_int_distribution<int>{0, cnt - 1}(_rnd_engine);
+      if (cnt && std::bernoulli_distribution(.002)(_rnd_engine)) // 0.2% chance of a read exception
+         throw std::runtime_error("exception reading " + std::to_string(cnt) + " bytes");
+      for (const auto ptr{ where + cnt }; where < ptr; ++where)
+         *where = b64set[_chardist(_rnd_engine)];
+      return cnt;
+   }
+
+   // override to process message
+   virtual void process (std::string_view msg) const
+   {
+      std::cout << std::setw(3) << msg.size() << ' ' << msg << '\n';
+   }
+
+   // non-blocking re-entrant reader
+   void read_nb(int rdcnt)
+   {
+      int mread{};
+      try
+      {
+         for (std::array<char, _max_msg_len> buff; mread < rdcnt; ++mread)
+         {
+            auto hlen{ _hdrdist(_rnd_engine) }, mlen{ _mlendist(_rnd_engine) }; // variable header and body length
+
+            // read header(var length), yield if nothing or insufficent to read
+            for (int sofar{}; (sofar += read_some(buff.data() + sofar, hlen - sofar)) < hlen;)
+               this_fiber::yield();
+            buff[hlen++] = ' '; // separator
+
+            // read body(var length), yield if nothing or insufficent to read
+            for (int sofar{}; (sofar += read_some(buff.data() + hlen + sofar, mlen - sofar)) < mlen;)
+               this_fiber::yield();
+            buff[hlen + mlen++] = ' '; // separator
+
+            // read trailer(fixed length), yield if nothing or insufficent to read
+            for (int sofar{}; (sofar += read_some(buff.data() + hlen + sofar + mlen, _trl_len - sofar)) < _trl_len;)
+               this_fiber::yield();
+
+            process(std::string_view(buff.data(), hlen + mlen + _trl_len));
+         }
+      }
+      catch (...)
+      {
+         _eptr = std::current_exception();
+      }
+      std::cout << "read_nb: " << mread << " messages read\n";
+   }
+
+public:
+   Reader(int rdcnt) : fiber(&Reader::read_nb, this, rdcnt) {}
+   std::exception_ptr get_exception() const { return _eptr; }
+};
+
+int main(int argc, char *argv[])
+{
+   try
+   {
+      int yields{};
+      for (Reader reader(argc > 1 ? std::stoi(argv[1]) : 100); reader; ++yields)
+      {
+         reader.resume();
+         try
+         {
+            if (reader.get_exception())
+               std::rethrow_exception(reader.get_exception());
+         }
+         catch (const std::exception& e)
+         {
+            std::cerr << "Reader: " << e.what() << '\n';
+         }
+         catch (...)
+         {
+            std::cerr << "Reader: unknown exception\n";
+         }
+      }
+      std::cout << yields << " yields\n";
+   }
+   catch (const std::exception& e)
+   {
+      std::cerr << "main: " << e.what() << '\n';
+   }
+   return 0;
+}
+```
+In this example, 20 messages were requested however an exception was thrown reading the 13th message, and reading stopped. Note also the number
+of yields back to the caller are reported.
+```bash
+% ./f8fibertest26 20
+124 LctFjN/09NBZ mDPtFqvztmHWflL67CqtFWiJmG6FKsYgEnMzDRPCf0xm5FysuVHh+x0NrSISh4Z9p4PptyxP+w1ewI4rsBAAG8Hb76nbKbt8yLNg NhDTxR2Asw
+113 1mx5RNdVJisFj lEc8IFOQ1uvlV2e8w5WOjT4+I3atpf6cor4pW6qAhggUQ6nIoGbM+BVTZ8bsjoLVNmIVoQIH/G1P5etK0gEg7cIa 2YI/4unCoF
+114 mCQ7o0gV+oC6 ljEQArWk+9Z5Kk0tZasyowLb7rBAJH7Ien/MqXT6hqI7ycrSCVtf9ObUotjTgLpWpF77dGD3u478gPTwHEIKbw8Bg8 uIGaY/BghC
+106 DuIReo+2HZqC XvCz4YEh+gsKD9hKlaMy7PWxB8LThVQGtOVEyJ7TBp5HwKEYJkOwauOU0YjPmUjEnKFDxwubv2RVtM8u/0 3xEcEbzrXl
+109 fTmQIoTJ2Cd0E+p LwwawaUbyvHG+3hqFDHL41pDTrM1tA3VRO2LCK/ppCCdBb8DQqVUiVI3iXL9zZ489jjtRNmP7LiuHbhxdo 7fp38/3mQX
+130 GuTL6VWln+voJ+w5 Xkk4NRoWvLHUo40qBF09I6sbN0PJ/YRXBWab0iiwhGrl9ylgq/3jcm17j5iJIvzVzdvup+IOMh+ScVHQ4EeibkSgI9UwI0r9tHJh6s IaNuK3ZDLh
+123 JEtJ8Q8ypfHshtZ0 OBz39mjNSfy0Gvnf1cmhT0iSY5pGzG+ovr24QVFE2CDNgjCV8+qzzGCrcMMhSoToL6UqTC0T/SHO2zt8DtvVARq6HrjZsGl CdDavW90LN
+127 jgHj1nd9QZe5HH Q618VjDY8dz7VNOCuGrHELFoJ2UIFbKBf+otemUv6mxAksA06sdd6Y3CG7SeuxGrHnjNo4xI+/6O73AEiYpI0xl+8Lrtk4w6B8OP8 v5y9/oAcKz
+126 OLDdCx1fnURzM/fl HcdeeLbOc5bG9oTbogTdn2eiduU/NuDoojEn2/RrF0bXPl+sernRHXHbukASoBFYdpxVm1CMYRC4KoeKEueQMNeFz9rbcuDjxl 7Nhg9oaAh5
+111 0DK3NYzIokmtHMC tF7Ld99kdIPJYNe/WeCEGqTD20kvJPmeceyVDHbAASaHaQtrFzX8zPcXekBHxujUpi2J50Xr6l0Herd9uQA+ hQs0pwOY8J
+116 PnAEXeLfo68k/ SMBLhvBh5ZqCs+WgLhPEPpzvmt42bsWy/E7HkYqG2BOUe2LgVNdq1aAYVtcfAZ4SJlalNpbA1Lzv0olgweXtqlLx+Z1 rvMDIX+24O
+128 4RvyYIO+VDSalI xMjWP3bKvFAxedgdCaLT605zPW4/eFv2iOhrVrVtnMZSZM4OZjEtg/sBj1iORVtoeLmVBnSSTuoWOIJn7K5avDf6kI3tKxj1N9ESFA EhX45Ucg9X
+read_nb: 12 messages read
+Reader: exception reading 5 bytes
+28 yields
+%
+```
+## 4. Detached fiber workpiece
 In this example, four detached fibers are created in a new thread.
 
 When the thread ends, the detached fibers are run (at `join()`) in creation order.
@@ -286,7 +432,7 @@ int main()
  – Albert Einstein
 %
 ```
-## 4. Another detached fiber workpiece using `launch_all` and `launch_all_with_params`
+## 5. Another detached fiber workpiece using `launch_all` and `launch_all_with_params`
 Similar to the previous example, four detached fibers are created in a new thread. Two versions of this are presented.
 To demonstrate the use of `launch_all` and `launch_all_with_params`,
 one example simply creates the fibers in the order they are defined; the second example create the fibers with a specifed launch order (hence the need for
@@ -365,7 +511,7 @@ int main()
   - Albert Einstein
 %
 ```
-## 5. Example with `std::packaged_task` and `std::future`
+## 6. Example with `std::packaged_task` and `std::future`
 Using `std::packaged_task` we create a task, binding a lambda function taking an int and returning an int. We then obtain a `std::future` from the task, and `std::move`
 the task to a fiber. The fiber will call the task execute operator.
 
@@ -424,7 +570,7 @@ Future result = 1000
 Exiting from main
 %
 ```
-## 6. Resuming with a different function
+## 7. Resuming with a different function
 This example is similar to example #1. However, after a few iterations, the main function resumes the fiber with a new function (in fact it is the
 same function with different arguments). The original function stack is completely overwritten by the new resumed function. To demonstrate the impact of this on
 the stack, a simple object is created that takes a single integer parameter. The ctor shows the paramter value and its address. Note that when the
@@ -514,7 +660,7 @@ main1: 5
 Exiting from main
 %
 ```
-## 7. Using `jfiber`
+## 8. Using `jfiber`
 A `jfiber` differs from a `fiber` in that it automatically joins on destruction. This example demonstrates the difference between the two.
 With no command line arguments, the application will create a `jfiber` otherwise a normal `fiber` is created. With the normal fiber, `main` will exit before
 the fiber has completed. The default behaviour is the same as a `std::thread` that has not been joined - `abort`. But with the `jfiber`, when `main` exits, the jfiber
@@ -575,7 +721,7 @@ Exiting from main
         leaving jfiber
 %
 ```
-## 8. Moving a fiber to another thread
+## 9. Moving a fiber to another thread
 In this example we are creating two fibers in the main thread and another fiber in a different thread. All fibers are executing the same function which loops 10 times, yielding on each iteration.
 Each fiber prints the iteration count, as does the main fiber in both threads.
 After five loops, the main thread moves one of its fibers to the other thread (`t1`). At various intervals, both threads `fibers::print()` showing which thread has which fibers:
@@ -744,7 +890,7 @@ main1 11
 140162105964928 Exiting from main
 %
 ```
-## 9. Creating fibers using different callable objects
+## 10. Creating fibers using different callable objects
 This program creates 6 fibers:
 | **Var** | **Type** | **Description** | **Parameters** |
 --|--|--|--
@@ -1005,7 +1151,7 @@ fiber_params: 48
 ```bash
 %
 ```
-## 10. Example from Dilwar's blog "An Example of Boost Fiber"
+## 11. Example from Dilwar's blog "An Example of Boost Fiber"
 The following example is based on [Dilawar's Blog](https://dilawar.github.io/posts/2021/2021-11-14-example-boost-fiber/). The following description is also based on the text in the blog.
 
 >The program has two lambdas: print_a prints a and print_b prints b and then launches a thread that prints B (in detached mode).

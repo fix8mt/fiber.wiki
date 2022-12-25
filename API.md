@@ -93,7 +93,7 @@ public:
    {
       if (!_ptr)
       {
-			static char stk[_size = size & ~0xff];
+         static char stk[_size = size & ~0xff];
          _ptr = stk;
       }
       return _ptr;
