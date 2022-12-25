@@ -8,7 +8,7 @@
 ------------------------------------------------------------------------
 ## Introduction
 This is a novel fiber implementation with a similar interface to `std::thread`. Taking any callable object, fibers cooperatively yield amongst
-themselves within a single thread. Using fibers, single threaded applications can be written as though they were multi-threaded, with the advantge that no
+themselves and the calling function within a single thread. Using fibers, single threaded applications can be written as though they were multi-threaded, with the advantage that no
 concurrency management is required.
 For multi-threaded applications, each thread maintains its own list of running fibers, leaving the user to implement their own concurrency controls. This
 implementation allows you to move fibers between threads. This can be used to share work or scale an application by adding more fibers to other or new threads.
@@ -23,9 +23,8 @@ implementation allows you to move fibers between threads. This can be used to sh
 - **x86_64 Linux only**
 - single _header-only_
 - supports any callable object (eg. function, class member, lambda) with optional arguments
-- auto cleanup - fibers will be removed when it goes out of scope without needing it to 'return'
 - context switch implemented with inline assembly
-- fibers can be moved to other threads
+- fibers can be moved to other threads (can be configured out for performance)
 - `std::bind` can be omitted with args forwarded by ctor
 - extended API, supporting `resume`, `resume_if`, `resume_with`, `kill`, `kill_all`, `suspend`, `schedule`, `join`, `join_if`, `detach`, `resume_main`, `schedule_if`, `move`, `suspend_if` and more
 - fiber printer
@@ -40,7 +39,8 @@ implementation allows you to move fibers between threads. This can be used to sh
 - built-in instrumentation (can be configured out for performance)
 - lots of examples (see `./examples`)
 - full API docuemntation
-- C++20 ready, supports `fiber` and `jfiber`
+- supports `fiber` and `jfiber`
+- C++20 ready
 
 # Examples
 ## 1. A simple resumable function
@@ -271,7 +271,7 @@ class Reader : public fiber
    static constexpr std::string_view b64set{ "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/" };
    static const int _max_msg_len{256}, _trl_len{10};
    std::exception_ptr _eptr;
-   std::mt19937_64 _rnd_engine{ std::random_device{}() }; // uses /dev/urandom
+   std::mt19937 _rnd_engine{ std::random_device{}() }; // uses /dev/urandom
    std::uniform_int_distribution<int> _chardist{0, b64set.size() - 1}, _hdrdist{12, 16}, _mlendist{80, 102};
 
    // simulate a read that doesn't guarentee to read all that was requested
@@ -573,12 +573,12 @@ Exiting from main
 ## 7. Resuming with a different function
 This example is similar to example #1. However, after a few iterations, the main function resumes the fiber with a new function (in fact it is the
 same function with different arguments). The original function stack is completely overwritten by the new resumed function. To demonstrate the impact of this on
-the stack, a simple object is created that takes a single integer parameter. The ctor shows the paramter value and its address. Note that when the
+the stack, a simple object is created that takes a single integer parameter. The ctor shows the parameter value and its address. Note that when the
 new resumed function is called, the value is different but the address is the same. Note the dtor for `foo(10)` is never called. It is important
 to keep this in mind when using `resume_with`.
 
 Also note that in order to rename the fiber, we must use `set_params()`. This can be conveniently bundled with the `resume_with()` call since it returns a `fiber&`.
-The usual test for a running fiber is used to signal the exiting the application.
+The usual test for a running fiber is used to signal the exiting of the application.
 ```c++
 #include <iostream>
 #include <string>
@@ -661,7 +661,7 @@ Exiting from main
 %
 ```
 ## 8. Using `jfiber`
-A `jfiber` differs from a `fiber` in that it automatically joins on destruction. This example demonstrates the difference between the two.
+A `jfiber` differs from a `fiber` in that it automatically joins on destruction, similar to C++20 `std::jthread`. This example demonstrates the difference between the two.
 With no command line arguments, the application will create a `jfiber` otherwise a normal `fiber` is created. With the normal fiber, `main` will exit before
 the fiber has completed. The default behaviour is the same as a `std::thread` that has not been joined - `abort`. But with the `jfiber`, when `main` exits, the jfiber
 will join, so that the fiber is resumed. When the fiber has finished, the application can end.
@@ -903,11 +903,11 @@ This program creates 6 fibers:
 
 Once the fibers have been created, the main loop begins. Each iteration simply yields, allowing one of the fibers to execute. The `has_fibers` function
 returns true if any runnable fibers are available. Note that the first iteration performs some specific action - calling print then switching to `sub_co3`. When control
-finally returns to main another print is performed. Examining the two print outputs reveals the changes taht have occured in the fiber manager. Also
+finally returns to main another print is performed. Examining the two print outputs reveals the changes that have occured in the fiber manager. Also
 note that since `sub_co3` is the first fiber to actually execute, you can see the string `hello` printed followed by `sub8` (which is the number of
 iterations that `sub_co3` will perform).
 
-Notice each fiber uses `this_fiber::name` to name itself with exception of `sub_lam` which uses `fiber_params` name itself.
+Notice each fiber uses `this_fiber::name` to name itself with exception of `sub_lam` which uses `fiber_params` to name itself.
 
 Each of the fibers prints a start message and loops for a different number of times, printing each iteration each time and
 finally printing a leaving message before finishing. Main similarly prints each iteration.
