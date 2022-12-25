@@ -336,8 +336,8 @@ int main(int argc, char *argv[])
 {
    try
    {
-      int yields{};
-      for (Reader reader(argc > 1 ? std::stoi(argv[1]) : 100); reader; ++yields)
+		Reader reader(argc > 1 ? std::stoi(argv[1]) : 100);
+      while (reader)
       {
          reader.resume();
          try
@@ -354,7 +354,7 @@ int main(int argc, char *argv[])
             std::cerr << "Reader: unknown exception\n";
          }
       }
-      std::cout << yields << " yields\n";
+      std::cout << reader.get_ctxswtchs() << " yields\n";
    }
    catch (const std::exception& e)
    {

@@ -353,6 +353,12 @@ fiber_id fiber::get_id();
 ```
 Returns a unique id representing this fiber. The fiber id is a 64 bit value.
 
+## `get_ctxswtchs`
+```c++
+int fiber::get_ctxswtchs();
+```
+Returns the number of context switches (resumes) this fiber has executed.
+
 ## `get_ctx`
 ```c++
 fiber_base_ptr fiber::get_ctx();
