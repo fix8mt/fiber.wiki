@@ -336,7 +336,7 @@ int main(int argc, char *argv[])
 {
    try
    {
-		Reader reader(argc > 1 ? std::stoi(argv[1]) : 100);
+      Reader reader(argc > 1 ? std::stoi(argv[1]) : 100);
       while (reader)
       {
          reader.resume();
