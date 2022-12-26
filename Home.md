@@ -241,7 +241,7 @@ main:entry
 main:exit
 %
 ```
-## 3. Reentrant non-blocking message reader
+## 3. Resumable non-blocking message reader
 This example demonstrates the use of a fiber to incrementally read a message, yielding to the caller when there is insuffient data
 to be read. The caller can perform other processing, and return to the reader to resume reading more of a message. When a message is fully
 read, a process function is called.
@@ -296,7 +296,7 @@ class Reader : public fiber
       std::cout << std::setw(3) << msg.size() << ' ' << msg << '\n';
    }
 
-   // non-blocking re-entrant reader
+   // non-blocking resumable reader
    void read_nb(int rdcnt)
    {
       int mread{};
