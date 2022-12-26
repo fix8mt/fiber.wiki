@@ -254,7 +254,8 @@ the caller when insufficient data is available.
 
 `read_some()` will also randomnly throw a `std::runtime_error`. `read_nb()` catches any exception and assigns it to a `std::exception_ptr`. If
 an exception is caught, the method will not attempt to read any more messages, exiting the fiber and returning to `main`. When control is
-returned, `main` checks for a non-empty `std::exception_ptr` and rethrows the stored exception.
+returned, `main` checks for a non-empty `std::exception_ptr` and rethrows the stored exception. `main` will continue to yield to the reader
+(`resume()`) while the reader fiber is still running (`while (reader)`).
 
 Note our reader class inherits from `fiber`, and constructs the fiber with a pointer to a member class, a `this` and an integer
 parameter.
