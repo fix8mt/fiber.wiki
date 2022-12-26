@@ -3,13 +3,14 @@
 </p>
 
 # f8fiber
-### A novel C++17 fiber implementation with some ideas from `std::thread` and `boost::fiber`, header-only / x86_64 / Linux only / stackful / built-in scheduler / thread shareable
+### A novel C++17 fiber implementation similar to `std::thread`,
+header-only / x86_64 / Linux only / stackful / built-in scheduler / thread shareable
 
 ------------------------------------------------------------------------
 ## Introduction
 This is a novel fiber implementation with a similar interface to `std::thread`. Taking any callable object, fibers cooperatively yield amongst
-themselves and the calling function within a single thread. Using fibers, single threaded applications can be written as though they were multi-threaded, with the advantage that no
-concurrency management is required.
+themselves and the calling function within a single thread. Using fibers, single threaded applications can be written as though they were multi-threaded,
+with the advantage that no concurrency management is required.
 For multi-threaded applications, each thread maintains its own list of running fibers, leaving the user to implement their own concurrency controls. This
 implementation allows you to move fibers between threads. This can be used to share work or scale an application by adding more fibers to other or new threads.
 
@@ -24,16 +25,17 @@ implementation allows you to move fibers between threads. This can be used to sh
 
 - **x86_64 Linux only**
 - single _header-only_
+- stackful fibers; stacksize configurable for each fiber
 - supports any callable object (eg. function, class member, lambda) with optional arguments
 - context switch implemented with inline assembly
 - fibers can be moved to other threads (can be configured out for performance)
-- `std::bind` can be omitted with args forwarded by ctor
+- `std::invoke` style ctor, with arguments perfectly forwarded to callable
 - extended API, supporting `resume`, `resume_if`, `resume_with`, `kill`, `kill_all`, `suspend`, `schedule`, `join`, `join_if`, `detach`, `resume_main`, `schedule_if`, `move`, `suspend_if` and more
 - fiber printer
 - optional built-in terminal based monitor
 - helper templates including `async`, `launch_all` and `launch_all_with_params`
 - supports `fibers` and `this_fiber` namespaces
-- ctor based fiber parameters (POD) - including fiber name, custom stack and stack size, launch policy, launch order and auto join
+- ctor based fiber parameter struct (POD) - including fiber name, custom stack and stack size, launch policy, launch order and auto join
 - built-in round-robin scheduler
 - can be used with `std::packaged_task`, `std::future`, `std::promise` and so forth
 - fast, very lightweight
