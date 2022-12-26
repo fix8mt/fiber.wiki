@@ -13,7 +13,7 @@ concurrency management is required.
 For multi-threaded applications, each thread maintains its own list of running fibers, leaving the user to implement their own concurrency controls. This
 implementation allows you to move fibers between threads. This can be used to share work or scale an application by adding more fibers to other or new threads.
 
-**This documentation currently refers to the _dev_ branch. To be released to _main_ soon**
+**This documentation currently refers to the _dev_ branch. To be released to _main_ soon.**
 
 - See [wiki]( https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
 - [API](https://github.com/fix8mt/f8fiber/wiki/API) for API documentation.
