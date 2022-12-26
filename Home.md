@@ -26,6 +26,7 @@ implementation allows you to move fibers between threads. This can be used to sh
 - single _header-only_
 - stackful fibers; stacksize configurable for each fiber
 - supports any callable object (eg. function, class member, lambda) with optional arguments
+- heap based, memory-mapped or placement stacks; user definable stack can also be used
 - context switch implemented with inline assembly
 - fibers can be moved to other threads (can be configured out for performance)
 - `std::invoke` style ctor, with arguments perfectly forwarded to callable
@@ -41,7 +42,7 @@ implementation allows you to move fibers between threads. This can be used to sh
 - fiber exceptions and handling
 - built-in instrumentation (can be configured out for performance)
 - lots of [examples](https://github.com/fix8mt/f8fiber/tree/main/examples)
-- full API docuemntation
+- full [API](https://github.com/fix8mt/f8fiber/wiki/API) documentation
 - supports `fiber` and `jfiber`
 - C++20 ready
 
