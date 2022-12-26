@@ -37,7 +37,7 @@ implementation allows you to move fibers between threads. This can be used to sh
 - fast, very lightweight
 - fiber exceptions and handling
 - built-in instrumentation (can be configured out for performance)
-- lots of examples (see `./examples`)
+- lots of [examples](https://github.com/fix8mt/f8fiber/tree/main/examples)
 - full API docuemntation
 - supports `fiber` and `jfiber`
 - C++20 ready
