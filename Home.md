@@ -488,12 +488,19 @@ int main()
 </p>
 </details>
 
+<details><summary><i>output</i></summary>
+<p>
+
 ```bash
 % ./f8fibertest10
 "I am thankful for all of those who said no to me. It’s because of them I’m doing it myself."
  – Albert Einstein
 %
 ```
+
+</p>
+</details>
+
 ## 5. Another detached fiber workpiece using `launch_all` and `launch_all_with_params`
 Similar to the previous example, four detached fibers are created in a new thread. Two versions of this are presented.
 To demonstrate the use of `launch_all` and `launch_all_with_params`,
@@ -572,6 +579,10 @@ int main()
 </p>
 </details>
 
+
+<details><summary><i>output</i></summary>
+<p>
+
 ```bash
 % ./f8fibertest12
 "I for am thankful all who of those said me. no to It’s them because of I’m myself."
@@ -581,6 +592,10 @@ int main()
   - Albert Einstein
 %
 ```
+
+</p>
+</details>
+
 ## 6. Example with `std::packaged_task` and `std::future`
 Using `std::packaged_task` we create a task, binding a lambda function taking an int and returning an int. We then obtain a `std::future` from the task, and `std::move`
 the task to a fiber. The fiber will call the task execute operator.
@@ -618,7 +633,6 @@ int main(void)
 
 </p>
 </details>
-
 
 <details><summary><i>output</i></summary>
 <p>
@@ -716,7 +730,6 @@ int main()
 </p>
 </details>
 
-
 <details><summary><i>output</i></summary>
 <p>
 
@@ -800,7 +813,6 @@ int main(int argc, char *argv[])
 
 </p>
 </details>
-
 
 <details><summary><i>output</i></summary>
 <p>
@@ -926,7 +938,6 @@ int main(void)
 
 </p>
 </details>
-
 
 <details><summary><i>output</i></summary>
 <p>
@@ -1148,7 +1159,6 @@ int main(void)
 </p>
 </details>
 
-
 <details><summary><i>output</i></summary>
 <p>
 
@@ -1363,6 +1373,9 @@ int main()
 </p>
 </details>
 
+<details><summary><i>output</i></summary>
+<p>
+
 ```bash
 % ./f8fibertest7
 XabababBabBabBBabababBBababBBaBB
@@ -1374,3 +1387,7 @@ XababBababBabBababBabBBabBBabBa
 XabababBabBBababBabBabBBabBabaBB
 %
 ```
+
+</p>
+</details>
+
