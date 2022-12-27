@@ -53,6 +53,10 @@ Note to pass a reference to the fiber we need to use the `std::ref` wrapper. Bef
 When `func` exits, testing `f0` for non-zero returns false indicating the fiber has finished.
 
 Note that you can name a fiber using `fiber_params`, and using named aggregate initialisation (here we use `.name`).
+
+<details><summary><i>source</i></summary>
+<p>
+
 ```c++
 #include <fix8/f8fiber.hpp>
 using namespace FIX8;
@@ -89,6 +93,10 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
+
+</p>
+</details>
+
 
 <details><summary><i>output</i></summary>
 <p>
@@ -149,6 +157,10 @@ switching back to `producer()`.
 When `producer()` has looped `numtogen` times, it calls `_consume.schedule()` which instructs the fiber scheduler to schedule `consumer()` as the next fiber to run;
 `producer()` then exits and `consumer()` is resumed (exiting a fiber causes the scheduler to switch to the next scheduled fiber) -
 but since the `_produce` fiber has exited, `while (_produce)` will return `false` causing `consumer()` to also exit.
+
+<details><summary><i>source</i></summary>
+<p>
+
 ```c++
 #include <queue>
 #include <random>
@@ -206,6 +218,10 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
+
+</p>
+</details>
+
 
 <details><summary><i>output</i></summary>
 <p>
@@ -277,6 +293,10 @@ returned, `main` checks for a non-empty `std::exception_ptr` and rethrows the st
 
 Note our reader class inherits from `fiber`, and constructs the fiber with a pointer to a member class, a `this` and an integer
 parameter.
+
+<details><summary><i>source</i></summary>
+<p>
+
 ```c++
 #include <iostream>
 #include <iomanip>
@@ -385,6 +405,10 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
+
+</p>
+</details>
+
 In this example, 20 messages were requested however an exception was thrown reading the 13th message, and reading stopped. Note also the number
 of yields back to the caller are reported.
 
@@ -421,6 +445,10 @@ When the thread ends, the detached fibers are run (at `join()`) in creation orde
 Each fiber takes a lambda function as its callable object, which prints from an array constructed with every fourth word until the array is exhausted.
 
 Note the ctor for each fiber takes a reference to one of the `string_view` arrays, passed as an argument.
+
+<details><summary><i>source</i></summary>
+<p>
+
 ```c++
 #include <string_view>
 #include <thread>
@@ -456,6 +484,10 @@ int main()
    return 0;
 }
 ```
+
+</p>
+</details>
+
 ```bash
 % ./f8fibertest10
 "I am thankful for all of those who said no to me. It’s because of them I’m doing it myself."
@@ -477,6 +509,10 @@ constexpr void launch_all_with_params(Ps&& params, Fn&& func, Fns&& ...funcs);
 ```
 
 The `launch_all` and `launch_all_with_params` templates always detach the fibers they create.
+
+
+<details><summary><i>source</i></summary>
+<p>
 
 ```c++
 #include <iostream>
@@ -532,6 +568,10 @@ int main()
    return 0;
 }
 ```
+
+</p>
+</details>
+
 ```bash
 % ./f8fibertest12
 "I for am thankful all who of those said me. no to It’s them because of I’m myself."
@@ -547,6 +587,10 @@ the task to a fiber. The fiber will call the task execute operator.
 
 The fiber and main switch control between each other until the fiber has completed. When it completes, it returns a value which the task makes available to the future.
 This value is then obtained by the call to `myfuture.get()`.
+
+<details><summary><i>source</i></summary>
+<p>
+
 ```c++
 #include <functional>
 #include <future>
@@ -571,6 +615,10 @@ int main(void)
    return 0;
 }
 ```
+
+</p>
+</details>
+
 
 <details><summary><i>output</i></summary>
 <p>
@@ -617,6 +665,10 @@ to keep this in mind when using `resume_with`.
 
 Also note that in order to rename the fiber, we must use `set_params()`. This can be conveniently bundled with the `resume_with()` call since it returns a `fiber&`.
 The usual test for a running fiber is used to signal the exiting of the application.
+
+<details><summary><i>source</i></summary>
+<p>
+
 ```c++
 #include <iostream>
 #include <string>
@@ -660,6 +712,10 @@ int main()
    return 0;
 }
 ```
+
+</p>
+</details>
+
 
 <details><summary><i>output</i></summary>
 <p>
@@ -711,6 +767,10 @@ A `jfiber` differs from a `fiber` in that it automatically joins on destruction,
 With no command line arguments, the application will create a `jfiber` otherwise a normal `fiber` is created. With the normal fiber, `main` will exit before
 the fiber has completed. The default behaviour is the same as a `std::thread` that has not been joined - `abort`. But with the `jfiber`, when `main` exits, the jfiber
 will join, so that the fiber is resumed. When the fiber has finished, the application can end.
+
+<details><summary><i>source</i></summary>
+<p>
+
 ```c++
 #include <iostream>
 #include <functional>
@@ -737,6 +797,10 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
+
+</p>
+</details>
+
 
 <details><summary><i>output</i></summary>
 <p>
@@ -786,6 +850,10 @@ After five loops, the main thread moves one of its fibers to the other thread (`
 - The fifth print shows the second thread's fibers `main`, `thread:first` and `first` (after `first` has been moved to this thread).
 
 When the main thread finishes, it does a thread join, and waits till the second thread has finished.
+
+<details><summary><i>source</i></summary>
+<p>
+
 ```c++
 #include <thread>
 #include <fix8/f8fiber.hpp>
@@ -855,6 +923,10 @@ int main(void)
    return 0;
 }
 ```
+
+</p>
+</details>
+
 
 <details><summary><i>output</i></summary>
 <p>
@@ -978,6 +1050,10 @@ In fiber `sub_co4`, the fiber is suspended for 100ms each loop. This means that 
 Eventually only this fiber is left running as can be seen by the sub12 messages.
 
 The sizes of various objects are printed at the end.
+
+<details><summary><i>source</i></summary>
+<p>
+
 ```c++
 #include <iostream>
 #include <functional>
@@ -1068,6 +1144,14 @@ int main(void)
    return 0;
 }
 ```
+
+</p>
+</details>
+
+
+<details><summary><i>output</i></summary>
+<p>
+
 ```
 % ./f8fibertest
 #      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz     flags ord name
@@ -1213,6 +1297,10 @@ fiber_params: 48
 ```bash
 %
 ```
+
+</p>
+</details>
+
 ## 11. Example from Dilwar's blog "An Example of Boost Fiber"
 The following example is based on [Dilawar's Blog](https://dilawar.github.io/posts/2021/2021-11-14-example-boost-fiber/). The following description is also based on the text in the blog.
 
@@ -1232,6 +1320,10 @@ When ii hits 20, both fibers terminates and joined and the main function return 
 
 >So we have print_a called 10 times and print_b is also called 10 times. In the output, we should have 10 as, 10 bs and 10 Bs. B may not strictly follow b but b must come after the a.
 Note that the location of B is not deterministic.
+
+<details><summary><i>source</i></summary>
+<p>
+
 ```c++
 #include <iostream>
 #include <thread>
@@ -1267,6 +1359,10 @@ int main()
    return 0;
 }
 ```
+
+</p>
+</details>
+
 ```bash
 % ./f8fibertest7
 XabababBabBabBBabababBBababBBaBB
