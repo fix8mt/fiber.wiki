@@ -3,7 +3,7 @@
 </p>
 
 # f8fiber
-### A novel C++17 fiber implementation similar to `std::thread`, header-only / x86_64 / Linux only / stackful / built-in scheduler / thread shareable
+### A novel C++17 fiber implementation with similar interface to `std::thread`, header-only / x86_64 / Linux only / stackful / built-in scheduler / thread shareable
 
 ------------------------------------------------------------------------
 ## Introduction
