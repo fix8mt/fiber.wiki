@@ -199,6 +199,7 @@ int main(int argc, char *argv[])
 }
 ```
 <details><summary><i>output</i></summary>
+<p>
 ```bash
 % ./f8fibertest22 5
 main:entry
@@ -244,7 +245,8 @@ main:entry
 main:exit
 %
 ```
-<p>
+</p>
+</details>
 ## 3. Resumable non-blocking message reader
 This example demonstrates the use of a fiber to incrementally read a message, yielding to the caller when there is insuffient data
 to be read. The caller can perform other processing, and return to the reader to resume reading more of a message. When a message is fully
