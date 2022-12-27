@@ -283,7 +283,7 @@ read, a process function is called.
 The fiber entry point `read_nb(int rdcnt)` will read `rdcnt` messages. Each message consists of a variable header (length 12 - 16 bytes);
 a variable body (length 80 - 102) and a fixed length trailer (length 10). Bytes are chosen randomly from a Base64 string.
 Each component of the message is read using the method `read_some()`
-which will randmonly choose to not fully complete a read, randomly reading some count less than requested. Reading will continue, yielding to
+which will randmonly choose to _not_ fully complete a read (50% of the time), randomly reading some count less than requested. Reading will continue, yielding to
 the caller when insufficient data is available.
 
 `read_some()` will also randomnly throw a `std::runtime_error`. `read_nb()` catches any exception and assigns it to a `std::exception_ptr`. If
@@ -409,10 +409,9 @@ int main(int argc, char *argv[])
 </p>
 </details>
 
+<details><summary><i>output</i></summary>
 In this example, 20 messages were requested however an exception was thrown reading the 13th message, and reading stopped. Note also the number
 of yields back to the caller are reported.
-
-<details><summary><i>output</i></summary>
 <p>
 
 ```bash
@@ -1036,7 +1035,7 @@ main1 11
 </details>
 
 ## 10. Creating fibers using different callable objects
-This program creates 6 fibers:
+This example creates 6 fibers:
 | **Var** | **Type** | **Description** | **Parameters** |
 --|--|--|--
 | sub_co | function | Creates fiber with stacksz=2048 calling function `void doit(int arg)` | 3 |
