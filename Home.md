@@ -48,10 +48,11 @@ implementation allows you to move fibers between threads. This can be used to sh
 
 # Examples
 ## 1. A simple resumable function
-In the following example each iteration of `main` and `func` simply yields, printing the iteration count. Before exiting `func` calls the built-in printer.
-When `func` exits, the `has_fibers` function returns false indicating there are no runnable fibers.
+In the following example each iteration of `main` and `func` simply yields, printing the iteration count.
+Note to pass a reference to the fiber we need to use the `std::ref` wrapper. Before exiting `func` calls the built-in printer.
+When `func` exits, testing `f0` for non-zero returns false indicating the fiber has finished.
 
-Note that you can name a fiber using `fiber_params`, and using named aggregate initialsation (here we use `.name`).
+Note that you can name a fiber using `fiber_params`, and using named aggregate initialisation (here we use `.name`).
 ```c++
 #include <fix8/f8fiber.hpp>
 using namespace FIX8;
@@ -72,11 +73,12 @@ void func (bool& flags, int cnt)
 
 int main(int argc, char *argv[])
 {
+   std::cout << "main:entry\n";
    bool flags{false};
    fiber f0({.name="func"}, &func, std::ref(flags), 5);
    std::cout << "flags=" << std::boolalpha << flags << '\n';
 
-   for (int ii{}; fibers::has_fibers(); ++ii)
+   for (int ii{}; f0; ++ii)
    {
       std::cout << "main:" << ii << '\n';
       this_fiber::yield();
@@ -89,6 +91,7 @@ int main(int argc, char *argv[])
 ```
 ```bash
 % ./f8fibertest0
+main:entry
 flags=false
 main:0
         func:entry (id:2896)
@@ -117,8 +120,6 @@ main:5
 1      NaF  NaF  8576      6 0x7fff7628f8a8              0       0  8388608 m________  99 main
         func:exit
 main:5 (resumed)
-main:6
-main:6 (resumed)
 flags=true
 main:exit
 %
@@ -197,6 +198,7 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
+<details><summary><i>output</i></summary>
 ```bash
 % ./f8fibertest22 5
 main:entry
@@ -242,6 +244,7 @@ main:entry
 main:exit
 %
 ```
+<p>
 ## 3. Resumable non-blocking message reader
 This example demonstrates the use of a fiber to incrementally read a message, yielding to the caller when there is insuffient data
 to be read. The caller can perform other processing, and return to the reader to resume reading more of a message. When a message is fully
