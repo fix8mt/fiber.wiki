@@ -13,6 +13,8 @@ with the advantage that no concurrency management is required.
 For multi-threaded applications, each thread maintains its own list of running fibers, leaving the user to implement their own concurrency controls. This
 implementation allows you to move fibers between threads. This can be used to share work or scale an application by adding more fibers to other or new threads.
 
+Currently only `Linux/x86_64` is supported. Other platforms to be supported in the future.
+
 **This documentation currently refers to the _dev_ branch. To be released to _main_ soon.**
 
 - See [wiki]( https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
@@ -29,7 +31,7 @@ implementation allows you to move fibers between threads. This can be used to sh
 - heap based, memory-mapped or placement stacks; user definable stack can also be used
 - context switch implemented with inline assembly
 - fibers can be moved to other threads (can be configured out for performance)
-- `std::invoke` style ctor, with arguments perfectly forwarded to callable
+- `std::invoke` style ctor, with arguments perfectly forwarded to the callable
 - extended API, supporting `resume`, `resume_if`, `resume_with`, `kill`, `kill_all`, `suspend`, `schedule`, `join`, `join_if`, `detach`, `resume_main`, `schedule_if`, `move`, `suspend_if` and more
 - fiber printer
 - optional built-in terminal based monitor
@@ -43,7 +45,7 @@ implementation allows you to move fibers between threads. This can be used to sh
 - built-in instrumentation (can be configured out for performance)
 - lots of [examples](https://github.com/fix8mt/f8fiber/tree/main/examples)
 - full [API](https://github.com/fix8mt/f8fiber/wiki/API) documentation
-- supports `fiber` and `jfiber`
+- supports `jfiber` (similar to `std::jthread`)
 - C++20 ready
 
 # Examples
@@ -102,7 +104,7 @@ int main(int argc, char *argv[])
 <p>
 
 ```bash
-% ./f8fibertest0
+$ ./f8fibertest0
 main:entry
 flags=false
 main:0
@@ -134,7 +136,7 @@ main:5
 main:5 (resumed)
 flags=true
 main:exit
-%
+$
 ```
 
 </p>
@@ -227,7 +229,7 @@ int main(int argc, char *argv[])
 <p>
 
 ```bash
-% ./f8fibertest22 5
+$ ./f8fibertest22 5
 main:entry
     producer:entry (id:1264)
     produced: 5
@@ -269,7 +271,7 @@ main:entry
     producer:exit
     consumer:exit
 main:exit
-%
+$
 ```
 
 </p>
@@ -283,7 +285,7 @@ read, a process function is called.
 The fiber entry point `read_nb(int rdcnt)` will read `rdcnt` messages. Each message consists of a variable header (length 12 - 16 bytes);
 a variable body (length 80 - 102) and a fixed length trailer (length 10). Bytes are chosen randomly from a Base64 string.
 Each component of the message is read using the method `read_some()`
-which will randmonly choose to _not_ fully complete a read (50% of the time), randomly reading some count less than requested. Reading will continue, yielding to
+which will randmonly choose to _not_ fully complete a read (50$ of the time), randomly reading some count less than requested. Reading will continue, yielding to
 the caller when insufficient data is available.
 
 `read_some()` will also randomnly throw a `std::runtime_error`. `read_nb()` catches any exception and assigns it to a `std::exception_ptr`. If
@@ -415,7 +417,7 @@ of yields back to the caller are reported.
 <p>
 
 ```bash
-% ./f8fibertest26 20
+$ ./f8fibertest26 20
 124 LctFjN/09NBZ mDPtFqvztmHWflL67CqtFWiJmG6FKsYgEnMzDRPCf0xm5FysuVHh+x0NrSISh4Z9p4PptyxP+w1ewI4rsBAAG8Hb76nbKbt8yLNg NhDTxR2Asw
 113 1mx5RNdVJisFj lEc8IFOQ1uvlV2e8w5WOjT4+I3atpf6cor4pW6qAhggUQ6nIoGbM+BVTZ8bsjoLVNmIVoQIH/G1P5etK0gEg7cIa 2YI/4unCoF
 114 mCQ7o0gV+oC6 ljEQArWk+9Z5Kk0tZasyowLb7rBAJH7Ien/MqXT6hqI7ycrSCVtf9ObUotjTgLpWpF77dGD3u478gPTwHEIKbw8Bg8 uIGaY/BghC
@@ -431,7 +433,7 @@ of yields back to the caller are reported.
 read_nb: 12 messages read
 Reader: exception reading 5 bytes
 28 yields
-%
+$
 ```
 
 </p>
@@ -491,10 +493,10 @@ int main()
 <p>
 
 ```bash
-% ./f8fibertest10
+$ ./f8fibertest10
 "I am thankful for all of those who said no to me. It’s because of them I’m doing it myself."
  – Albert Einstein
-%
+$
 ```
 
 </p>
@@ -583,13 +585,13 @@ int main()
 <p>
 
 ```bash
-% ./f8fibertest12
+$ ./f8fibertest12
 "I for am thankful all who of those said me. no to It’s them because of I’m myself."
  doing it   - Albert Einstein
 
 "I am thankful for all of those who said no to me. It’s because of them I’m doing it myself."
   - Albert Einstein
-%
+$
 ```
 
 </p>
@@ -637,7 +639,7 @@ int main(void)
 <p>
 
 ```bash
-% ./f8fibertest3
+$ ./f8fibertest3
 main: 1
         starting sub
         sub: 1
@@ -663,7 +665,7 @@ main: 11
         leaving sub
 Future result = 1000
 Exiting from main
-%
+$
 ```
 
 </p>
@@ -733,7 +735,7 @@ int main()
 <p>
 
 ```bash
-% ./f8fibertest8
+$ ./f8fibertest8
 main: 1
 foo(10,&_a=0x7f91323b9f8c)
         starting sub
@@ -768,7 +770,7 @@ main1: 5
                 leaving sub1
 ~foo(5)
 Exiting from main
-%
+$
 ```
 
 </p>
@@ -817,7 +819,7 @@ int main(int argc, char *argv[])
 <p>
 
 ```bash
-% ./f8fibertest25 1
+$ ./f8fibertest25 1
         starting fiber
 #      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz     flags ord name
 0    * NaF  NaF  2544      2 0x7ffffe9423a8              0       0  8388608 m________  99 main
@@ -826,8 +828,8 @@ Exiting from main
 fiber has exited. Terminating application.
 terminate called without an active exception
 Aborted (core dumped)
-%
-% ./f8fibertest25
+$
+$ ./f8fibertest25
         starting jfiber
 #      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz     flags ord name
 0    * NaF  NaF  5168      2 0x7ffe8e345e68              0       0  8388608 m________  99 main
@@ -844,7 +846,7 @@ Exiting from main
         jfiber: 9
         jfiber: 10
         leaving jfiber
-%
+$
 ```
 
 </p>
@@ -942,7 +944,7 @@ int main(void)
 <p>
 
 ```bash
-% ./f8fibertest24
+$ ./f8fibertest24
 main1 0
 main 0
         starting first
@@ -1028,7 +1030,7 @@ main1 10
 main1 11
 140162099050176 Exiting from main1
 140162105964928 Exiting from main
-%
+$
 ```
 
 </p>
@@ -1162,7 +1164,7 @@ int main(void)
 <p>
 
 ```
-% ./f8fibertest
+$ ./f8fibertest
 #      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz     flags ord name
 0    * NaF  NaF  NaF       1              0              0       0  8388608 m________  99 main
 1      9072 NaF  NaF       0 0x563f8b3a9690 0x563f8b3a8ee0      72     2048 _____n___  99
@@ -1302,9 +1304,7 @@ fiber::all_cvars: 120
 fiber_id: 8
 fiber_base: 224
 fiber_params: 48
-%
-```bash
-%
+$
 ```
 
 </p>
@@ -1376,15 +1376,15 @@ int main()
 <p>
 
 ```bash
-% ./f8fibertest7
+$ ./f8fibertest7
 XabababBabBabBBabababBBababBBaBB
-%
-% ./f8fibertest7
+$
+$ ./f8fibertest7
 XababBababBabBababBabBBabBBabBa
-%
-% ./f8fibertest7
+$
+$ ./f8fibertest7
 XabababBabBBababBabBabBBabBabaBB
-%
+$
 ```
 
 </p>
