@@ -89,6 +89,10 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
+
+<details><summary><i>output</i></summary>
+<p>
+
 ```bash
 % ./f8fibertest0
 main:entry
@@ -124,6 +128,10 @@ flags=true
 main:exit
 %
 ```
+
+</p>
+</details>
+
 ## 2. A generator class
 The following example implements a simple generator pattern.
 
@@ -379,6 +387,10 @@ int main(int argc, char *argv[])
 ```
 In this example, 20 messages were requested however an exception was thrown reading the 13th message, and reading stopped. Note also the number
 of yields back to the caller are reported.
+
+<details><summary><i>output</i></summary>
+<p>
+
 ```bash
 % ./f8fibertest26 20
 124 LctFjN/09NBZ mDPtFqvztmHWflL67CqtFWiJmG6FKsYgEnMzDRPCf0xm5FysuVHh+x0NrSISh4Z9p4PptyxP+w1ewI4rsBAAG8Hb76nbKbt8yLNg NhDTxR2Asw
@@ -398,6 +410,10 @@ Reader: exception reading 5 bytes
 28 yields
 %
 ```
+
+</p>
+</details>
+
 ## 4. Detached fiber workpiece
 In this example, four detached fibers are created in a new thread.
 
@@ -555,6 +571,10 @@ int main(void)
    return 0;
 }
 ```
+
+<details><summary><i>output</i></summary>
+<p>
+
 ```bash
 % ./f8fibertest3
 main: 1
@@ -584,6 +604,10 @@ Future result = 1000
 Exiting from main
 %
 ```
+
+</p>
+</details>
+
 ## 7. Resuming with a different function
 This example is similar to example #1. However, after a few iterations, the main function resumes the fiber with a new function (in fact it is the
 same function with different arguments). The original function stack is completely overwritten by the new resumed function. To demonstrate the impact of this on
@@ -636,6 +660,10 @@ int main()
    return 0;
 }
 ```
+
+<details><summary><i>output</i></summary>
+<p>
+
 ```bash
 % ./f8fibertest8
 main: 1
@@ -674,6 +702,10 @@ main1: 5
 Exiting from main
 %
 ```
+
+</p>
+</details>
+
 ## 8. Using `jfiber`
 A `jfiber` differs from a `fiber` in that it automatically joins on destruction, similar to C++20 `std::jthread`. This example demonstrates the difference between the two.
 With no command line arguments, the application will create a `jfiber` otherwise a normal `fiber` is created. With the normal fiber, `main` will exit before
@@ -705,6 +737,10 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
+
+<details><summary><i>output</i></summary>
+<p>
+
 ```bash
 % ./f8fibertest25 1
         starting fiber
@@ -735,6 +771,10 @@ Exiting from main
         leaving jfiber
 %
 ```
+
+</p>
+</details>
+
 ## 9. Moving a fiber to another thread
 In this example we are creating two fibers in the main thread and another fiber in a different thread. All fibers are executing the same function which loops 10 times, yielding on each iteration.
 Each fiber prints the iteration count, as does the main fiber in both threads.
@@ -815,6 +855,10 @@ int main(void)
    return 0;
 }
 ```
+
+<details><summary><i>output</i></summary>
+<p>
+
 ```bash
 % ./f8fibertest24
 main1 0
@@ -904,6 +948,10 @@ main1 11
 140162105964928 Exiting from main
 %
 ```
+
+</p>
+</details>
+
 ## 10. Creating fibers using different callable objects
 This program creates 6 fibers:
 | **Var** | **Type** | **Description** | **Parameters** |
