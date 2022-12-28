@@ -17,10 +17,12 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 
 **This documentation currently refers to the _dev_ branch. To be released to _main_ soon.**
 
-- See [wiki]( https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
 - [API](https://github.com/fix8mt/f8fiber/wiki/API) for API documentation.
 - [Building](https://github.com/fix8mt/f8fiber/wiki/Building) for build options and settings
 - [Monitor](https://github.com/fix8mt/f8fiber/wiki/Monitor) for built-in monitor documentation.
+
+- See [wiki]( https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
+- See [here](https://github.com/fix8mt/f8fiber/tree/f8_fiber_boost) for the original `f8fiber` implementation.
 
 ## Features
 
