@@ -19,7 +19,8 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 
 | ![montest2 - example monitor application](https://github.com/fix8mt/f8fiber/blob/dev/assets/fibermonitor1.png) |
 |:--:|
-| *Screenshot from `montest2`* |
+| *Screenshot from `montest2`*
+Showing 20+ fibers working in one thread|
 
 - [wiki]( https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
 - [API](https://github.com/fix8mt/f8fiber/wiki/API) for API documentation.
