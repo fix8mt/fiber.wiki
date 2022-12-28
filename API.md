@@ -19,7 +19,8 @@ fiber(fiber_base_ptr from);                                          (6)
 ```
 
 Create a `fiber` from a callable object with optional `fiber_params`. Note that by default the fiber does not execute immediately unless the launch policy is specified in the `fiber_params` object as `launch::dispatch`.
-All of `fiber` is within the namespace `FIX8`.
+
+All of `fiber` is within the namespace **`FIX8`**.
 
 1. Construct fiber a with given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly. Arguments will be perfectly forwarded to the fiber.
 1. Construct fiber a with a `fiber_params` object and a given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly. Arguments will be perfectly forwarded to the fiber.

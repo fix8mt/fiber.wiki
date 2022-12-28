@@ -9,7 +9,7 @@ concurrency management for these objects.
 
 | ![montest2 - example monitor application](https://github.com/fix8mt/f8fiber/blob/dev/assets/fibermonitor1.png) |
 |:--:|
-| *Screen shot from `montest2`* |
+| *Screenshot from `montest2`* |
 
 # 2. API
 ## ctor
