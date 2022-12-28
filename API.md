@@ -221,16 +221,16 @@ throws `fiber_error(std::errc::invalid_argument)`.
 bool fiber::schedule(bool check=true);
 ```
 Schedule this fiber to run next. This fiber will be promoted in the round-robin queue to be the next scheduled fiber to run.
-The defult argument `check` causes the method to check for joinability and detachment.
+The default argument `check` causes the method to check for joinability and detachment.
 If this fiber is not `joinable()` or the current fiber is the same fiber as the scheduled fiber or the fiber is `is_detached()` an exception is thrown,
 throws `fiber_error(std::errc::invalid_argument)` and `fiber_error(std::errc::resource_deadlock_would_occur)`. If the fiber was successfully
-scheduled, true is returned. For the scheduled fiber to run next, the current fiber must yield.
+scheduled, true is returned. For the scheduled fiber to run next, the current fiber must yield or finish.
 
 ## `resume`
 ```c++
 void fiber::resume(bool check=true);
 ```
-Resume this fiber. This has the same effect as if this fiber was promoted in the round-robin queue to be the next scheduled fiber to run. The defult argument
+Resume this fiber. This has the same effect as if this fiber was promoted in the round-robin queue to be the next scheduled fiber to run. The default argument
 `check` causes the method to check for joinability and detachment.
 If this fiber is not `joinable()` or the current fiber is the same fiber as the resuming fiber or the fiber is `is_detached()` an exception is thrown,
 throws `fiber_error(std::errc::invalid_argument)` and `fiber_error(std::errc::resource_deadlock_would_occur)`.
@@ -393,7 +393,7 @@ int fiber::order(int ord=99);
 ```
 Get/set the launch order. Return the current or new launch order.
 
-# 5. Namespace "`this_fiber`"
+# 5. Namespace `this_fiber`
 The `this_fiber` namespace is defined within the `FIX8` namespace and provides static access to a number of functions that operate or refer to the current fiber within the context that is has been called.
 
 ## `yield`
@@ -472,7 +472,7 @@ target thread yields. If the target thread does not run the moved fiber, and the
 If an exception is thrown in either thread by a fiber, it should be caught (`fiber_error` or `std::system_error`). To ensure safe termination, your application
 should call `fibers::kill_all()` in the exception handler.
 
-# 6. Namespace "`fibers`"
+# 6. Namespace `fibers`
 The `fibers` namespace is defined within the `FIX8` namespace and provides static access to a number of functions that operate on or refer to all fibers within the current thread.
 
 ## `kill_all`
@@ -638,6 +638,8 @@ The columns are as follows:
 |`flags` | A representation of the internal fiber flags (see below)|
 |`ord` | The `launch_order` of this fiber; defaults to `99`|
 |`name` | The optional name of the fiber|
+
+The built-in [monitor](https://github.com/fix8mt/f8fiber/wiki/Monitor) is also available to examine fibers.
 
 ### Fiber flags
 

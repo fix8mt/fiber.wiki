@@ -50,6 +50,10 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 - full [API](https://github.com/fix8mt/f8fiber/wiki/API) documentation
 - supports `jfiber` (similar to `std::jthread`)
 
+| ![montest2 - example monitor application](https://github.com/fix8mt/f8fiber/blob/dev/assets/fibermonitor1.png) |
+|:--:|
+| *Screenshot from `montest2`* |
+
 # Examples
 ## 1. A simple resumable function
 In the following example each iteration of `main` and `func` simply yields, printing the iteration count.
