@@ -32,7 +32,7 @@ using namespace FIX8;
 Certain aspects of the build may be controlled with the following defines:
 
 | **#define** | **Description** | **Default** |
---|--|--|--
+--|--|--
 | `DEFSTKSZ` | Default stack size for a fiber; can be overrident with `fiber_params` | 131072 (128kb) |
 | `FIBERNAMELEN` | Default length of a fiber name string | 16 |
 | `FIBER_NO_INSTRUMENTATION` | When defined, `fiber` will not contain any instrumentation variables or support any printing | not defined |
