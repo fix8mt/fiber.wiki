@@ -145,7 +145,7 @@ $
 </details>
 
 ## 2. A generator class
-The following example implements a simple [generator](https://en.wikipedia.org/wiki/Generator_(computer_programming) pattern.
+The following example implements a simple [generator](https://en.wikipedia.org/wiki/Generator_(computer_programming)) pattern.
 
 Both the `producer()` and `consumer()` methods of `foo` are passed as callable objects to the `fiber` members `_produce` and `_consume`.
 
