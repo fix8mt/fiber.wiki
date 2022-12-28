@@ -17,6 +17,10 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 
 **This documentation currently refers to the _dev_ branch. To be released to _main_ soon.**
 
+| ![montest2 - example monitor application](https://github.com/fix8mt/f8fiber/blob/dev/assets/fibermonitor1.png) |
+|:--:|
+| *Screenshot from `montest2`* |
+
 - [wiki]( https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
 - [API](https://github.com/fix8mt/f8fiber/wiki/API) for API documentation.
 - [Building](https://github.com/fix8mt/f8fiber/wiki/Building) for build options and settings
@@ -49,10 +53,6 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 - lots of [examples](https://github.com/fix8mt/f8fiber/tree/main/examples)
 - full [API](https://github.com/fix8mt/f8fiber/wiki/API) documentation
 - supports `jfiber` (similar to `std::jthread`)
-
-| ![montest2 - example monitor application](https://github.com/fix8mt/f8fiber/blob/dev/assets/fibermonitor1.png) |
-|:--:|
-| *Screenshot from `montest2`* |
 
 # Examples
 ## 1. A simple resumable function
