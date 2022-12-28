@@ -1,6 +1,6 @@
 # Introduction
-This implementation is header only. Apart from standard C++17 includes there are no external dependencies except for [termbox2](https://github.com/termbox/termbox2.git) and [gmp](https://github.com/alisw/GMP.git)
-used for the optional fiber monitor.
+This implementation is header only. Apart from standard C++17 includes there are no external dependencies except for [termbox2](https://github.com/termbox/termbox2.git)
+used for the optional fiber monitor. The fiber monitor test applications also use [gmp](https://github.com/alisw/GMP.git).
 
 # 1. Obtaining the source, building the examples
 To clone and default build all the examples, including the test monitor applications run the following. The `cmake` script will download, build and test `gmp` and `termbox2` needed for the test monitor applications:
@@ -19,7 +19,7 @@ cmake -DBUILD_MONITOR=false ..
 The example applications are built in the build directory.
 
 # 2. Using in your application
-Just include:
+Set the include path accordingly and just include:
 ```c++
 #include <fix8/f8fiber.hpp>
 ```
@@ -33,7 +33,7 @@ Certain aspects of the build may be controlled with the following defines:
 
 | **#define** | **Description** | **Default** |
 --|--|--
-| `DEFSTKSZ` | Default stack size for a fiber; can be overrident with `fiber_params` | 131072 (128kb) |
+| `DEFSTKSZ` | Default stack size for a fiber; you can override with `fiber_params` | 131072 (128kb) |
 | `FIBERNAMELEN` | Default length of a fiber name string | 16 |
 | `FIBER_NO_INSTRUMENTATION` | When defined, `fiber` will not contain any instrumentation variables or support any printing | not defined |
 | `FIBER_NO_MULTITHREADING` | When defined, `fiber` will not support transferring fibers between threads | not defined |
