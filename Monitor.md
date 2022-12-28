@@ -11,6 +11,25 @@ concurrency management for these objects.
 |:--:|
 | *Screenshot from `montest2`* |
 
+## 1.1 Columns
+The fiber monitor displays the following columns:
+| **Name** | **Description** |
+--|--
+|`#` | The position of the fiber in the scheduler queue. `0` is the current (active) fiber, also marked with an `*`|
+|`fid` | The unique `fiber_id` of the fiber. `NaF` for `main` (Not a Fiber)|
+|`pfid` | The unique parent `fiber_id` of the fiber. `NaF` for `main`|
+|`prev` | The previous running `fiber_id`|
+|`ctxsw` | The number of context switches this fiber has been scheduled to execute|
+|`t(ms)` | Total time in ms this fiber has been active (switched to)|
+|`^t` | Time in ms this fiber has been active since it was last active (switched to)|
+|`stack ptr` | The address of the current stack pointer (`esp`)|
+|`stack alloc` | The address of the allocated stack (`0` for `main`)|
+|`depth` | The depth in bytes for the current stack (stack used)|
+|`stacksz` | The total size in bytes of the initial available stack|
+|`flags` | A representation of the internal fiber flags (see below)|
+|`ord` | The `launch_order` of this fiber; defaults to `99`|
+|`name` | The optional name of the fiber|
+
 # 2. API
 ## ctor
 ```c++

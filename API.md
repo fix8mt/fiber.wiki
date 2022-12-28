@@ -115,7 +115,7 @@ Represents a unique id for each fiber. The fiber id is a 64 bit value. `fiber_id
 template<typename charT, class traitsT>
 std::basic_ostream<charT, traitsT>& operator<<(std::basic_ostream<charT, traitsT>& os, const fiber_id& what);
 ```
-Prints a human readable value to the given `ostream`. For invalid `fiber_id` prints `NaF` (Not a Fiber).
+Prints a human readable value to the given `ostream`. An invalid `fiber_id` prints `NaF` (Not a Fiber).
 ### `to_string`
 ```c++
 template<typename charT, class traitsT>
@@ -125,7 +125,7 @@ Populates a `std::string` with the same as above.
 
 ## dtor
 ```c++
-fiber::~fiber();
+~fiber();
 ```
 
 Destroy the fiber, releasing any resources (including the stack if allocated). Note that if the fiber is joinable and is not in a detached state, `std::terminate` will be called. This is the
@@ -627,7 +627,7 @@ The columns are as follows:
 | **Name** | **Description** |
 --|--
 |`#` | The position of the fiber in the scheduler queue. `0` is the current (active) fiber, also marked with an `*`|
-|`fid` | The unique `fiber_id` of the fiber. `NaF` for `main`|
+|`fid` | The unique `fiber_id` of the fiber. `NaF` for `main` (Not a Fiber)|
 |`pfid` | The unique parent `fiber_id` of the fiber. `NaF` for `main`|
 |`prev` | The previous running `fiber_id`|
 |`ctxsw` | The number of context switches this fiber has been scheduled to execute|
