@@ -1,5 +1,5 @@
 # Introduction
-This implementation is header only. Apart from standard C++17 includes there are no external dependencies except for [termbox2](https://github.com/termbox/termbox2.git)
+This implementation is header only. Apart from standard C++20 includes there are no external dependencies except for [termbox2](https://github.com/termbox/termbox2.git)
 used for the optional fiber monitor. The fiber monitor test applications also use [gmp](https://github.com/alisw/GMP.git).
 
 # 1. Obtaining the source, building the examples

@@ -78,7 +78,7 @@ You can use the supplied `fiber::make_stack` to create your stack pointer. The f
 template<stack_type type, typename... Args>
 constexpr f8_stack_ptr make_stack(Args&&... args);
 ```
-```
+```c++
 fiber f1 { {.name="sub09",.stacksz=8192,.stack=make_stack<stack_type::mapped>()}, &func, 3 };
 ```
 The second version takes a `f8_stack` derived class and any additional parameters:
@@ -86,7 +86,7 @@ The second version takes a `f8_stack` derived class and any additional parameter
 template<typename T, typename... Args>
 constexpr f8_stack_ptr make_stack(Args&&... args);
 ```
-```
+```c++
 class my_stack : public f8_stack
 {
 public:

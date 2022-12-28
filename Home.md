@@ -3,7 +3,7 @@
 </p>
 
 # f8fiber
-### A novel C++17 fiber implementation with similar interface to `std::thread`, header-only / x86_64 / Linux only / stackful / built-in scheduler / thread shareable
+### A novel C++20 fiber implementation with similar interface to `std::thread`, header-only / x86_64 / Linux only / stackful / built-in scheduler / thread shareable
 
 ------------------------------------------------------------------------
 ## Introduction
@@ -49,13 +49,12 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 - lots of [examples](https://github.com/fix8mt/f8fiber/tree/main/examples)
 - full [API](https://github.com/fix8mt/f8fiber/wiki/API) documentation
 - supports `jfiber` (similar to `std::jthread`)
-- C++20 ready
 
 # Examples
 ## 1. A simple resumable function
 In the following example each iteration of `main` and `func` simply yields, printing the iteration count.
 Note to pass a reference to the fiber we need to use the `std::ref` wrapper. Before exiting `func` calls the built-in printer.
-When `func` exits, testing `f0` for non-zero returns false indicating the fiber has finished.
+When `func` exits, control returns to `main` where testing `f0` for non-zero returns false indicating the fiber has finished.
 
 Note that you can name a fiber using `fiber_params`, and using named aggregate initialisation (here we use `.name`).
 
@@ -146,7 +145,7 @@ $
 </details>
 
 ## 2. A generator class
-The following example implements a simple generator pattern.
+The following example implements a simple [generator](https://en.wikipedia.org/wiki/Generator_(computer_programming) pattern.
 
 Both the `producer()` and `consumer()` methods of `foo` are passed as callable objects to the `fiber` members `_produce` and `_consume`.
 
@@ -508,7 +507,7 @@ $
 ## 5. Another detached fiber workpiece using `launch_all` and `launch_all_with_params`
 Similar to the previous example, four detached fibers are created in a new thread. Two versions of this are presented.
 To demonstrate the use of `launch_all` and `launch_all_with_params`,
-one example simply creates the fibers in the order they are defined; the second example create the fibers with a specifed launch order (hence the need for
+one example simply creates the fibers in the order they are defined; the second example creates the fibers with a specifed launch order (hence the need for
 'with params').
 
 ```c++
