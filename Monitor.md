@@ -7,6 +7,8 @@ Your applications can simply create a `fiber_monitor` object, and call it period
 Note that the data exposed through `fibers::const_get_vars()` is _not_ threadsafe. If you wish to concurrently monitor fibers from multiple threads you will need to implement your own
 concurrency management for these objects.
 
+![montest2 - example monitor application](https://github.com/fix8mt/f8fiber/blob/dev/assets/fibermonitor1.png)
+
 # 2. API
 ## ctor
 ```c++
