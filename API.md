@@ -127,8 +127,8 @@ Populates a `std::string` with the same as above.
 fiber::~fiber();
 ```
 
-Destroy the fiber, releasing any resources (including the stack if allocated). Note that if the fiber is joinable and is not in a detached state, `std::terminate` will be called. However if the fiber flag `joinonexit` has been
-set (see `fiber::set_joinonexit()`), `fiber::join()` will be called before destruction.
+Destroy the fiber, releasing any resources (including the stack if allocated). Note that if the fiber is joinable and is not in a detached state, `std::terminate` will be called. This is the
+same behaviour as in `std::thread`. If the fiber flag `joinonexit` has been set (see `fiber::set_joinonexit()`), `fiber::join()` will be called before destruction.
 
 ## `fiber_error`
 This exception class is used for all fiber exceptions
