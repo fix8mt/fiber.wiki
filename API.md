@@ -1,16 +1,18 @@
 # 1. Fiber construction, destruction
 ## ctor
 ```c++
-template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
+template<typename Fn, typename... Args>
+requires std::invocable<Fn&&, Args...> && (!std::is_bind_expression_v<Fn>)
 constexpr fiber(Fn&& func, Args&&... args);                          (1)
 
-template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
+template<typename Fn, typename... Args>
+requires std::invocable<Fn&&, Args...> && (!std::is_bind_expression_v<Fn>)
 constexpr fiber(fiber_params&& params, Fn&& func, Args&&... args);   (2)
 
-template<typename Fn>
+template<std::invocable Fn>
 constexpr fiber(Fn&& func);                                          (3)
 
-template<typename Fn>
+template<std::invocable Fn>
 constexpr fiber(fiber_params&& params, Fn&& func);                   (4)
 
 fiber(fiber&& other);                                                (5)
@@ -84,6 +86,7 @@ fiber f1 { {.name="sub09",.stacksz=8192,.stack=make_stack<stack_type::mapped>()}
 The second version takes a `f8_stack` derived class and any additional parameters:
 ```c++
 template<typename T, typename... Args>
+requires std::derived_from<T, f8_stack>
 constexpr f8_stack_ptr make_stack(Args&&... args);
 ```
 ```c++
@@ -144,16 +147,18 @@ public:
 ```
 ## jfiber ctor
 ```c++
-template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
+template<typename Fn, typename... Args>
+requires std::invocable<Fn&&, Args...> && (!std::is_bind_expression_v<Fn>)
 constexpr jfiber(Fn&& func, Args&&... args);                         (1)
 
-template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
+template<typename Fn, typename... Args>
+requires std::invocable<Fn&&, Args...> && (!std::is_bind_expression_v<Fn>)
 constexpr jfiber(fiber_params&& params, Fn&& func, Args&&... args);  (2)
 
-template<typename Fn>
+template<std::invocable Fn>
 constexpr jfiber(Fn&& func);                                         (3)
 
-template<typename Fn>
+template<std::invocable Fn>
 constexpr jfiber(fiber_params&& params, Fn&& func);                  (4)
 ```
 
@@ -243,11 +248,12 @@ Same as `resume()` but will check if this fiber is `joinable()`. If not, will ju
 
 ## `resume_with`
 ```c++
-template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
+template<typename Fn, typename... Args>
+requires std::invocable<Fn&&, Args...> && (!std::is_bind_expression_v<Fn>)
 void resume_with(Fn&& func, Args&&... args);
 
-template<typename Fn, typename... Args, std::enable_if_t<!std::is_bind_expression_v<Fn>,int> = 0>
-void resume_with(Fn&& func, Args&&... args);
+template<std::invocable Fn>
+void resume_with(Fn&& func);
 ```
 Resume this fiber but replace the callable object with the object provided. The new callable object has the same signature as the ctor (1) and (3) above.
 Any parameters that were given to the original fiber remain. This method provides a compatible `continuation` method.
@@ -662,12 +668,14 @@ Others help with launching multiple fibers.
 ## `async`
 ```c++
 template<typename Fn, typename... Args>
-std::future<typename std::invoke_result_t<typename std::decay_t<Fn>,typename std::decay_t<Args>...>>
-async(Fn&& fn, Args... args);
+requires std::invocable<Fn&&, Args...>
+std::future<typename std::invoke_result_t<typename std::decay_t<Fn>, typename std::decay_t<Args>...>>
+constexpr async(fiber_params&& params, Fn&& func, Args... args);
 
 template<typename Fn, typename... Args>
-std::future<typename std::invoke_result_t<typename std::decay_t<Fn>,typename std::decay_t<Args>...>>
-async(fiber_params&& params, Fn&& fn, Args... args);
+requires std::invocable<Fn&&, Args...>
+std::future<typename std::invoke_result_t<typename std::decay_t<Fn>, typename std::decay_t<Args>...>>
+constexpr async(Fn&& func, Args... args);
 ```
 The function template async runs the function fn asynchronously (either in a separate fiber or in the current fiber) and returns a `std::future` that will eventually hold the result of that function call.
 The first version runs the function with arguments. The second version runs the function with a `fiber_params` object and arguments.
@@ -678,10 +686,10 @@ See `f8fibertest4.cpp` for an example using async.
 
 ## `launch_all` and `launch_all_with_params`
 ```c++
-template<typename Fn, typename... Fns>
+template<std::invocable Fn, typename... Fns>
 constexpr void launch_all(Fn&& func, Fns&& ...funcs);
 
-template<typename Ps, typename Fn, typename... Fns>
+template<typename Ps, std::invocable Fn, typename... Fns>
 constexpr void launch_all_with_params(Ps&& params, Fn&& func, Fns&& ...funcs);
 ```
 Launch the provided fibers. The first version launches each fiber. The second version allows you to provide a `fiber_params` object for each fiber.
