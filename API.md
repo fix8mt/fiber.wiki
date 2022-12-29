@@ -274,8 +274,10 @@ void fiber::move(std::thread::id id);
 ```
 Attempts to move the current fiber from `std::this_thread` to the thread with the given `std::thread::id`.
 If the target thread is not joinable or not running, or the current fiber is not active, or the target and source threads are the same, an exception is thrown. After a move, the framework will call `this_fiber::yield()`.
+
 The moved fiber is not guarenteed to run immediately - or at all as this will depend on the number of other fibers running in the target thread and when (if at all) the
 target thread's currently running fiber yields. If the target thread does not run the moved fiber, and the fiber has not finished, an exception will be thrown when the thread is destroyed.
+
 If an exception is thrown in either thread by a fiber, it should be caught (`fiber_error` or `std::system_error`). To ensure safe termination, your application
 should call `fibers::kill_all()` in the exception handler.
 
@@ -620,10 +622,14 @@ Clear the specified `flag`.
 void fibers::print(std::ostream& os=std::cout);
 ```
 Print all schedulable fibers including the current fiber to the specified `ostream`. If the current process has more than one thread containing fibers
-this function will also print the `std::thread::id` of the current thread. Every thread also has a `main` fiber which is marked with an `m` flag.
-The main fiber is the parent thread that created the first fiber in the current thread. It is immutable, cannot be killed, detached or suspended. The reported
+this function will also print the `std::thread::id` of the current thread.
+
+Every thread also has a `main` fiber which is marked with an `m` flag.
+The main fiber is the parent thread that created the first fiber. It is immutable, cannot be killed, detached or suspended. The reported
 stacksz of main is the stack size of the current thread. Since the main thread's stack is managed by the OS, the fiber manager cannot track
-stack depth. The following is an example output:
+stack depth.
+
+The following is an example output:
 
 ```
 Thread id 140467943503552
@@ -646,7 +652,7 @@ The columns are as follows:
 |`ctxsw` | The number of context switches this fiber has been scheduled to execute|
 |`stack ptr` | The address of the current stack pointer (`esp`)|
 |`stack alloc` | The address of the allocated stack (`0` for `main`)|
-|`depth` | The depth in bytes of the current stack (stack used)|
+|`depth` | The depth in bytes of this fiber's stack (stack used)|
 |`stacksz` | The total size in bytes of the initial available stack|
 |`flags` | A representation of the internal fiber flags (see below)|
 |`ord` | The `launch_order` of this fiber; defaults to `99`|

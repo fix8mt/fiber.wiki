@@ -24,7 +24,7 @@ The fiber monitor displays the following columns:
 |`^t` | Time in ms this fiber has been active since it was last active (switched to)|
 |`stack ptr` | The address of the current stack pointer (`esp`)|
 |`stack alloc` | The address of the allocated stack (`0` for `main`)|
-|`depth` | The depth in bytes of the current stack (stack used)|
+|`depth` | The depth in bytes of this fiber's stack (stack used)|
 |`stacksz` | The total size in bytes of the initial available stack|
 |`flags` | A representation of the internal fiber flags (see below)|
 |`ord` | The `launch_order` of this fiber; defaults to `99`|
