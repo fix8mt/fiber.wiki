@@ -22,6 +22,9 @@ The example applications are built in the build directory.
 Set your include path to:
 ```cmake
 include_directories([f8fiber directory]/include)
+# e.g.
+set(f8fiberdir /home/dd/prog/f8fiber)
+include_directories(${f8fiberdir}/include)
 ```
 and just include:
 ```c++
