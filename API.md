@@ -304,7 +304,8 @@ Returns `false` if this fiber is joinable. In this context, joinable means not f
 ```c++
 bool fiber::is_main();
 ```
-Returns `true` if this fiber is the main fiber. The main fiber is the parent thread that created the first fiber in the current thread. It is immutable, cannot be killed, detached or suspended.
+Returns `true` if this fiber is the main fiber. The main fiber is the parent thread that created the first fiber in the current thread.
+It is immutable, cannot be killed, detached, suspended or renamed.
 
 ## `is_detached`
 ```c++
@@ -624,8 +625,8 @@ void fibers::print(std::ostream& os=std::cout);
 Print all schedulable fibers including the current fiber to the specified `ostream`. If the current process has more than one thread containing fibers
 this function will also print the `std::thread::id` of the current thread.
 
-Every thread also has a `main` fiber which is marked with an `m` flag.
-The main fiber is the parent thread that created the first fiber. It is immutable, cannot be killed, detached or suspended. The reported
+Every thread also has a `main` fiber which is marked with an `m` flag and is given the name `main`.
+The main fiber is the parent thread that created the first fiber. It is immutable, cannot be killed, detached, suspended or renamed. The reported
 stacksz of main is the stack size of the current thread. Since the main thread's stack is managed by the OS, the fiber manager cannot track
 stack depth.
 
