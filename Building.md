@@ -19,7 +19,11 @@ cmake -DBUILD_MONITOR=false ..
 The example applications are built in the build directory.
 
 # 2. Using in your application
-Set the include path accordingly and just include:
+Set your include path to:
+```cmake
+include_directories([f8fiber directory]/include)
+```
+and just include:
 ```c++
 #include <fix8/f8fiber.hpp>
 ```

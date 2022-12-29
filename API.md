@@ -120,7 +120,7 @@ Represents a unique id for each fiber. The fiber id is a 64 bit value. `fiber_id
 template<typename charT, class traitsT>
 std::basic_ostream<charT, traitsT>& operator<<(std::basic_ostream<charT, traitsT>& os, const fiber_id& what);
 ```
-Prints a human readable value to the given `ostream`. An invalid `fiber_id` prints `NaF` (Not a Fiber).
+Prints a human readable value to the given `ostream`. An invalid `fiber_id` prints `NaF` (Not a Fiber). To make the value more readable it abbreviated by `mod 10000`.
 ### `to_string`
 ```c++
 template<typename charT, class traitsT>
