@@ -24,15 +24,17 @@ Create a `fiber` from a callable object with optional `fiber_params`. Note that 
 
 All of `fiber` is within the namespace **`FIX8`**.
 
-1. Construct fiber a with given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly. Arguments will be perfectly forwarded to the fiber.
-1. Construct fiber a with a `fiber_params` object and a given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly. Arguments will be perfectly forwarded to the fiber.
+1. Construct fiber a with given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly (`std::invoke`).
+Arguments will be perfectly forwarded to the fiber.
+1. Construct fiber a with a `fiber_params` object and a given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly (`std::invoke`).
+Arguments will be perfectly forwarded to the fiber.
 1. Construct fiber a with a callable object that takes no parameters or is a `std::bind` expression.
 1. Construct fiber a with a `fiber_params` object and a given callable object that takes no parameters or is a `std::bind` expression.
 1. Construct fiber from another fiber with an rvalue reference (move). The other fiber is no longer valid after the move.
 1. Construct fiber from a `fiber_base (std::shared_ptr<fiber_base>)`.
 
 ### Using `fiber_params`
-This simple object is used to pass parameters to the `fiber` constructor. You can use aggregate member initialisation to selectively set the values (as long as they are in the order given below).
+This simple object can be  used to pass optional parameters to the `fiber` constructor. You can use aggregate member initialisation to selectively set the values (as long as they are in the order given below).
 ```c++
 struct fiber_params
 {
@@ -50,7 +52,7 @@ struct fiber_params
 |`launch_order` | `int` | where there is more than one active fiber, the launch order (0=first) | `99` | `{.launch_order=1[,...]}`|
 |`name` | `char[]` | the name for this fiber; must be a constexpr; max length is FIBERNAMELEN | (empty) | `{.name="first"[,...]}`|
 |`join` | `bool` | when true, the fiber will join if joinable on destruction | `false` | `{.join=true[,...]}`|
-|`stacksz` | `size_t` | size in bytes of the stack to allocate; depending on type should be a 16 byte or page aligned value| `SIGSTKSZ` | `{.stacksz=65535[,...]}`|
+|`stacksz` | `size_t` | size in bytes of the stack to allocate; depending on type should be a 16 byte or page aligned value| `DEFSTKSZ`, 131072 | `{.stacksz=65535[,...]}`|
 |`policy` | `launch::policy` | if `launch::dispatch` fiber will launch on construction; default launches after first `yield` depending on order| `launch::post` | `{.policy=launch::dispatch[,...]}`|
 |`stack` | `f8_stack_ptr` | An `f8_stack` object (`std::unique_ptr<f8_stack>`); see `f8_stack` below| `stack_type::heap` | `{..stack=make_stack<stack_type::mapped>()[,...]}`|
 
@@ -166,8 +168,10 @@ Create a `jfiber` from a callable object with optional `fiber_params`. A `jfiber
 Note that by default the fiber does not execute immediately unless the launch policy is specified in the `fiber_params` object as `launch::dispatch`.
 All of `jfiber` is within the namespace `FIX8`.
 
-1. Construct jfiber a with given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly. Arguments will be perfectly forwarded to the jfiber.
-1. Construct jfiber a with a `fiber_params` object and a given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly. Arguments will be perfectly forwarded to the jfiber.
+1. Construct jfiber a with given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly (`std::invoke`).
+Arguments will be perfectly forwarded to the jfiber.
+1. Construct jfiber a with a `fiber_params` object and a given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly (`std::invoke`).
+Arguments will be perfectly forwarded to the jfiber.
 1. Construct jfiber a with a callable object that takes no parameters or is a `std::bind` expression.
 1. Construct jfiber a with a `fiber_params` object and a given callable object that takes no parameters or is a `std::bind` expression.
 
@@ -298,7 +302,7 @@ Returns `false` if this fiber is joinable. In this context, joinable means not f
 ```c++
 bool fiber::is_main();
 ```
-Returns `true` if this fiber is the main fiber. The main fiber is the parent thread that created the first fiber in the current thread. It is immutable, cannot be killed or suspended.
+Returns `true` if this fiber is the main fiber. The main fiber is the parent thread that created the first fiber in the current thread. It is immutable, cannot be killed, detached or suspended.
 
 ## `is_detached`
 ```c++
@@ -616,7 +620,10 @@ Clear the specified `flag`.
 void fibers::print(std::ostream& os=std::cout);
 ```
 Print all schedulable fibers including the current fiber to the specified `ostream`. If the current process has more than one thread containing fibers
-this function will also print the `std::thread::id` of the current thread.  The following is an example output:
+this function will also print the `std::thread::id` of the current thread. Every thread also has a `main` fiber which is marked with an `m` flag.
+The main fiber is the parent thread that created the first fiber in the current thread. It is immutable, cannot be killed, detached or suspended. The reported
+stacksz of main is the stack size of the current thread. Since the main thread's stack is managed by the OS, the fiber manager cannot track
+stack depth. The following is an example output:
 
 ```
 Thread id 140467943503552
