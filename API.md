@@ -34,7 +34,7 @@ Arguments will be perfectly forwarded to the fiber.
 1. Construct fiber from a `fiber_base (std::shared_ptr<fiber_base>)`.
 
 ### Using `fiber_params`
-This simple object can be  used to pass optional parameters to the `fiber` constructor. You can use aggregate member initialisation to selectively set the values (as long as they are in the order given below).
+This simple object can be  used to pass optional parameters to the `fiber` constructor. You can use designated initialisers to selectively set the values (as long as they are in the order given below).
 ```c++
 struct fiber_params
 {
@@ -700,8 +700,8 @@ See `f8fibertest4.cpp` for an example using async.
 
 ## `launch_all` and `launch_all_with_params`
 ```c++
-template<std::invocable Fn, typename... Fns>
-constexpr void launch_all(Fn&& func, Fns&& ...funcs);
+template<std::invocable... Fns>
+constexpr void launch_all(Fns&& ...funcs);
 
 template<typename Ps, std::invocable Fn, typename... Fns>
 constexpr void launch_all_with_params(Ps&& params, Fn&& func, Fns&& ...funcs);

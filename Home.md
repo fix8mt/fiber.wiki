@@ -34,7 +34,7 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 - **x86_64 Linux only**
 - single _header-only_
 - stackful fibers; stacksize configurable for each fiber
-- supports any callable object (eg. function, class member, lambda) with optional arguments
+- supports any callable object (eg. function, class member, lambda expression) with optional arguments
 - heap based, memory-mapped or placement stacks; user definable stack can also be used
 - context switch implemented with inline assembly
 - fibers can be moved to other threads (can be configured out for performance)
@@ -60,7 +60,7 @@ In the following example each iteration of `main` and `func` simply yields, prin
 Note to pass a reference to the fiber we need to use the `std::ref` wrapper. Before exiting `func` calls the built-in printer.
 When `func` exits, control returns to `main` where testing `f0` for non-zero returns false indicating the fiber has finished.
 
-Note that you can name a fiber using `fiber_params`, and using named aggregate initialisation (here we use `.name`).
+Note that you can name a fiber using `fiber_params`, and using designated initialisers (here we use `.name`).
 
 <details><summary><i>source</i></summary>
 <p>
@@ -291,7 +291,7 @@ read, a process function is called.
 The fiber entry point `read_nb(int rdcnt)` will read `rdcnt` messages. Each message consists of a variable header (length 12 - 16 bytes);
 a variable body (length 80 - 102) and a fixed length trailer (length 10). Bytes are chosen randomly from a Base64 string.
 Each component of the message is read using the method `read_some()`
-which will randmonly choose to _not_ fully complete a read (50% of the time), randomly reading some count less than requested. Reading will continue, yielding to
+which will randomly choose to _not_ fully complete a read (50% of the time), randomly reading some count less than requested. Reading will continue, yielding to
 the caller when insufficient data is available.
 
 `read_some()` will also randomnly throw a `std::runtime_error`. `read_nb()` catches any exception and assigns it to a `std::exception_ptr`. If
@@ -448,8 +448,8 @@ $
 ## 4. Detached fiber workpiece
 In this example, four detached fibers are created in a new thread.
 
-When the thread ends, the detached fibers are run (at `join()`) in creation order.
-Each fiber takes a lambda function as its callable object, which prints from an array constructed with every fourth word until the array is exhausted.
+When the thread ends, the detached fibers are activated (at `join()`) in creation order.
+Each fiber takes a lambda expression as its callable object, which prints from an array constructed with every fourth word until the array is exhausted.
 
 Note the ctor for each fiber takes a reference to one of the `string_view` arrays, passed as an argument.
 
@@ -478,7 +478,7 @@ int main()
       {
          fiber ([](const auto& words)
          {
-            for (const auto& qq : words)
+            for (auto qq : words)
             {
                std::cout << qq << ' ';
                this_fiber::yield();
@@ -509,21 +509,19 @@ $
 </details>
 
 ## 5. Another detached fiber workpiece using `launch_all` and `launch_all_with_params`
-Similar to the previous example, four detached fibers are created in a new thread. Two versions of this are presented.
-To demonstrate the use of `launch_all` and `launch_all_with_params`,
-one example simply creates the fibers in the order they are defined; the second example creates the fibers with a specifed launch order (hence the need for
-'with params').
-
+Similar to the previous example, four detached fibers are created in a new thread. Two versions of this are shown.
 ```c++
-template<std::invocable Fn, typename... Fns>
-constexpr void launch_all(Fn&& func, Fns&& ...funcs);
+template<std::invocable... Fns>
+constexpr void launch_all(Fns&& ...funcs);
 
 template<typename Ps, std::invocable Fn, typename... Fns>
 constexpr void launch_all_with_params(Ps&& params, Fn&& func, Fns&& ...funcs);
 ```
+To demonstrate the use of `launch_all` and `launch_all_with_params`,
+one example simply creates the fibers in the order they are defined; the second example creates the fibers with a specifed launch order (hence the need for
+'with params').
 
 The `launch_all` and `launch_all_with_params` templates always detach the fibers they create.
-
 
 <details><summary><i>source</i></summary>
 <p>
@@ -548,7 +546,7 @@ int main()
 
    static const auto func([](const auto& words)
    {
-      for (const auto& pp : words)
+      for (auto pp : words)
       {
          if (static thread_local bool notfirst{}; std::exchange(notfirst, true))
             std::cout << ' ';
@@ -604,8 +602,8 @@ $
 </details>
 
 ## 6. Example with `std::packaged_task` and `std::future`
-Using `std::packaged_task` we create a task, binding a lambda function taking an int and returning an int. We then obtain a `std::future` from the task, and `std::move`
-the task to a fiber. The fiber will call the task execute operator.
+Using `std::packaged_task` we create a task, binding a lambda expression taking an int and returning an int. We then obtain a `std::future` from the task, and `std::move`
+the task to a `fiber`. The fiber will call the task execute operator.
 
 The fiber and main switch control between each other until the fiber has completed. When it completes, it returns a value which the task makes available to the future.
 This value is then obtained by the call to `myfuture.get()`.
