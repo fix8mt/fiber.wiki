@@ -437,7 +437,8 @@ Suspend execution of the current fiber and yield to the `main` fiber. If the cur
 ```c++
 const char *this_fiber::name(const char *what=nullptr);
 ```
-Get and/or optionally set the fiber name. The `const char *` string will be truncated if it is longer than FIBERNAMELEN.
+Get and/or optionally set the fiber name. The `const char *` string will be truncated if it is longer than `FIBERNAMELEN`. The maximum length of `FIBERNAMELEN` includes
+a trailing `null`.
 
 ## `get_id`
 ```c++
@@ -567,7 +568,8 @@ Return the number of detached fibers in the current thread.
 ```c++
 bool fibers::has_fibers();
 ```
-Returns true if there are runnable (joinable) fibers in the current thread (excluding detached, suspended fibers and the current fiber).
+Returns true if there are runnable (joinable) fibers in the current thread (excluding detached, suspended fibers and the current fiber). The value returned may not be up-to-date
+until the next `this_fiber::yield` has been called.
 
 ## `terminating`
 ```c++
@@ -617,6 +619,12 @@ Set the specified `flag`. These are as follows:
 void fibers::reset_flag(global_fiber_flags flag);
 ```
 Clear the specified `flag`.
+
+## `has_flag`
+```c++
+bool fibers::has_flag(global_fiber_flags flag);
+```
+Returns `true` if the specified `flag` is set.
 
 ## `print`
 ```c++
@@ -708,3 +716,28 @@ constexpr void launch_all_with_params(Ps&& params, Fn&& func, Fns&& ...funcs);
 ```
 Launch the provided fibers. The first version launches each fiber. The second version allows you to provide a `fiber_params` object for each fiber.
 See `f8fibertest12.cpp` for an example using `launch_all` and `launch_all_with_params`. Use `std::bind` to bind any arguments.
+Both these templates detach every fiber they create.
+
+## `launch_all_n` and `launch_all_with_params_n`
+```c++
+template <typename C>
+concept container_emplace_back = requires(C& c)
+{
+   c.emplace_back();
+   c.begin();
+};
+
+template<container_emplace_back C, std::invocable... Fns>
+constexpr void launch_all_n(C& c, Fns&& ...funcs);
+
+template<container_emplace_back C, typename Ps, std::invocable Fn, typename... Fns>
+constexpr void launch_all_with_params_n(C& c, Ps&& params, Fn&& func, Fns&& ...funcs);
+```
+As with `launch_all` and `launch_all_with_params`, launch the provided fibers. They differ in the following way:
+1. The first parameter must be a reference to a container that supports `emplace_back()` and `begin()`. So `std::list`, `std::vector`, `std::deque` and so forth are ok.
+1. The created fibers are _not_ detached. They are added to the supplied container.
+1. After all the fibers have been created, control switches to the first fiber in the container, via `resume()`.
+The first version launches each fiber. The second version allows you to provide a `fiber_params` object for each fiber.
+Use `std::bind` to bind any arguments.  `_n` means no detach.
+See `f8fibertest27.cpp` for an example using `launch_all_n` and `launch_all_with_params_n`. This example also demonstrates the use of `global_fiber_flags::skipmain`
+which instructs the fiber scheduler to skip switching to main while other fibers are active.
