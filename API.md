@@ -571,6 +571,16 @@ bool fibers::has_fibers();
 Returns true if there are runnable (joinable) fibers in the current thread (excluding detached, suspended fibers and the current fiber). The value returned may not be up-to-date
 until the next `this_fiber::yield` has been called.
 
+## `wait`
+```c++
+void fibers::wait();
+```
+Wait for all active fibers to finish before returning. In this context waiting means yielding to other active fibers. This is effectively the same as:
+```c++
+while(fibers::has_fibers())
+	this_fiber::yield();
+```
+
 ## `terminating`
 ```c++
 bool fibers::terminating();
@@ -613,6 +623,7 @@ Set the specified `flag`. These are as follows:
 |`retain` | `false` | when set, retain fiber record after it finishes; these are available for intrumentation purposes only and cannot be joined |
 |`fairshare` | `false` | this is a reserved flag; a future fairshare scheduler may be implemented |
 |`showdetached` | `false` | when set, the built-in printer will list schedulable as well as detached fibers |
+|`skipmain` | `false` | when set, the fiber scheduler will not switch to main while other fibers are active |
 
 ## `reset_flag`
 ```c++
