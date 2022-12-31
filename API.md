@@ -737,7 +737,10 @@ As with `launch_all` and `launch_all_with_params`, launch the provided fibers. T
 1. The first parameter must be a reference to a container that supports `emplace_back()` and `begin()`. So `std::list`, `std::vector`, `std::deque` and so forth are ok.
 1. The created fibers are _not_ detached. They are added to the supplied container.
 1. After all the fibers have been created, control switches to the first fiber in the container, via `resume()`.
+
 The first version launches each fiber. The second version allows you to provide a `fiber_params` object for each fiber.
 Use `std::bind` to bind any arguments.  `_n` means no detach.
-See `f8fibertest27.cpp` for an example using `launch_all_n` and `launch_all_with_params_n`. This example also demonstrates the use of `global_fiber_flags::skipmain`
+See `f8fibertest27.cpp` for an example using `launch_all_n` and `launch_all_with_params_n`.
+
+This example also demonstrates the use of `global_fiber_flags::skipmain`
 which instructs the fiber scheduler to skip switching to main while other fibers are active.
