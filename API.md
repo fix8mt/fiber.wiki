@@ -261,6 +261,7 @@ void resume_with(Fn&& func);
 ```
 Resume this fiber but replace the callable object with the object provided. The new callable object has the same signature as the ctor (1) and (3) above.
 Any parameters that were given to the original fiber remain. This method provides a compatible `continuation` method.
+The original function stack is completely overwritten by the new resumed function. See `f8fibertest8.cpp` for an example using `resume_with`.
 
 ## `schedule_if`
 ```c++
@@ -580,6 +581,7 @@ Wait for all active fibers to finish before returning. In this context waiting m
 while(fibers::has_fibers())
    this_fiber::yield();
 ```
+You can use this method in `main` (recommended) or in any fiber however you may get unexpected results if you use it in a fiber.
 
 ## `terminating`
 ```c++
