@@ -727,7 +727,7 @@ constexpr void launch_all(Fns&& ...funcs);
 template<typename Ps, std::invocable Fn, typename... Fns>
 constexpr void launch_all_with_params(Ps&& params, Fn&& func, Fns&& ...funcs);
 ```
-Launch the provided fibers. The first version launches each fiber. The second version allows you to provide a `fiber_params` object for each fiber.
+Launch the provided fibers. The second version allows you to provide a `fiber_params` object for each fiber.
 See `f8fibertest12.cpp` for an example using `launch_all` and `launch_all_with_params`. Use `std::bind` to bind any arguments.
 Both these templates detach every fiber they create.
 
@@ -747,13 +747,14 @@ template<container_emplace_back C, typename Ps, std::invocable Fn, typename... F
 constexpr void launch_all_with_params_n(C& c, Ps&& params, Fn&& func, Fns&& ...funcs);
 ```
 As with `launch_all` and `launch_all_with_params`, launch the provided fibers. They differ in the following way:
-1. The first parameter must be a reference to a container that supports `emplace_back()` and `begin()`. So `std::list`, `std::vector`, `std::deque` and so forth are ok.
+1. The first parameter must be a reference to a container of `fiber` that supports `emplace_back()` and `begin()`. So `std::list`, `std::vector`, `std::deque` and so forth are ok.
 1. The created fibers are _not_ detached. They are added to the supplied container.
 1. After all the fibers have been created, control switches to the first fiber in the container, via `resume()`.
 
-The first version launches each fiber. The second version allows you to provide a `fiber_params` object for each fiber.
+Both versions launches each fiber. The second version allows you to provide a `fiber_params` object for each fiber.
 Use `std::bind` to bind any arguments.  `_n` means no detach.
-See `f8fibertest27.cpp` for an example using `launch_all_n` and `launch_all_with_params_n`.
 
-This example also demonstrates the use of `global_fiber_flags::skipmain`
+See `f8fibertest27.cpp` for an example using `launch_all_n` and `launch_all_with_params_n`.
+This example also demonstrates the use of `fibers::wait()` and `global_fiber_flags::skipmain`
 which instructs the fiber scheduler to skip switching to main while other fibers are active.
+
