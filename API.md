@@ -578,7 +578,7 @@ void fibers::wait();
 Wait for all active fibers to finish before returning. In this context waiting means yielding to other active fibers. This is effectively the same as:
 ```c++
 while(fibers::has_fibers())
-	this_fiber::yield();
+   this_fiber::yield();
 ```
 
 ## `terminating`
