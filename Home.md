@@ -19,7 +19,7 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 
 | ![montest2 - example monitor application](https://github.com/fix8mt/f8fiber/blob/dev/assets/fibermonitor1.png) |
 |:--:|
-| Screenshot from *`montest2`* with 20 fibers working in one thread|
+| Screenshot from *`montest2`* with 20 fibers working in one thread and using `fiber_monitor`|
 
 - [wiki]( https://github.com/fix8mt/f8fiber/wiki) for complete documentation.
 - [API](https://github.com/fix8mt/f8fiber/wiki/API) for API documentation.
@@ -39,10 +39,10 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 - context switch implemented with inline assembly
 - fibers can be moved to other threads (can be configured out for performance)
 - `std::invoke` style ctor, with arguments perfectly forwarded to the callable
-- extended API, supporting `resume`, `resume_if`, `resume_with`, `kill`, `kill_all`, `suspend`, `schedule`, `join`, `join_if`, `detach`, `resume_main`, `schedule_if`, `move`, `suspend_if` and more
-- fiber printer
+- extended API, supporting `resume`, `resume_if`, `resume_with`, `kill`, `kill_all`, `suspend`, `schedule`, `join`, `join_if`, `detach`, `resume_main`, `schedule_if`, `move`, `suspend_if`, `wait`  and more
+- built-in fiber printer
 - optional built-in terminal based monitor
-- helper templates including `async`, `launch_all` and `launch_all_with_params`
+- helper templates including `async`, `launch_all` and `launch_all_with_params` and more
 - supports `fibers` and `this_fiber` namespaces
 - ctor based fiber parameter struct (POD) - including fiber name, custom stack and stack size, launch policy, launch order and auto join
 - built-in round-robin scheduler
@@ -104,7 +104,6 @@ int main(int argc, char *argv[])
 
 </p>
 </details>
-
 
 <details><summary><i>output</i></summary>
 <p>
@@ -229,7 +228,6 @@ int main(int argc, char *argv[])
 
 </p>
 </details>
-
 
 <details><summary><i>output</i></summary>
 <p>
@@ -521,7 +519,8 @@ To demonstrate the use of `launch_all` and `launch_all_with_params`,
 one example simply creates the fibers in the order they are defined; the second example creates the fibers with a specifed launch order (hence the need for
 'with params').
 
-The `launch_all` and `launch_all_with_params` templates always detach the fibers they create.
+The `launch_all` and `launch_all_with_params` templates always detach the fibers they create. Two additional versions are also provided - `launch_all_n` and `launch_all_with_params_n`
+which create fibers to a supplied container.  See `f8fibertest27.cpp` for an example.
 
 <details><summary><i>source</i></summary>
 <p>
@@ -583,7 +582,6 @@ int main()
 
 </p>
 </details>
-
 
 <details><summary><i>output</i></summary>
 <p>
