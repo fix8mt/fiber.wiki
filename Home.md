@@ -673,7 +673,7 @@ $
 </p>
 </details>
 
-## 7. Resuming with a different function
+## 7. Resuming with a different callable object
 This example is similar to example #1. However, after a few iterations, the main function resumes the fiber with a new function (in fact it is the
 same function with different arguments). The original function stack is completely overwritten by the new resumed function. To demonstrate the impact of this on
 the stack, a simple object is created that takes a single integer parameter. The ctor shows the parameter value and its address. Note that when the
@@ -1336,7 +1336,7 @@ Note that the location of B is not deterministic.
 <p>
 
 ```c++
-#include <iostream>
+#include <cstdio>
 #include <thread>
 #include <fix8/f8fiber.hpp>
 using namespace FIX8;
@@ -1345,28 +1345,28 @@ int main()
 {
    static int ii{};
 
-   fiber([]() // print_a
+   fiber([]()
    {
       do
       {
-         std::cout << 'a';
+         std::printf("%c", 'a');
          this_fiber::yield();
       }
       while (++ii < 20);
    }).detach();
 
-   fiber([]() // print_b
+   fiber([]()
    {
       do
       {
-         std::cout << 'b';
-         std::thread([]() { std::cout << 'B'; }).detach();
+         std::printf("%c", 'b');
+         std::thread([]() { std::printf("%c", 'B'); }).detach();
          this_fiber::yield();
       }
       while (++ii < 20);
    }).detach();
 
-   std::cout << 'X';
+   std::printf("%c", 'X');
    return 0;
 }
 ```
@@ -1379,13 +1379,13 @@ int main()
 
 ```bash
 $ ./f8fibertest7
-XabababBabBabBBabababBBababBBaBB
+XabababBabBBabBababBabBabBBabBaB
 $
 $ ./f8fibertest7
-XababBababBabBababBabBBabBBabBa
+XabababBabBBabBabBabBababBabBaBB
 $
 $ ./f8fibertest7
-XabababBabBBababBabBabBBabBabaBB
+XabababBabBBabBabBababBababBBBaB
 $
 ```
 

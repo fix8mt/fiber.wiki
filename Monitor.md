@@ -97,8 +97,8 @@ primitive or copy the `fiber::cvars` object within the thread, and pass the copy
 ## User input
 Within the call to `update()`, the user can enter a few keyboard commands.
 
-# 3. Examples
-## 1. A simple resumable function
+# 4. Examples
+## 1. Simple monitor of Multiple fibers
 In the following example each iteration of `main` and `func` simply yields, printing the iteration count.
 Note to pass a reference to the fiber we need to use the `std::ref` wrapper. Before exiting `func` calls the built-in printer.
 When `func` exits, control returns to `main` where testing `f0` for non-zero returns false indicating the fiber has finished.

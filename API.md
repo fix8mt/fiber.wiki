@@ -572,9 +572,9 @@ bool fibers::has_fibers();
 Returns true if there are runnable (joinable) fibers in the current thread (excluding detached, suspended fibers and the current fiber). The value returned may not be up-to-date
 until the next `this_fiber::yield` has been called.
 
-## `wait`
+## `wait_all`
 ```c++
-void fibers::wait();
+void fibers::wait_all();
 ```
 Wait for all active fibers to finish before returning. In this context waiting means yielding to other active fibers. This is effectively the same as:
 ```c++
@@ -755,6 +755,6 @@ Both versions launches each fiber. The second version allows you to provide a `f
 Use `std::bind` to bind any arguments.  `_n` means no detach.
 
 See `f8fibertest27.cpp` for an example using `launch_all_n` and `launch_all_with_params_n`.
-This example also demonstrates the use of `fibers::wait()` and `global_fiber_flags::skipmain`
+This example also demonstrates the use of `fibers::wait_all()` and `global_fiber_flags::skipmain`
 which instructs the fiber scheduler to skip switching to main while other fibers are active.
 
