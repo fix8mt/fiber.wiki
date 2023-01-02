@@ -230,7 +230,7 @@ throws `fiber_error(std::errc::invalid_argument)`.
 bool fiber::schedule(bool check=true);
 ```
 Schedule this fiber to run next. This fiber will be promoted in the round-robin queue to be the next scheduled fiber to run.
-The default argument `check` causes the method to check for joinability and detachment.
+The defaulted argument `check` causes the method to check for joinability and detachment.
 If this fiber is not `joinable()` or the current fiber is the same fiber as the scheduled fiber or the fiber is `is_detached()` an exception is thrown,
 throws `fiber_error(std::errc::invalid_argument)` and `fiber_error(std::errc::resource_deadlock_would_occur)`. If the fiber was successfully
 scheduled, true is returned. For the scheduled fiber to run next, the current fiber must yield or finish.
@@ -433,6 +433,7 @@ For main to run next, the current fiber must yield.
 void this_fiber::resume_main();
 ```
 Suspend execution of the current fiber and yield to the `main` fiber. If the current fiber is the same fiber as main an exception is thrown.
+If `global_fiber_flags::skipmain` is set, it will be reset before switching to main.
 
 ## `name`
 ```c++
@@ -655,11 +656,11 @@ The following is an example output:
 
 ```
 Thread id 140467943503552
-#      fid  pfid prev  ctxsw      stack ptr    stack alloc   depth  stacksz     flags ord name
-0    * 5696 NaF  9856     13 0x556bab3d9cd8 0x556bab3d7eb0     464     8192 _________  99 sub08
-1      5392 NaF  5696     12 0x7f4d0134be28 0x7f4d0134a000     464     8192 _________  99 sub12
-2      NaF  NaF  5392     13 0x7ffd3c31b538              0       0  8388608 m________  99 main
-3      9856 NaF  NaF      13 0x556bab3e2338 0x556bab3e0420     224     8192 _f_______  99 sub04
+#      fid  pfid prev  ctxsw      stack ptr    stack alloc     depth  stacksz     flags ord name
+0    * 5696 NaF  9856     13 0x556bab3d9cd8 0x556bab3d7eb0       464     8192 _________  99 sub08
+1      5392 NaF  5696     12 0x7f4d0134be28 0x7f4d0134a000       464     8192 _________  99 sub12
+2      NaF  NaF  5392     13 0x7ffd3c31b538              0         0  8388608 m________  99 main
+3      9856 NaF  NaF      13 0x556bab3e2338 0x556bab3e0420       224     8192 _f_______  99 sub04
 ```
 
 The columns are as follows:
@@ -687,6 +688,7 @@ The built-in [monitor](https://github.com/fix8mt/f8fiber/wiki/Monitor) is also a
 | **Flag** | **Description** |
 --|--
 |`m` | This is the `main` fiber
+|`M` | This is the `main` fiber and `global_fiber_flags::skipmain` is set
 |`f` | This fiber has finished (non-joinable)
 |`s` | This fiber is suspended
 |`p` | This fiber is dispatched
