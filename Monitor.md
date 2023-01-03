@@ -108,7 +108,7 @@ This example demonstrates the following:
 1. Using `global_fiber_flags::skipmain`
 1. Using `fibers::kill_all()` and `fibers::resume_main()`
 
-Using the static method `fiber::monitor::get_terminal_dimensions(), the dimensions of the current terminal are obtained and the number of fibers to create is determined.
+Using the static method `fiber::monitor::get_terminal_dimensions()`, the dimensions of the current terminal are obtained and the number of fibers to create is determined.
 The fibers are created with  a varibale stack size and additional parameter which controls the number of iterations to be performed. The fiber is also named using `set_params`.
 
 By default, the application sets `global_fiber_flags::skipmain` which prevents control returing to main while other fibers are active. The effect of this can be viewed
