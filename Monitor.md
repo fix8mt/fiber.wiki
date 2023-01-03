@@ -9,7 +9,7 @@ concurrency management for these objects.
 
 | ![montest2 - example monitor application](https://github.com/fix8mt/fiber/blob/main/assets/fibermonitor1.png) |
 |:--:|
-| *Screenshot from `montest2`* |
+| Screenshot from *`montest2`* with 20 fibers working in one thread and using `fiber_monitor`|
 
 ## 1.1 Columns
 The fiber monitor displays the following columns:
@@ -98,96 +98,32 @@ primitive or copy the `fiber::cvars` object within the thread, and pass the copy
 Within the call to `update()`, the user can enter a few keyboard commands.
 
 # 4. Examples
-## 1. Simple monitor of Multiple fibers
-In the following example each iteration of `main` and `func` simply yields, printing the iteration count.
-Note to pass a reference to the fiber we need to use the `std::ref` wrapper. Before exiting `func` calls the built-in printer.
-When `func` exits, control returns to `main` where testing `f0` for non-zero returns false indicating the fiber has finished.
+## 1. Simple monitor of multiple fibers
+This example demonstrates the following:
+1. Integrating `fiber_monitor` into an application
+1. Passing `fiber_monitor` options, configuring the monitor
+1. Constructing fibers using `make_fiber` and `fiber_ptr`
+1. Observing stack usage
+1. Using keyboard commands, exiting the monitor, detecting an exit
+1. Using `global_fiber_flags::skipmain`
+1. Using `fibers::kill_all()` and `fibers::resume_main()`
 
-Note that you can name a fiber using `fiber_params`, and using named aggregate initialisation (here we use `.name`).
+Using the static method `fiber::monitor::get_terminal_dimensions(), the dimensions of the current terminal are obtained and the number of fibers to create is determined.
+The fibers are created with  a varibale stack size and additional parameter which controls the number of iterations to be performed. The fiber is also named using `set_params`.
 
-<details><summary><i>source</i></summary>
-<p>
+By default, the application sets `global_fiber_flags::skipmain` which prevents control returing to main while other fibers are active. The effect of this can be viewed
+in the monitor by observing that the number of context switches for main stays constant at 1.
 
-```c++
-#include <fix8/f8fiber.hpp>
-using namespace FIX8;
+If the retain switch is passed, the application sets `global_fiber_flags::retain` which prevents the fiber manager from removing fibers when they have finished. The effect of this can be viewed
+in the monitor by observing that the number of fibers with the 'f' flag growing.
 
-void func (bool& flags, int cnt)
-{
-   std::cout << "\tfunc:entry (id:" << this_fiber::get_id() << ")\n";
-   for (int kk{}; kk < cnt; ++kk)
-   {
-      std::cout << "\tfunc:" << kk << '\n';
-      this_fiber::yield();
-      std::cout << "\tfunc:" << kk << " (resumed)\n";
-   }
-   flags = true;
-   fibers::print();
-   std::cout << "\tfunc:exit\n";
-}
+The `main` function then goes into a loop while `has_fibers()` is true. If the `fiber_montor` object fails a boolean test, this indicates the user has pressed exit. In this
+case `fibers::kill_all()` is called to remove all active fibers before exiting the loop.
 
-int main(int argc, char *argv[])
-{
-   std::cout << "main:entry\n";
-   bool flags{false};
-   fiber f0({.name="func"}, &func, std::ref(flags), 5);
-   std::cout << "flags=" << std::boolalpha << flags << '\n';
+In the function `foo::func` the fiber loops and yields. Each loop, the fiber consumes a variable amount of stack. This usage is visible under the depth column on the
+monitor. If the user presses exit, the `fiber_montor` object fails a boolean test, and the function jumps straight to main (via `fibers::resume_main()`).
 
-   for (int ii{}; f0; ++ii)
-   {
-      std::cout << "main:" << ii << '\n';
-      this_fiber::yield();
-      std::cout << "main:" << ii << " (resumed)\n";
-   }
-   std::cout << "flags=" << std::boolalpha << flags << '\n';
-   std::cout << "main:exit\n";
-   return 0;
-}
-```
-
-</p>
-</details>
-
-
-<details><summary><i>output</i></summary>
-<p>
-
-```bash
-$ ./f8fibertest0
-main:entry
-flags=false
-main:0
-        func:entry (id:2896)
-        func:0
-main:0 (resumed)
-main:1
-        func:0 (resumed)
-        func:1
-main:1 (resumed)
-main:2
-        func:1 (resumed)
-        func:2
-main:2 (resumed)
-main:3
-        func:2 (resumed)
-        func:3
-main:3 (resumed)
-main:4
-        func:3 (resumed)
-        func:4
-main:4 (resumed)
-main:5
-        func:4 (resumed)
-#      fid  pfid prev   ctxs      stack ptr    stack alloc   depth  stacksz     flags ord name
-0    * 8576 NaF  NaF       6 0x7f9fb3632ea8 0x7f9fb3613010     352   131072 _________  99 func
-1      NaF  NaF  8576      6 0x7fff7628f8a8              0       0  8388608 m________  99 main
-        func:exit
-main:5 (resumed)
-flags=true
-main:exit
-$
-```
-
-</p>
-</details>
+| ![montest2 - example monitor application](https://github.com/fix8mt/fiber/blob/main/assets/fibermonitor2.png) |
+|:--:|
+| Screenshot from *`montest1`* showing fibers working in one thread and using `fiber_monitor`|
 

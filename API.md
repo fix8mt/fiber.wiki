@@ -760,3 +760,17 @@ See `f8fibertest27.cpp` for an example using `launch_all_n` and `launch_all_with
 This example also demonstrates the use of `fibers::wait_all()` and `global_fiber_flags::skipmain`
 which instructs the fiber scheduler to skip switching to main while other fibers are active.
 
+## `make_fiber`
+```c++
+template<typename T=fiber, typename... Args>
+requires std::derived_from<T, fiber>
+constexpr fiber_ptr make_fiber(Args&&... args);                          (1)
+
+template<typename T=fiber, typename... Args>
+requires std::derived_from<T, fiber>
+constexpr fiber_ptr make_fiber(fiber_params&& params, Args&&... args);   (2)
+```
+Constructs an object of type T and wraps it in a `fiber_ptr` (`std::unique_ptr<fiber>`). The object type `T` is either a `fiber` or a class drived from `fiber`, allowing
+you to use this template to construct your own `fiber` derived objects.
+1. Construct fiber with the given arguments
+1. Construct fiber with a `fiber_params` object and the given arguments
