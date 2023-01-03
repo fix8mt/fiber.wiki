@@ -42,7 +42,7 @@ struct fiber_params
    const char name[FIBERNAMELEN]{};
    bool join{};
    // these next values can't be modified once the fiber has been created
-   const size_t stacksz{SIGSTKSZ};
+   const size_t stacksz{DEFSTKSZ};
    const launch policy{launch::post};
    f8_stack_ptr stack{make_stack<stack_type::heap>()};
 };
@@ -91,6 +91,7 @@ template<typename T, typename... Args>
 requires std::derived_from<T, f8_stack>
 constexpr f8_stack_ptr make_stack(Args&&... args);
 ```
+Here is an example of a custom stack:
 ```c++
 class my_stack : public f8_stack
 {
