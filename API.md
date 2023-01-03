@@ -139,12 +139,9 @@ same behaviour as in `std::thread`. If the fiber flag `joinonexit` has been set 
 ## `fiber_error`
 This exception class is used for all fiber exceptions
 ```c++
-class fiber_error : public std::system_error // from boost::fiber
+struct fiber_error : std::system_error
 {
-public:
-   explicit fiber_error(std::error_code ec) : std::system_error{ec} {}
-   fiber_error(std::error_code ec, const char *what_arg) : std::system_error{ec, what_arg} {}
-   fiber_error(std::error_code ec, const std::string& what_arg) : std::system_error{ec, what_arg} {}
+   using std::system_error::system_error;
 };
 ```
 ## jfiber ctor
