@@ -5,8 +5,8 @@ used for the optional fiber monitor. The fiber monitor test applications also us
 # 1. Obtaining the source, building the examples
 To clone and default build all the examples, including the test monitor applications run the following. The `cmake` script will download, build and test `gmp` and `termbox2` needed for the test monitor applications:
 ```bash
-git clone git@github.com:fix8mt/f8fiber.git
-cd f8fiber
+git clone git@github.com:fix8mt/fiber.git
+cd fiber
 mkdir build
 cd build
 cmake ..
@@ -23,12 +23,12 @@ Set your include path to:
 ```cmake
 include_directories([f8fiber directory]/include)
 # e.g.
-set(f8fiberdir /home/dd/prog/f8fiber)
+set(f8fiberdir /home/dd/prog/fiber)
 include_directories(${f8fiberdir}/include)
 ```
 and just include:
 ```c++
-#include <fix8/f8fiber.hpp>
+#include <fix8/fiber.hpp>
 ```
 in your application. Everything in this class is within the namespace `FIX8`, so you can add:
 ```c++

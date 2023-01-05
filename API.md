@@ -112,7 +112,7 @@ public:
 };
 fiber f1 { {.name="sub09",.stacksz=8192,.stack=make_stack<my_stack>()}, &func, 3 };
 ```
-See `f8fibertest19.cpp` for an example using different stack types.
+See `fibertest19.cpp` for an example using different stack types.
 
 ## `fiber_id`
 Represents a unique id for each fiber. The fiber id is a 64 bit value. `fiber_id` is used by `fiber`
@@ -259,7 +259,7 @@ void resume_with(Fn&& func);
 ```
 Resume this fiber but replace the callable object with the object provided. The new callable object has the same signature as the ctor (1) and (3) above.
 Any parameters that were given to the original fiber remain. This method provides a compatible `continuation` method.
-The original function stack is completely overwritten by the new resumed function. See `f8fibertest8.cpp` for an example using `resume_with`.
+The original function stack is completely overwritten by the new resumed function. See `fibertest8.cpp` for an example using `resume_with`.
 
 ## `schedule_if`
 ```c++
@@ -679,7 +679,7 @@ The columns are as follows:
 |`ord` | The `launch_order` of this fiber; defaults to `99`|
 |`name` | The optional name of the fiber|
 
-The built-in [monitor](https://github.com/fix8mt/f8fiber/wiki/Monitor) is also available to examine fibers.
+The built-in [monitor](https://github.com/fix8mt/fiber/wiki/Monitor) is also available to examine fibers.
 
 ### Fiber flags
 
@@ -717,7 +717,7 @@ The first version runs the function with arguments. The second version runs the 
 In this implementation `async` launches its fiber immediately (launch policy is set to `launch::dispatch`).
 See `fiber_params` above.
 
-See `f8fibertest4.cpp` for an example using async.
+See `fibertest4.cpp` for an example using async.
 
 ## `launch_all` and `launch_all_with_params`
 ```c++
@@ -728,7 +728,7 @@ template<typename Ps, std::invocable Fn, typename... Fns>
 constexpr void launch_all_with_params(Ps&& params, Fn&& func, Fns&& ...funcs);
 ```
 Launch the provided fibers. The second version allows you to provide a `fiber_params` object for each fiber.
-See `f8fibertest12.cpp` for an example using `launch_all` and `launch_all_with_params`. Use `std::bind` to bind any arguments.
+See `fibertest12.cpp` for an example using `launch_all` and `launch_all_with_params`. Use `std::bind` to bind any arguments.
 Both these templates detach every fiber they create.
 
 ## `launch_all_n` and `launch_all_with_params_n`
@@ -754,7 +754,7 @@ As with `launch_all` and `launch_all_with_params`, launch the provided fibers. T
 Both versions launches each fiber. The second version allows you to provide a `fiber_params` object for each fiber.
 Use `std::bind` to bind any arguments.  `_n` means no detach.
 
-See `f8fibertest27.cpp` for an example using `launch_all_n` and `launch_all_with_params_n`.
+See `fibertest27.cpp` for an example using `launch_all_n` and `launch_all_with_params_n`.
 This example also demonstrates the use of `fibers::wait_all()` and `global_fiber_flags::skipmain`
 which instructs the fiber scheduler to skip switching to main while other fibers are active.
 
