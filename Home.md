@@ -52,6 +52,16 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 - full [API](https://github.com/fix8mt/fiber/wiki/API) documentation
 - supports `jfiber` (similar to `std::jthread`)
 
+
+## Motivation
+
+- fast, easy to use, lightweight
+- simple header-only
+- `std::thread` like interface
+- no external dependencies
+- make use of C++20 features
+- constexpr where possible
+
 # Examples
 ## 1. A simple resumable function
 In the following example each iteration of `main` and `func` simply yields, printing the iteration count.

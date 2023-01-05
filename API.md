@@ -80,7 +80,7 @@ constexpr f8_fixedsize_placement_stack::f8_fixedsize_placement_stack(char *top, 
 You can use the supplied `fiber::make_stack` to create your stack pointer. The first version takes the `stack_type` enumeration and any additional parameters:
 ```c++
 template<stack_type type, typename... Args>
-constexpr f8_stack_ptr make_stack(Args&&... args);
+f8_stack_ptr make_stack(Args&&... args);
 ```
 ```c++
 fiber f1 { {.name="sub09",.stacksz=8192,.stack=make_stack<stack_type::mapped>()}, &func, 3 };
@@ -89,7 +89,7 @@ The second version takes a `f8_stack` derived class and any additional parameter
 ```c++
 template<typename T, typename... Args>
 requires std::derived_from<T, f8_stack>
-constexpr f8_stack_ptr make_stack(Args&&... args);
+f8_stack_ptr make_stack(Args&&... args);
 ```
 Here is an example of a custom stack:
 ```c++
@@ -762,11 +762,11 @@ which instructs the fiber scheduler to skip switching to main while other fibers
 ```c++
 template<typename T=fiber, typename... Args>
 requires std::derived_from<T, fiber>
-constexpr fiber_ptr make_fiber(Args&&... args);                          (1)
+fiber_ptr make_fiber(Args&&... args);                          (1)
 
 template<typename T=fiber, typename... Args>
 requires std::derived_from<T, fiber>
-constexpr fiber_ptr make_fiber(fiber_params&& params, Args&&... args);   (2)
+fiber_ptr make_fiber(fiber_params&& params, Args&&... args);   (2)
 ```
 Constructs an object of type T and wraps it in a `fiber_ptr` (`std::unique_ptr<fiber>`). The object type `T` is either a `fiber` or a class drived from `fiber`, allowing
 you to use this template to construct your own `fiber` derived objects.
