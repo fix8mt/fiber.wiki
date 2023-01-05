@@ -123,6 +123,10 @@ case `fibers::kill_all()` is called to remove all active fibers before exiting t
 In the function `foo::func` the fiber loops and yields. Each loop, the fiber consumes a variable amount of stack. This usage is visible under the depth column on the
 monitor. If the user presses exit, the `fiber_montor` object fails a boolean test, and the function jumps straight to main (via `fibers::resume_main()`).
 
+```
+./montest1 --mode 8 --retain --interval 0 --sleep 25
+```
+
 | ![montest2 - example monitor application](https://github.com/fix8mt/fiber/blob/main/assets/fibermonitor2.png) |
 |:--:|
 | Screenshot from *`montest1`* showing fibers working in one thread and using `fiber_monitor`|
