@@ -129,6 +129,16 @@ std::string fiber_id::to_string();
 ```
 Populates a `std::string` with the same as above.
 
+### `std::hash<FIX8::fiber_id>`
+Allowed specialisation of `std::hash` for `fiber_id
+```c++
+template<>
+struct std::hash<FIX8::fiber_id>
+{
+   std::size_t operator()(const FIX8::fiber_id& id) const noexcept;
+};
+```
+
 ## dtor
 ```c++
 ~fiber();
@@ -704,12 +714,12 @@ Others help with launching multiple fibers.
 ```c++
 template<typename Fn, typename... Args>
 requires std::invocable<Fn&&, Args...>
-std::future<typename std::invoke_result_t<typename std::decay_t<Fn>, typename std::decay_t<Args>...>>
+std::future<std::invoke_result_t<std::decay_t<Fn>, std::decay_t<Args>...>>
 constexpr async(fiber_params&& params, Fn&& func, Args... args);
 
 template<typename Fn, typename... Args>
 requires std::invocable<Fn&&, Args...>
-std::future<typename std::invoke_result_t<typename std::decay_t<Fn>, typename std::decay_t<Args>...>>
+std::future<std::invoke_result_t<std::decay_t<Fn>, std::decay_t<Args>...>>
 constexpr async(Fn&& func, Args... args);
 ```
 The function template async runs the function fn asynchronously (either in a separate fiber or in the current fiber) and returns a `std::future` that will eventually hold the result of that function call.
