@@ -33,7 +33,7 @@ Arguments will be perfectly forwarded to the fiber.
 1. Construct fiber from another fiber with an rvalue reference (move). The other fiber is no longer valid after the move.
 1. Construct fiber from a `fiber_base (std::shared_ptr<fiber_base>)`.
 
-### 1.1 Using `fiber_params`
+## 1.1 Using `fiber_params`
 This simple object can be  used to pass optional parameters to the `fiber` constructor. You can use designated initialisers to selectively set the values (as long as they are in the order given below).
 ```c++
 struct fiber_params
@@ -56,7 +56,7 @@ struct fiber_params
 |`policy` | `launch::policy` | if `launch::dispatch` fiber will launch on construction; default launches after first `yield` depending on order| `launch::post` | `{.policy=launch::dispatch[,...]}`|
 |`stack` | `f8_stack_ptr` | An `f8_stack` object (`std::unique_ptr<f8_stack>`); see `f8_stack` below| `stack_type::heap` | `{..stack=make_stack<stack_type::mapped>()[,...]}`|
 
-### 1.2 Using `f8_stack`
+## 1.2 Using `f8_stack`
 By default, `fiber` will use a heap based stack (`stack_type::heap`) of the default `stacksz`. You can specify alternative stack types (currently heap, mapped or placement).
 Alternatively you can create you own stack class by deriving from `f8_stack`.
 ```c++
