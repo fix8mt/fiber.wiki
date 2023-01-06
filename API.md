@@ -130,7 +130,7 @@ std::string fiber_id::to_string();
 Populates a `std::string` with the same as above.
 
 ### `std::hash<FIX8::fiber_id>`
-Allowed specialisation of `std::hash` for `fiber_id
+Allowed specialisation of `std::hash` for `fiber_id`
 ```c++
 template<>
 struct std::hash<FIX8::fiber_id>
