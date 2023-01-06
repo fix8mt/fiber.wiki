@@ -604,7 +604,7 @@ $
 </details>
 
 ## 6. Example with `std::packaged_task` and `std::future`
-Using `std::packaged_task` we create a task, binding a lambda expression taking an int and returning an int. We then obtain a `std::future` from the task, and `std::move`
+Using `std::packaged_task` we create a task - a lambda expression taking an int and returning an int. We then obtain a `std::future` from the task, and `std::move`
 the task to a `fiber`. The fiber will call the task execute operator.
 
 The fiber and main switch control between each other until the fiber has completed. When it completes, it returns a value which the task makes available to the future.
@@ -621,14 +621,14 @@ using namespace FIX8;
 
 int main(void)
 {
-   std::packaged_task<int(int)> task(std::bind([](int arg)
+   std::packaged_task task([](int arg)
    {
       std::cout << "\tstarting sub\n";
       for (int ii{}; ii < arg; this_fiber::yield())
          std::cout << "\tsub: " << ++ii << '\n';
       std::cout << "\tleaving sub\n";
       return arg * 100;
-   }, std::placeholders::_1));
+   });
    auto myfuture { task.get_future() };
    fiber myfiber(std::move(task), 10);
    for (int ii{}; myfiber; this_fiber::yield())
