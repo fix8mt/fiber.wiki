@@ -788,6 +788,8 @@ With no command line arguments, the application will create a `jfiber` otherwise
 the fiber has completed. The default behaviour is the same as a `std::thread` that has not been joined - `terminate`. But with the `jfiber`, when `main` exits, the jfiber
 will join, so that the fiber is resumed. When the fiber has finished, the application can end.
 
+Note the use of the helper `make_fiber` and `fiber_ptr`.
+
 <details><summary><i>source</i></summary>
 <p>
 
@@ -809,8 +811,7 @@ void doit()
 
 int main(int argc, char *argv[])
 {
-   std::unique_ptr<fiber> fb { argc > 1 ? new fiber({.name="fiber"}, &doit)
-                                        : new jfiber({.name="jfiber"}, &doit) };
+   fiber_ptr fb { argc > 1 ? make_fiber({.name="fiber"}, &doit) : make_fiber<jfiber>({.name="jfiber"}, &doit) };
    this_fiber::yield();
    fibers::print();
    std::cout << "Exiting from main\n";
