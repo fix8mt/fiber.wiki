@@ -114,31 +114,6 @@ fiber f1 { {.name="sub09",.stacksz=8192,.stack=make_stack<my_stack>()}, &func, 3
 ```
 See `fibertest19.cpp` for an example using different stack types.
 
-## 1.3 `fiber_id`
-Represents a unique id for each fiber. The fiber id is a 64 bit value. `fiber_id` is used by `fiber`
-### `operator<<`
-```c++
-template<typename charT, class traitsT>
-std::basic_ostream<charT, traitsT>& operator<<(std::basic_ostream<charT, traitsT>& os, const fiber_id& what);
-```
-Prints a human readable value to the given `ostream`. An invalid `fiber_id` prints `NaF` (Not a Fiber). To make the value more readable it abbreviated by `mod 10000`.
-### `to_string`
-```c++
-template<typename charT, class traitsT>
-std::string fiber_id::to_string();
-```
-Populates a `std::string` with the same as above.
-
-### `std::hash<FIX8::fiber_id>`
-Allowed specialisation of `std::hash` for `fiber_id`
-```c++
-template<>
-struct std::hash<FIX8::fiber_id>
-{
-   std::size_t operator()(const FIX8::fiber_id& id) const noexcept;
-};
-```
-
 ## dtor
 ```c++
 ~fiber();
@@ -182,6 +157,31 @@ Arguments will be perfectly forwarded to the jfiber.
 Arguments will be perfectly forwarded to the jfiber.
 1. Construct jfiber a with a callable object that takes no parameters or is a `std::bind` expression.
 1. Construct jfiber a with a `fiber_params` object and a given callable object that takes no parameters or is a `std::bind` expression.
+
+## `fiber_id`
+Represents a unique id for each fiber. The fiber id is a 64 bit value. `fiber_id` is used by `fiber`
+### `operator<<`
+```c++
+template<typename charT, class traitsT>
+std::basic_ostream<charT, traitsT>& operator<<(std::basic_ostream<charT, traitsT>& os, const fiber_id& what);
+```
+Prints a human readable value to the given `ostream`. An invalid `fiber_id` prints `NaF` (Not a Fiber). To make the value more readable it abbreviated by `mod 10000`.
+### `to_string`
+```c++
+template<typename charT, class traitsT>
+std::string fiber_id::to_string();
+```
+Populates a `std::string` with the same as above.
+
+### `std::hash<FIX8::fiber_id>`
+Allowed specialisation of `std::hash` for `fiber_id`
+```c++
+template<>
+struct std::hash<FIX8::fiber_id>
+{
+   std::size_t operator()(const FIX8::fiber_id& id) const noexcept;
+};
+```
 
 # 2. Fiber operations
 ## `join`
