@@ -98,7 +98,7 @@ primitive or copy the `fiber::cvars` object within the thread, and pass the copy
 Within the call to `update()`, the user can enter a few keyboard commands.
 
 # 4. Examples
-## 1. Simple monitor of multiple fibers
+## 1. Simple monitor of multiple fibers - `montest1`
 This example demonstrates the following:
 1. Integrating `fiber_monitor` into an application
 1. Passing `fiber_monitor` options, configuring the monitor
@@ -131,7 +131,7 @@ monitor. If the user presses exit, the `fiber_montor` object fails a boolean tes
 |:--:|
 | Screenshot from *`montest1`* showing fibers working in one thread and using `fiber_monitor`|
 
-## 2. Example doing some real work
+## 2. Example doing some real work - `montest2`
 This example creates 20 fibers by default. Each fiber is given the task of generating the power of 2 from 1 to 4999999999 or (`maxexp`) exponent, randomnly chosen, between 10 and 30 times,
 using GNU [gmp](https://github.com/alisw/GMP.git). Each calculation can take from 1 to 1000ms to complete. After the value has been calculated, the fiber yields.
 Each fiber continues to calculate the values until it has completed the number it was given to do. The fiber does not perform any sleeps.
@@ -140,7 +140,7 @@ Before it begins each calculation, the fiber changes its name to a string showin
 the fiber changes its name to `finished`.
 
 The calculated values are not displayed, however they can be saved to disk by passing the `--write` flag to the program. It will be seen that a lot of work has been
-performed by each fiber.
+performed by each fiber (see below).
 
 You can adjust the value of `maxexp` to set an upper limit on the size of the exponent to suit the capabilities of your environment.
 
