@@ -127,7 +127,24 @@ monitor. If the user presses exit, the `fiber_montor` object fails a boolean tes
 ./montest1 --mode 8 --retain --interval 0 --sleep 25
 ```
 
-| ![montest2 - example monitor application](https://github.com/fix8mt/fiber/blob/main/assets/fibermonitor2.png) |
+| ![montest1 - example monitor application](https://github.com/fix8mt/fiber/blob/main/assets/fibermonitor2.png) |
 |:--:|
 | Screenshot from *`montest1`* showing fibers working in one thread and using `fiber_monitor`|
+
+## 2. Example doing some real work
+This example creates 20 fibers by default. Each fiber is given the task of generating the power of 2 from 1 to 4999999999 or (`maxexp`) exponent, between 10 and 30 times. Each
+calculation can take from 1 to 1000ms to complete. After the value has been calculated, the fiber yields. Each fiber continues to calculate the values until it has
+completed the number it was given to do.
+
+Before it begins each calculation, the fiber changes its name to a string showing the value it is going to calculate, for example `2^54723438`. When the task is completed,
+the fiber changes its name to `finished`.
+
+The calculated values are not displayed, however they can be saved to disk by passing the `--write` flag to the program. It will be seen that a lot of work has been
+performed by each fiber.
+
+You can adjust the value of `maxexp` to set an upper limit on the size of the exponent to suit the capabilities of your environment.
+
+| ![montest2 - example monitor application](https://github.com/fix8mt/fiber/blob/main/assets/fibermonitor3.png) |
+|:--:|
+| Screenshot from *`montest2`* showing fibers working in one thread and using `fiber_monitor`|
 
