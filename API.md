@@ -31,7 +31,7 @@ Arguments will be perfectly forwarded to the fiber.
 1. Construct fiber a with a callable object that takes no parameters or is a `std::bind` expression.
 1. Construct fiber a with a `fiber_params` object and a given callable object that takes no parameters or is a `std::bind` expression.
 1. Construct fiber from another fiber with an rvalue reference (move). The other fiber is no longer valid after the move.
-1. Construct fiber from a `fiber_base (std::shared_ptr<fiber_base>)`.
+1. Construct fiber from a `fiber_base` (`std::shared_ptr<fiber_base>`).
 
 ## 1.1 Using `fiber_params`
 This simple object can be  used to pass optional parameters to the `fiber` constructor. You can use designated initialisers to selectively set the values (as long as they are in the order given below).
