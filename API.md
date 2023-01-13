@@ -592,6 +592,20 @@ while(fibers::has_fibers())
 ```
 You can use this method in `main` (recommended) or in any fiber however you may get unexpected results if you use it in a fiber.
 
+## `wait_all` with predicate
+```c++
+template<typename Fn>
+requires std::invocable<Fn>
+void fibers::wait_all(Fn func);
+```
+Wait for all active fibers to finish before returning. In this context waiting means yielding to other active fibers.
+On each loop, the predicate function `func` is tested. If true, `wait_all` exits. This is effectively the same as:
+```c++
+while(fibers::has_fibers() && !func())
+   this_fiber::yield();
+```
+You can use this method in `main` (recommended) or in any fiber however you may get unexpected results if you use it in a fiber.
+
 ## `terminating`
 ```c++
 bool fibers::terminating();

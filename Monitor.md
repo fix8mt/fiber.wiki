@@ -120,7 +120,7 @@ in the monitor by observing that the number of fibers with the 'f' flag growing.
 The `main` function then goes into a loop while `has_fibers()` is true. If the `fiber_montor` object fails a boolean test, this indicates the user has pressed exit. In this
 case `fibers::kill_all()` is called to remove all active fibers before exiting the loop.
 
-In the function `foo::func` the fiber loops and yields. Each loop, the fiber consumes a variable amount of stack. This usage is visible under the depth column on the
+In the function `foo::func` the fiber loops and yields. In each loop, the fiber consumes a variable amount of stack. This usage is visible under the depth column on the
 monitor. If the user presses exit, the `fiber_montor` object fails a boolean test, and the function jumps straight to main (via `fibers::resume_main()`).
 
 ```
@@ -132,15 +132,17 @@ monitor. If the user presses exit, the `fiber_montor` object fails a boolean tes
 | Screenshot from *`montest1`* showing fibers working in one thread and using `fiber_monitor`|
 
 ## 2. Example doing some real work - `montest2`
-This example creates 20 fibers by default. Each fiber is given the task of generating the power of 2 from 1 to 4999999999 or (`maxexp`) exponent, randomnly chosen, between 10 and 30 times,
-using GNU [gmp](https://github.com/alisw/GMP.git). Each calculation can take from 1 to 1000ms to complete. After the value has been calculated, the fiber yields.
+This example creates 20 fibers by default. Each fiber is given the task of generating the power of 2 from 1 to 2999999999 or (`maxexp`) exponent, randomnly chosen, between 10 and 30 times,
+using GNU [gmp](https://github.com/alisw/GMP.git). Each calculation can take from 1 to 1000ms to complete. After the value has been calculated, it is added to a total and then the fiber yields.
 Each fiber continues to calculate the values until it has completed the number it was given to do. The fiber does not perform any sleeps.
 
-Before it begins each calculation, the fiber changes its name to a string showing the value it is going to calculate, for example `2^54723438`. When the task is completed,
+Before it begins each calculation, the fiber changes its name to a string showing the value it is going to calculate (possibly truncated), for example `2^8766964`. When the task is completed,
 the fiber changes its name to `finished`.
 
-The calculated values are not displayed, however they can be saved to disk by passing the `--write` flag to the program. It will be seen that a lot of work has been
-performed by each fiber (see below).
+Passing the `--percent` flag will show the amount completed instead of the value being calculated.
+
+The calculated values are not displayed, however they can be saved to disk by passing the `--write` flag to the program. Each fiber will write all of the results
+to its own output file including the sum of all the values caculated. It will be seen that a lot of work has been performed by each fiber (see below).
 
 You can adjust the value of `maxexp` to set an upper limit on the size of the exponent to suit the capabilities of your environment.
 
@@ -155,7 +157,8 @@ and stops any further processing by killing all the remaining fibers, then exits
 <p>
 
 ```bash
-$ cat worker0.out |more
+$ ./montest2 --write
+$ cat worker0.out | more
 2^8766964 = 136428869127054913853253313098808388476612529464126449296924120793256821549730388375844099113201856474302
 705864683363028957166390222337390911847421381280738166241847875914022340797390301850801322539114163913806557018288014
 475501997603173039037822685309234407825512754239284141735768421678632002836687501933031398633563645196765166401693515
