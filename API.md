@@ -87,7 +87,7 @@ fiber f1 { {.name="sub09",.stacksz=8192,.stack=make_stack<stack_type::mapped>()}
 ```
 The second version takes a `f8_stack` derived class and any additional parameters:
 ```c++
-template<typename T, typename... Args>
+template<typename T=f8_fixedsize_heap_stack, typename... Args>
 requires std::derived_from<T, f8_stack>
 f8_stack_ptr make_stack(Args&&... args);
 ```
@@ -567,6 +567,7 @@ Obtain a `const&` to the internal all context variable structure. This structure
 int fibers::size();
 ```
 Return the number of runnable (joinable) fibers in the current thread (excluding detached, suspended fibers and the current fiber).
+The value returned may not be up-to-date until the next `this_fiber::yield` has been called.
 
 ## `size_detached`
 ```c++
@@ -574,11 +575,24 @@ int fibers::size_detached();
 ```
 Return the number of detached fibers in the current thread.
 
+## `size_finished`
+```c++
+int fibers::size_finished();
+```
+Return the number of finished fibers in the current thread.
+
 ## `has_fibers`
 ```c++
 bool fibers::has_fibers();
 ```
 Returns true if there are runnable (joinable) fibers in the current thread (excluding detached, suspended fibers and the current fiber). The value returned may not be up-to-date
+until the next `this_fiber::yield` has been called.
+
+## `has_finished`
+```c++
+bool fibers::has_finished();
+```
+Returns true if there are any finished fibers in the current thread. The value returned may not be up-to-date
 until the next `this_fiber::yield` has been called.
 
 ## `wait_all`
@@ -599,9 +613,37 @@ requires std::invocable<Fn>
 void fibers::wait_all(Fn func);
 ```
 Wait for all active fibers to finish before returning. In this context waiting means yielding to other active fibers.
-On each loop, the predicate function `func` is tested. If true, `wait_all` exits. This is effectively the same as:
+On each loop, the predicate function `func` is tested. If true, `wait_all` exits. The `invocable` function should have or be convertible to
+a callable object with the signature `bool func()`. This is effectively the same as:
 ```c++
 while(fibers::has_fibers() && !func())
+   this_fiber::yield();
+```
+You can use this method in `main` (recommended) or in any fiber however you may get unexpected results if you use it in a fiber.
+
+## `wait_any`
+```c++
+void fibers::wait_any();
+```
+Wait for any active fibers to finish. Any fiber that finishes will cause `wait_any` to return. In this context waiting means yielding to other active fibers.
+This is effectively the same as:
+```c++
+while(!fibers::has_finished())
+   this_fiber::yield();
+```
+You can use this method in `main` (recommended) or in any fiber however you may get unexpected results if you use it in a fiber.
+
+## `wait_any` with predicate
+```c++
+template<typename Fn>
+requires std::invocable<Fn>
+void fibers::wait_any(Fn func);
+```
+Wait for any active fibers to finish. Any fiber that finishes will cause `wait_any` to return. In this context waiting means yielding to other active fibers.
+On each loop, the predicate function `func` is tested. If true, `wait_any` exits. The `invocable` function should have or be convertible to
+a callable object with the signature `bool func()`. This is effectively the same as:
+```c++
+while(!fibers::has_finished() && !func())
    this_fiber::yield();
 ```
 You can use this method in `main` (recommended) or in any fiber however you may get unexpected results if you use it in a fiber.

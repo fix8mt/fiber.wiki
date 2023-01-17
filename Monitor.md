@@ -79,9 +79,21 @@ Return false if the user has pressed `q` to quit the monitor.
 
 ## get_dimensions
 ```c++
-std::pair<int, int> get_dimensions();
+xy_coord get_dimensions();
 ```
-Return a xy conordinates of the current screen.
+Return a xy coordinates of the current screen. `xy_coord` is a `std::pair<int, int>`.
+
+## get_terminal_dimensions
+```c++
+static xy_coord get_terminal_dimensions();
+```
+Return a xy coordinates of the current screen. This can be called before creating a `fiber_monitor` to get the window size. `xy_coord` is a `std::pair<int, int>`.
+
+## user_key_process
+```c++
+virtual bool user_key_process(char key);
+```
+User overridable keyboard processing. Implement to add additional key commands. Return `true` to quit.
 
 # 3. Usage
 ## Setting up your monitor
@@ -142,7 +154,7 @@ the fiber changes its name to `finished`.
 Passing the `--percent` flag will show the amount completed instead of the value being calculated.
 
 The calculated values are not displayed, however they can be saved to disk by passing the `--write` flag to the program. Each fiber will write all of the results
-to its own output file including the sum of all the values caculated. It will be seen that a lot of work has been performed by each fiber (see below).
+to its own output file including the sum of all the values calculated. It will be seen that a lot of work has been performed by each fiber (see below).
 
 You can adjust the value of `maxexp` to set an upper limit on the size of the exponent to suit the capabilities of your environment.
 
