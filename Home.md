@@ -1082,7 +1082,7 @@ using namespace std::literals;
 
 void doit(int arg)
 {
-   std::cout << this_fiber::name(("sub"s + std::to_string(arg)).c_str());
+   std::cout << this_fiber::name("sub"s + std::to_string(arg));
    std::cout << "\tstarting " << arg << '\n';
    for (int ii{}; ii < arg; )
    {
@@ -1107,7 +1107,7 @@ struct foo
    void sub3(int arg, const char *str)
    {
       auto st { "sub"s + std::to_string(arg) };
-      this_fiber::name(st.c_str());
+      this_fiber::name(st);
       std::cout << "\tsub2 starting " << arg << '\n';
       for (int ii{}; ii < arg; )
       {

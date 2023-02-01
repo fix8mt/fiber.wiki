@@ -39,10 +39,10 @@ This simple object can be  used to pass optional parameters to the `fiber` const
 struct fiber_params
 {
    int launch_order{99};
-   const char name[FIBERNAMELEN]{};
+   const char name[FIX8_FIBER_FIBERNAMELEN]{};
    bool join{};
    // these next values can't be modified once the fiber has been created
-   const size_t stacksz{DEFSTKSZ};
+   const size_t stacksz{FIX8_FIBER_DEFSTKSZ};
    const launch policy{launch::post};
    f8_stack_ptr stack{make_stack<stack_type::heap>()};
 };
@@ -50,9 +50,9 @@ struct fiber_params
 | **Member** | **Type** | **Description** | **Default** | **Example** |
 --|--|--|--|--
 |`launch_order` | `int` | where there is more than one active fiber, the launch order (0=first) | `99` | `{.launch_order=1[,...]}`|
-|`name` | `char[]` | the name for this fiber; must be a constexpr; max length is FIBERNAMELEN | (empty) | `{.name="first"[,...]}`|
+|`name` | `char[]` | the name for this fiber; must be a constexpr; max length is FIX8_FIBER_FIBERNAMELEN | (empty) | `{.name="first"[,...]}`|
 |`join` | `bool` | when true, the fiber will join if joinable on destruction | `false` | `{.join=true[,...]}`|
-|`stacksz` | `size_t` | size in bytes of the stack to allocate; depending on type should be a 16 byte or page aligned value| `DEFSTKSZ`, 131072 | `{.stacksz=65535[,...]}`|
+|`stacksz` | `size_t` | size in bytes of the stack to allocate; depending on type should be a 16 byte or page aligned value| `FIX8_FIBER_DEFSTKSZ`, 131072 | `{.stacksz=65535[,...]}`|
 |`policy` | `launch::policy` | if `launch::dispatch` fiber will launch on construction; default launches after first `yield` depending on order| `launch::post` | `{.policy=launch::dispatch[,...]}`|
 |`stack` | `f8_stack_ptr` | An `f8_stack` object (`std::unique_ptr<f8_stack>`); see `f8_stack` below| `stack_type::heap` | `{..stack=make_stack<stack_type::mapped>()[,...]}`|
 
@@ -204,8 +204,8 @@ Same as `join()` but will check if this fiber is `joinable()`. If not, will just
 ```c++
 void fiber::detach();
 ```
-Detach this fiber. The fiber will no longer be accessible or identifiable from its `fiber_id`. Detached fibers will not be scheduled until the current thread terminates.
-At this point, the fiber is undetached and runs until completion. Detached fibers are not destroyed until thread termination.
+Detach this fiber. The fiber will no longer be accessible or identifiable from its `fiber_id`. Detached fibers are still scheduled to run. When the current thread terminates,
+all undetached fibers are run until completion. Detached fibers are not destroyed until thread termination.
 If this fiber is not `joinable()` or the fiber is already `is_detached()` or `is_dispatched()` an exception is thrown,
 throws `fiber_error(std::errc::invalid_argument)`.
 
@@ -391,17 +391,17 @@ Returns the `fiber_base_ptr` of the the fiber. This is a `std::shared_ptr`.
 # 4. Fiber mutators
 ## `set_params`
 ```c++
-fiber& fiber::set_params(const char *nm, int lo=99, bool jn=false);
-fiber& fiber::set_params(const std::string& nm, int lo=99, bool jn=false);
+fiber& fiber::set_params(const std::string_view nm, int lo=99, bool jn=false);
 ```
 Optionally set the fiber name, launch order and joinonexit flag. These parameters can be set anytime during the life of a fiber.
 Returns a reference to the current object.
 
 ## `name`
 ```c++
-const char *fiber::name(const char *what=nullptr);
+std::string_view fiber::name(std::string_view what);
+std::string_view fiber::name();
 ```
-Get and/or optionally set the fiber name. The `const char *` string will be truncated if it is longer than FIBERNAMELEN.
+Get and/or optionally set the fiber name. The string will be truncated if it is longer than FIX8_FIBER_FIBERNAMELEN -1 (excluding the trailing '\0')..
 
 ## `set_joinonexit`
 ```c++
@@ -423,7 +423,7 @@ The `this_fiber` namespace is defined within the `FIX8` namespace and provides s
 void this_fiber::yield();
 ```
 Suspend execution of the current fiber and yield to the next available runnable fiber. The order in which fibers are executed is by default the order they were created in. This order can be changed by
-specifying the `launch_order` in the constructor or by using one of the mutator methods above. Fibers that are suspended, detached or not joinable (finished) are not considered when choosing the next fiber to run.
+specifying the `launch_order` in the constructor or by using one of the mutator methods above. Fibers that are suspended or not joinable (finished) are not considered when choosing the next fiber to run.
 
 When you create a fiber, it is not executed until you either `yield` or `resume` (except for fibers created with `launch::dispatch`).
 
@@ -445,9 +445,10 @@ If `global_fiber_flags::skipmain` is set, it will be reset before switching to m
 
 ## `name`
 ```c++
-const char *this_fiber::name(const char *what=nullptr);
+std::string_view fiber::name(std::string_view what);
+std::string_view fiber::name();
 ```
-Get and/or optionally set the fiber name. The `const char *` string will be truncated if it is longer than `FIBERNAMELEN`. The maximum length of `FIBERNAMELEN` includes
+Get and/or optionally set the fiber name. The string will be truncated if it is longer than `FIX8_FIBER_FIBERNAMELEN`. The maximum length of `FIX8_FIBER_FIBERNAMELEN` includes
 a trailing `null`.
 
 ## `get_id`
@@ -517,7 +518,7 @@ Performs a sort on the scheduler queue. Fibers are sorted by `launch_order`. Nor
 ```c++
 struct cvars
 {
-   std::set<fiber_base_ptr> _uniq, _det;
+   std::set<fiber_base_ptr> _uniq;
    std::deque<fiber_base_ptr> _sched;
    fiber_base_ptr _curr;
    const fiber_base_ptr _main;
@@ -532,7 +533,6 @@ Obtain a `const&` to the internal context variable structure. This structure is 
 | **Member** | **Type** | **Description** |
 --|--|--
 |`_uniq` | `std::set<fiber_base_ptr>` | is a unique set of all fibers in this thread; sorted by fiber_id |
-|`_det` | `std::set<fiber_base_ptr>` | is a unique set of all detached fibers in this thread; sorted by fiber_id |
 |`_sched` | `std::dequeue<fiber_base_ptr>` | is a queue of all runnable fibers in this thread; the next scheduled fiber is at the top position|
 |`_curr` | `fiber_base_ptr` | is a pointer to the currently running fiber|
 |`_main` | `const fiber_base_ptr` | is a pointer to the main fiber|
@@ -568,6 +568,13 @@ int fibers::size();
 ```
 Return the number of runnable (joinable) fibers in the current thread (excluding detached, suspended fibers and the current fiber).
 The value returned may not be up-to-date until the next `this_fiber::yield` has been called.
+
+## `size_accurate`
+```c++
+int fibers::size_accurate();
+```
+Return the number of runnable (joinable) fibers in the current thread (excluding detached, suspended fibers and the current fiber).
+The value is guarenteed be up-to-date.
 
 ## `size_detached`
 ```c++
@@ -605,6 +612,7 @@ while(fibers::has_fibers())
    this_fiber::yield();
 ```
 You can use this method in `main` (recommended) or in any fiber however you may get unexpected results if you use it in a fiber.
+`wait_all` assumes that all the fibers in the current thread are candidates for waiting. Do not use this method if you have other uninvolved fibers as well.
 
 ## `wait_all` with predicate
 ```c++
@@ -620,6 +628,7 @@ while(fibers::has_fibers() && !func())
    this_fiber::yield();
 ```
 You can use this method in `main` (recommended) or in any fiber however you may get unexpected results if you use it in a fiber.
+`wait_all` assumes that all the fibers in the current thread are candidates for waiting. Do not use this method if you have other uninvolved fibers as well.
 
 ## `wait_any`
 ```c++
@@ -631,7 +640,8 @@ This is effectively the same as:
 while(!fibers::has_finished())
    this_fiber::yield();
 ```
-You can use this method in `main` (recommended) or in any fiber however you may get unexpected results if you use it in a fiber.
+You can use this method in `main` (recommended) or in any fiber however you may get unexpected results if you use it in a fiber. `wait_any` assumes that all the fibers
+in the current thread are candidates for waiting. Do not use this method if you have other uninvolved fibers as well.
 
 ## `wait_any` with predicate
 ```c++
@@ -647,6 +657,7 @@ while(!fibers::has_finished() && !func())
    this_fiber::yield();
 ```
 You can use this method in `main` (recommended) or in any fiber however you may get unexpected results if you use it in a fiber.
+`wait_any` assumes that all the fibers in the current thread are candidates for waiting. Do not use this method if you have other uninvolved fibers as well.
 
 ## `terminating`
 ```c++
@@ -689,7 +700,7 @@ Set the specified `flag`. These are as follows:
 --|--|--
 |`retain` | `false` | when set, retain fiber record after it finishes; these are available for intrumentation purposes only and cannot be joined |
 |`fairshare` | `false` | this is a reserved flag; a future fairshare scheduler may be implemented |
-|`showdetached` | `false` | when set, the built-in printer will list schedulable as well as detached fibers |
+|`hidedetached` | `false` | when set, the built-in printer will hide detached fibers |
 |`skipmain` | `false` | when set, the fiber scheduler will not switch to main while other fibers are active |
 
 ## `reset_flag`
@@ -756,7 +767,7 @@ The built-in [monitor](https://github.com/fix8mt/fiber/wiki/Monitor) is also ava
 |`f` | This fiber has finished (non-joinable)
 |`s` | This fiber is suspended
 |`p` | This fiber is dispatched
-|`d` | This fiber is detached (see `showdetached` flag above)
+|`d` | This fiber is detached (see `hidedetached` flag above)
 |`n` | This fiber hasn't started
 |`j` | This fiber will join on exit
 |`t` | This fiber is being transferred (moved)
