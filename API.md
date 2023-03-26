@@ -858,3 +858,37 @@ Constructs an object of type T and wraps it in a `fiber_ptr` (`std::unique_ptr<f
 you to use this template to construct your own `fiber` derived objects.
 1. Construct fiber with the given arguments
 1. Construct fiber with a `fiber_params` object and the given arguments
+
+# 8. Exception handling
+By default any exception thrown within a fiber will not be caught. It is not possible to catch these exceptions from the calling (parent) function (e.g main).
+To handle these exceptions, set the global flag as follows:
+```c++
+fibers::set_flag(global_fiber_flags::excepthandling);
+```
+This will cause any exception to be copied to the fiber cvar `std::exception_ptr _eptr`. Your calling function then needs to test for the presence of an exception and then use
+`fibers::get_exception_ptr()` to recover the exception. To handle the exception you must then `rethrow` it, as follows:
+```c++
+   try
+   {
+      if (fibers::get_exception_ptr())
+         std::rethrow_exception(fibers::get_exception_ptr());
+   }
+   catch(const std::exception& e)
+   {
+      std::cerr << "rethrown: " << e.what() << '\n';
+   }
+```
+Note only user exceptions thrwon _within_ a fiber are handled by this mechanism. Exceptions thrown by `fiber` will not be caught. These exceptions can be handled normally by the calling
+function.
+
+## Termination handler
+By default when a fiber exits abnormally it will call `std::terminate`. This is because it has no pathway to return to the calling function. This is usually the result of a calling application
+exiting before any fiber has finished and exited. Specifically if a fiber goes out of scope that has not finished, it will call `std::terminate`.
+
+There are a number of ways to deal with situation programmatically.
+1. Signal to the fiber that it should exit (you can use a global flag, pass a reference to a local flag, or use a cancellation token);
+1. Set `global_fiber_flags::termthrow` which will throw a `std::logic_error` instead of calling `std::terminate`; if you wish catch this exception you must also set `global_fiber_flags::excepthandling`
+and handle as described above;
+1. Call `fibers::kill_all()` from the parent function before exiting
+
+
