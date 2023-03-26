@@ -4,7 +4,7 @@ are possible.
 
 The following table summarises the examples.
 
-## 2. Summary of examples
+# 2. Summary of examples
 | **Name** | **Description** |
 --|--
 |[`fibertest.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest.cpp) | Creates various fibers using different types of callable objects with custom stacks and parameters. Prints the fibers and prints the sizes of all the fiber objects.|
