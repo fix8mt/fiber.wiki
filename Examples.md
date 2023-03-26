@@ -34,7 +34,7 @@ The following table summarises the examples.
 |[`fibertest23.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest23.cpp) | A class based generator using fibers with lambdas. |
 |[`fibertest24.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest24.cpp) | Another example showing moving fibers between threads.|
 |[`fibertest25.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest25.cpp) | Example showing the difference between using fiber and jfiber (CLI option selected). |
-|[`fibertest26.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest26.cpp) | A message reader that will suspend reading if insfficient data is available; shows a method to recover reader exceptions. |
+|[`fibertest26.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest26.cpp) | A message reader that will suspend reading if insufficient data is available; shows a method to recover reader exceptions. |
 |[`fibertest27.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest27.cpp) | Demonstrates the difference between `launch_all_n` and `launch_all_with_params_n` using fibers to construct two sentences from arrays of words without and with enforced ordering.|
 |[`fibertest28.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest28.cpp) | A different approach to `fibertest0.cpp` |
 |[`fibertest29.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest29.cpp) | Demonstrates using `wait_all`, `wait_any` and `kill_all`. |

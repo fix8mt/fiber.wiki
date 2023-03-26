@@ -7,9 +7,9 @@
 
 ------------------------------------------------------------------------
 ## Introduction
-This is a novel fiber implementation with a similar interface to `std::thread`. Taking any callable object, fibers cooperatively yield amongst
-themselves and the calling function within a single thread. Using fibers, single threaded applications can be written as though they were multi-threaded,
-with the advantage that no concurrency management is required.
+This is a novel fiber implementation with a similar interface to `std::thread`. Taking any callable object, fibers execute and cooperatively yield amongst
+themselves and the calling function all within a single thread. Using fibers, single threaded applications can be written as though they were multi-threaded,
+with the advantage that no concurrency controls are required.
 For multi-threaded applications, each thread maintains its own list of running fibers, leaving the user to implement their own concurrency controls. This
 implementation allows you to move fibers between threads. This can be used to share work or scale an application by adding more fibers to other or new threads.
 
@@ -36,6 +36,7 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 - simplicity, lightweight
 - make use of C++20 features
 - constexpr where possible
+- expand and improve interface
 
 ## Features
 
