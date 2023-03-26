@@ -24,9 +24,9 @@ Create a `fiber` from a callable object with optional `fiber_params`. Note that 
 
 All of `fiber` is within the namespace **`FIX8`**.
 
-1. Construct fiber a with given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly (`std::invoke`).
+1. Construct fiber a with given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly (like `std::invoke`).
 Arguments will be perfectly forwarded to the fiber.
-1. Construct fiber a with a `fiber_params` object and a given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly (`std::invoke`).
+1. Construct fiber a with a `fiber_params` object and a given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly (like `std::invoke`).
 Arguments will be perfectly forwarded to the fiber.
 1. Construct fiber a with a callable object that takes no parameters or is a `std::bind` expression.
 1. Construct fiber a with a `fiber_params` object and a given callable object that takes no parameters or is a `std::bind` expression.
@@ -38,8 +38,8 @@ This simple object can be  used to pass optional parameters to the `fiber` const
 ```c++
 struct fiber_params
 {
-   int launch_order{99};
    const char name[FIX8_FIBER_FIBERNAMELEN]{};
+   int launch_order{99};
    bool join{};
    // these next values can't be modified once the fiber has been created
    const size_t stacksz{FIX8_FIBER_DEFSTKSZ};
@@ -49,8 +49,8 @@ struct fiber_params
 ```
 | **Member** | **Type** | **Description** | **Default** | **Example** |
 --|--|--|--|--
+|`name` | `char[]` | the name for this fiber; must be a constexpr; max length is FIX8_FIBER_FIBERNAMELEN | (empty) | `{.name="first"[,...]}`, {"first"},...|
 |`launch_order` | `int` | where there is more than one active fiber, the launch order (0=first) | `99` | `{.launch_order=1[,...]}`|
-|`name` | `char[]` | the name for this fiber; must be a constexpr; max length is FIX8_FIBER_FIBERNAMELEN | (empty) | `{.name="first"[,...]}`|
 |`join` | `bool` | when true, the fiber will join if joinable on destruction | `false` | `{.join=true[,...]}`|
 |`stacksz` | `size_t` | size in bytes of the stack to allocate; depending on type should be a 16 byte or page aligned value| `FIX8_FIBER_DEFSTKSZ`, 131072 | `{.stacksz=65535[,...]}`|
 |`policy` | `launch::policy` | if `launch::dispatch` fiber will launch on construction; default launches after first `yield` depending on order| `launch::post` | `{.policy=launch::dispatch[,...]}`|
@@ -401,7 +401,8 @@ Returns a reference to the current object.
 std::string_view fiber::name(std::string_view what);
 std::string_view fiber::name();
 ```
-Get and/or optionally set the fiber name. The string will be truncated if it is longer than FIX8_FIBER_FIBERNAMELEN -1 (excluding the trailing '\0')..
+Get and/or optionally set the fiber name. The string will be truncated if it is longer than `FIX8_FIBER_FIBERNAMELEN`. The maximum length of `FIX8_FIBER_FIBERNAMELEN` includes
+a trailing `null`.
 
 ## `set_joinonexit`
 ```c++
@@ -422,7 +423,7 @@ The `this_fiber` namespace is defined within the `FIX8` namespace and provides s
 ```c++
 void this_fiber::yield();
 ```
-Suspend execution of the current fiber and yield to the next available runnable fiber. The order in which fibers are executed is by default the order they were created in. This order can be changed by
+Suspend execution of the current fiber and yield to the next available runnable fiber. By default the order in which fibers are executed is the order they were created in. This order can be changed by
 specifying the `launch_order` in the constructor or by using one of the mutator methods above. Fibers that are suspended or not joinable (finished) are not considered when choosing the next fiber to run.
 
 When you create a fiber, it is not executed until you either `yield` or `resume` (except for fibers created with `launch::dispatch`).
@@ -525,6 +526,11 @@ struct cvars
    bool _term;
    std::chrono::time_point<std::chrono::system_clock> _now;
    std::bitset<static_cast<int>(global_fiber_flags::count)> _gflags;
+   int _finished;
+   std::exception_ptr _eptr;
+.
+.
+.
 };
 
 const cvars& fibers::const_get_vars();
@@ -539,7 +545,8 @@ Obtain a `const&` to the internal context variable structure. This structure is 
 |`_term` | `bool` | when true, the fiber manager is terminating|
 |`_now` | `std::chrono::time_point` | the current time (used by `wait_until` and `wait_for`)|
 |`_glags` | `std::bitset<global_fiber_flags::count>` | a set of system-wide flags |
-
+|`_finished` | `int` | count of fibers that have finished |
+|`_eptr` | `std::exception_ptr` | exception ptr used to recover exceptions |
 
 ## `const_get_all_cvars`
 ```c++
@@ -702,6 +709,8 @@ Set the specified `flag`. These are as follows:
 |`fairshare` | `false` | this is a reserved flag; a future fairshare scheduler may be implemented |
 |`hidedetached` | `false` | when set, the built-in printer will hide detached fibers |
 |`skipmain` | `false` | when set, the fiber scheduler will not switch to main while other fibers are active |
+|`termthrow` | `false` | when set, abnormal fiber termination (via `fiber_exit`) will throw a `std::logic_error` instead of exiting|
+|`excepthandling` | `false` | when set, all exceptions thrown within the fiber func are caught and transfered to the cvar `_eptr` |
 
 ## `reset_flag`
 ```c++

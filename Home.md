@@ -23,6 +23,7 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 - [API](https://github.com/fix8mt/fiber/wiki/API) for API documentation.
 - [Building](https://github.com/fix8mt/fiber/wiki/Building) for build options and settings
 - [Monitor](https://github.com/fix8mt/fiber/wiki/Monitor) for built-in monitor documentation.
+- [Examples](https://github.com/fix8mt/fiber/wiki/Examples) for details about all the included examples.
 - [here](https://github.com/fix8mt/fiber/blob/main/include/fix8/fiber.hpp) for implementation.
 
 - [here](https://github.com/fix8mt/fiber/tree/f8_fiber_boost) for the original `f8fiber` implementation.
@@ -55,9 +56,9 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 - built-in round-robin scheduler
 - can be used with `std::packaged_task`, `std::future`, `std::promise` and so forth
 - fast, very lightweight
-- fiber exceptions and handling
+- fiber exceptions and general exception handling
 - built-in instrumentation (can be configured out for performance)
-- lots of [examples](https://github.com/fix8mt/fiber/tree/main/examples)
+- lots of [examples](https://github.com/fix8mt/fiber/tree/main/examples) with [descriptions](https://github.com/fix8mt/fiber/wiki/Examples)
 - full [API](https://github.com/fix8mt/fiber/wiki/API) documentation
 - supports `jfiber` (similar to `std::jthread`)
 - works with gcc, clang
@@ -68,7 +69,7 @@ In the following example each iteration of `main` and `func` simply yields, prin
 Note to pass a reference to the `flags` variable we need to use the `std::ref` wrapper. Before exiting `func` calls the built-in printer.
 When `func` exits, control returns to `main` where testing `f0` for non-zero returns false indicating the fiber has finished.
 
-Note that you can name a fiber using `fiber_params`, and using designated initialisers (here we use `.name`).
+Note that you can name a fiber using `fiber_params`.
 
 <details><summary><i>source</i></summary>
 <p>
@@ -95,7 +96,7 @@ int main(int argc, char *argv[])
 {
    std::cout << "main:entry\n";
    bool flags{false};
-   fiber f0({.name="func"}, &func, std::ref(flags), 5);
+   fiber f0({"func"}, &func, std::ref(flags), 5);
    std::cout << "flags=" << std::boolalpha << flags << '\n';
 
    for (int ii{}; f0; ++ii)
@@ -454,10 +455,11 @@ $
 ## 4. Detached fiber workpiece
 In this example, four detached fibers are created in a new thread.
 
-When the thread ends, the detached fibers are activated (at `join()`) in creation order.
-Each fiber takes a lambda expression as its callable object, which prints from an array constructed with every fourth word until the array is exhausted.
+When main ends, the detached fibers are activated in creation order. Each fiber takes a lambda expression as its callable object,
+which prints from an array constructed with every fourth word until the array is exhausted.
 
 Note the ctor for each fiber takes a reference to one of the `string_view` arrays, passed as an argument.
+See fibertest10.cpp
 
 <details><summary><i>source</i></summary>
 <p>
@@ -471,27 +473,25 @@ using namespace FIX8;
 
 int main()
 {
-   std::thread([]()
-   {
-      static constexpr const std::array<std::array<std::string_view, 6>, 4> wordset
-      {{
-         {  R"("I )",      "all ",     "said ", "It’s ",    "I’m ",        "\n – ",      },
-         {  "am ",         "of ",      "no ",   "because ", "doing ",      "Albert ",    },
-         {  "thankful ",   "those ",   "to ",   "of ",      "it ",         "Einstein\n"  },
-         {  "for ",        "who ",     "me. ",  "them ",    R"(myself.")",               },
-      }};
-      for (const auto& pp : wordset)
-      {
-         fiber ([](const auto& words)
-         {
-            for (auto qq : words)
-            {
-               std::cout << qq;
-               this_fiber::yield();
-            }
-         }, pp).detach();
-      }
-   }).join();
+	static constexpr const std::array<std::array<std::string_view, 6>, 4> wordset
+	{{
+		{  R"("I )",      "all ",     "said ", "It’s ",    "I’m ",        "\n – ",      },
+		{  "am ",         "of ",      "no ",   "because ", "doing ",      "Albert ",    },
+		{  "thankful ",   "those ",   "to ",   "of ",      "it ",         "Einstein\n"  },
+		{  "for ",        "who ",     "me. ",  "them ",    R"(myself.")",               },
+	}};
+
+	for (const auto& pp : wordset)
+	{
+		fiber ([](const auto& words)
+		{
+			for (auto qq : words)
+			{
+				std::cout << qq;
+				this_fiber::yield();
+			}
+		}, pp).detach();
+	}
 
    return 0;
 }
@@ -570,16 +570,13 @@ int main()
       );
    }).join();
 
-   std::thread([]()
-   {
-      launch_all_with_params // will print in specified order
-      (
-         fiber_params{.launch_order=0}, std::bind(func, wordset[0]),
-         fiber_params{.launch_order=3}, std::bind(func, wordset[1]),
-         fiber_params{.launch_order=1}, std::bind(func, wordset[2]),
-         fiber_params{.launch_order=2}, std::bind(func, wordset[3])
-      );
-   }).join();
+	launch_all_with_params // will print in specified order
+	(
+		fiber_params{.launch_order=0}, std::bind(func, wordset[0]),
+		fiber_params{.launch_order=3}, std::bind(func, wordset[1]),
+		fiber_params{.launch_order=1}, std::bind(func, wordset[2]),
+		fiber_params{.launch_order=2}, std::bind(func, wordset[3])
+	);
 
    return 0;
 }
@@ -719,7 +716,7 @@ void sub(int arg, int spacer)
 int main()
 {
    int ii{};
-   for (fiber myfiber({.name="sub"}, &sub, 10, 1); myfiber; this_fiber::yield())
+   for (fiber myfiber({"sub"}, &sub, 10, 1); myfiber; this_fiber::yield())
    {
       std::cout << "main: " << ++ii << '\n';
       if (ii == 9)
@@ -811,7 +808,7 @@ void doit()
 
 int main(int argc, char *argv[])
 {
-   fiber_ptr fb { argc > 1 ? make_fiber({.name="fiber"}, &doit) : make_fiber<jfiber>({.name="jfiber"}, &doit) };
+   fiber_ptr fb { argc > 1 ? make_fiber({"fiber"}, &doit) : make_fiber<jfiber>({"jfiber"}, &doit) };
    this_fiber::yield();
    fibers::print();
    std::cout << "Exiting from main\n";
@@ -893,10 +890,10 @@ void sub(int arg)
 
 int main(void)
 {
-   fiber f0({.name="first"}, &sub, 10), f2({.name="second"}, &sub, 10);
+   fiber f0({"first"}, &sub, 10), f2({"second"}, &sub, 10);
    std::thread t1([]()
    {
-      jfiber ft1({.name="thread:first"}, &sub, 10);
+      jfiber ft1({"thread:first"}, &sub, 10);
       for (int ii{}; fibers::has_fibers(); ++ii)
       {
          std::cout << "main1 " << ii << '\n';
