@@ -57,9 +57,9 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 - built-in round-robin scheduler
 - can be used with `std::packaged_task`, `std::future`, `std::promise` and so forth
 - fast, very lightweight
-- fiber exceptions and general exception handling
+- fiber exceptions and general [exception handling](https://github.com/fix8mt/fiber/wiki/API#8-exception-handling)
 - built-in instrumentation (can be configured out for performance)
-- lots of [examples](https://github.com/fix8mt/fiber/tree/main/examples) with [descriptions](https://github.com/fix8mt/fiber/wiki/Examples)
+- lots of [examples](https://github.com/fix8mt/fiber/wiki/Examples)
 - full [API](https://github.com/fix8mt/fiber/wiki/API) documentation
 - supports `jfiber` (similar to `std::jthread`)
 - works with gcc, clang

@@ -887,7 +887,7 @@ exiting before any fiber has finished and exited. Specifically if a fiber goes o
 
 There are a number of ways to deal with situation programmatically:
 1. Signal to the fiber that it should exit (you can use a global flag, pass a reference to a local flag, or use a cancellation token); you must yield to the fiber in order for it to process this signal;
-1. Set `global_fiber_flags::termthrow` which will throw a `std::logic_error` instead of calling `std::terminate`; if you wish catch this exception you must also set `global_fiber_flags::excepthandling`
+1. Set `global_fiber_flags::termthrow` which will throw a `std::logic_error` instead of calling `std::terminate`; if you wish to also catch this exception you must set `global_fiber_flags::excepthandling`
 and handle as described above;
 1. Call `fiber::kill()` or `fibers::kill_all()` from the parent function before exiting.
 
