@@ -772,7 +772,7 @@ The built-in [monitor](https://github.com/fix8mt/fiber/wiki/Monitor) is also ava
 | **Flag** | **Description** |
 --|--
 |`m` | This is the `main` fiber
-|`M` | This is the `main` fiber and `global_fiber_flags::skipmain` is set
+|`M` | This is the `main` fiber with `global_fiber_flags::skipmain` set
 |`f` | This fiber has finished (non-joinable)
 |`s` | This fiber is suspended
 |`p` | This fiber is dispatched

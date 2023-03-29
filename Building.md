@@ -42,7 +42,7 @@ Certain aspects of the build may be controlled with the following defines:
 
 | **#define** | **Description** | **Default** |
 --|--|--
-| `FIX8_FIBER_DEFSTKSZ` | Default stack size for a fiber; you can override with `fiber_params` | 131072 (128kb) |
+| `FIX8_FIBER_DEFSTKSZ` | Default stack size for a fiber; you can override in individual fibers with `fiber_params` | 131072 (128kb) |
 | `FIX8_FIBER_FIBERNAMELEN` | Default length of a fiber name string, including terminating null | 16 |
 | `FIBER_NO_INSTRUMENTATION` | When defined, `fiber` will not contain any instrumentation variables or support any printing | not defined |
 | `FIBER_NO_MULTITHREADING` | When defined, `fiber` will not support transferring fibers between threads | not defined |
