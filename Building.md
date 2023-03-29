@@ -1,6 +1,7 @@
 # Introduction
-This implementation is header only. Apart from standard C++20 includes there are no external dependencies except for [termbox2](https://github.com/termbox/termbox2.git)
-used for the optional fiber monitor. The fiber monitor test applications also use [gmp](https://github.com/alisw/GMP.git).
+This implementation is header only. Apart from standard C++20 includes there are no external dependencies needed in your application.
+[Catch2](https://github.com/catchorg/Catch2.git) is used to the built-in unit tests.
+[termbox2](https://github.com/termbox/termbox2.git) is used for the optional fiber monitor. The fiber monitor test applications also use [gmp](https://github.com/alisw/GMP.git).
 
 # 1. Obtaining the source, building the examples
 To clone and default build all the examples, including the test monitor applications run the following. The `cmake` script will download, build and test `gmp` and `termbox2` needed for the test monitor applications:
