@@ -11,6 +11,7 @@ mkdir build
 cd build
 cmake ..
 make -j4
+make test
 ```
 To build the examples without the test monitor, run cmake as follows:
 ```bash
@@ -48,4 +49,4 @@ Certain aspects of the build may be controlled with the following defines:
 # 4. Lean build
 For performance critical applications, it is recommended to define `FIBER_NO_INSTRUMENTATION` and `FIBER_NO_MULTITHREADING` in your source.
 `FIBER_NO_INSTRUMENTATION` will remove additional variables and code used to track fibers in each thread as well as printing and so forth.
-`FIBER_NO_MULTITHREADING` will remove the ability to transfer fibers between threads, which does incur some small performance penalty.
+`FIBER_NO_MULTITHREADING` will remove the ability to transfer fibers between threads which incurs some small performance penalty.
