@@ -41,4 +41,6 @@ The following table summarises the examples.
 |[`fibertest30.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest30.cpp) | Generate a fibonacci series of any length and type using a detached fiber. |
 |[`fibertest31.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest31.cpp) | Another example creating fibers using a class derived from fiber, passing `fiber_params` to a constexpr ctor.|
 |[`fibertest32.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest32.cpp) | Example demonstrating various sceanrios using different fiber types, exception handling and so forth. Designed for experimentation. |
+|[`utest01.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/utest01.cpp) | Main set of unit tests using Catch2 test framework.|
+|[`utest02.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/utest02.cpp) | Additional set of unit tests using Catch2 test framework.|
 
