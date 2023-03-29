@@ -2,10 +2,10 @@
 The `fiber_monitor` class encapsulates a configurable monitor window displayed in the current terminal. By default, the window is the entire screen. The data displayed reflects
 the current state of various aspects of all running fibers in the current thread. Each thread has its own unique fiber manager.
 
-Your applications can simply create a `fiber_monitor` object, and call it periodically to display the updated monitor in real-time.
+Your application can simply create a `fiber_monitor` object, and call it periodically to display the updated monitor in real-time.
 
-Note that the data exposed through `fibers::const_get_vars()` is _not_ threadsafe. If you wish to concurrently monitor fibers from multiple threads you will need to implement your own
-concurrency management for these objects.
+Note that the data exposed through `fibers::const_get_vars()` is _not_ threadsafe. If you wish to concurrently monitor fibers from multiple threads you will need to manage the
+concurrency for these objects.
 
 | ![montest2 - example monitor application](https://github.com/fix8mt/fiber/blob/main/assets/fibermonitor1.png) |
 |:--:|
@@ -107,7 +107,21 @@ Note that the monitor is not thread safe. You will need to manage any potential 
 primitive or copy the `fiber::cvars` object within the thread, and pass the copy to the update.
 
 ## User input
-Within the call to `update()`, the user can enter a few keyboard commands.
+Within the call to `update()`, the user can enter a few keyboard commands:
+| **Key** | **Description** |
+--|--
+|`1`|Sort by scheduled order|
+|`2`|Sort by `fiber_id`|
+|`3`|Sort by time used (ms)|
+|`4`|Sort by delta time used (ms)|
+|`5`|Sort by fiber name|
+|`6`|Sort by fiber flags|
+|`7`|Sort by number of context switches|
+|`8`|Sort by stack depth used|
+|`9`|Sort by fiber launch order|
+|`SPACE`|Selected next sort type|
+|`p`|Toggle pause updating |
+|`x`|Exit the monitor |
 
 # 4. Examples
 ## 1. Simple monitor of multiple fibers - `montest1`
