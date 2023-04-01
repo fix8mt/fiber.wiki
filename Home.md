@@ -1316,7 +1316,7 @@ $
 </p>
 </details>
 
-## 11. Example from Dilwar's blog "An Example of Boost Fiber"
+## 11. Example from Dilawar's blog "An Example of Boost Fiber"
 The following example is based on [Dilawar's Blog](https://dilawar.github.io/posts/2021/2021-11-14-example-boost-fiber/). The following description is also based on the text in the blog.
 
 >The program has two lambdas: `print_a` prints a and `print_b` prints b and then launches a thread that prints B (in detached mode).
@@ -1333,7 +1333,7 @@ We can not be sure if B will be printed immediately after the b (it is a std::th
 The fiber manager wakes up first fiber again that calls `print_a` again and a is printed and so on. Note that ii is also incremented every time either of the fibers are called.
 When ii hits 20, both fibers terminates and joined and the main function return 0;.
 
->So we have `print_a` called 10 times and `print_b` is also called 10 times. In the output, we should have 10 as, 10 bs and 10 Bs. B may not strictly follow b but b must come after the a.
+>So we have `print_a` called 10 times and `print_b` is also called 10 times. In the output, we should have 10 a's, 10 b's and 10 B's. B may not strictly follow b but b must come after the a.
 Note that the location of B is not deterministic.
 
 <details><summary><i>source</i></summary>
