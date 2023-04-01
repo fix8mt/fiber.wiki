@@ -538,7 +538,7 @@ const cvars& fibers::const_get_vars();
 Obtain a `const&` to the internal context variable structure. This structure is a per-thread singleton and contains containers and flags used to manage all fibers within a thread. The members are as follows:
 | **Member** | **Type** | **Description** |
 --|--|--
-|`_uniq` | `std::set<fiber_base_ptr>` | is a unique set of all fibers in this thread; sorted by fiber_id |
+|`_uniq` | `std::set<fiber_base_ptr>` | is a unique set of all fibers in this thread; sorted by `fiber_id` |
 |`_sched` | `std::dequeue<fiber_base_ptr>` | is a queue of all runnable fibers in this thread; the next scheduled fiber is at the top position|
 |`_curr` | `fiber_base_ptr` | is a pointer to the currently running fiber|
 |`_main` | `const fiber_base_ptr` | is a pointer to the main fiber|

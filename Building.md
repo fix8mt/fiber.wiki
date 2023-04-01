@@ -44,17 +44,17 @@ in your application. Everything in this class is within the namespace `FIX8`, so
 using namespace FIX8;
 ```
 
-# 3. Build options
+# 4. Build options
 Certain aspects of the build may be controlled with the following defines:
 
 | **#define** | **Description** | **Default** |
 --|--|--
-| `FIX8_FIBER_DEFSTKSZ` | Default stack size for a fiber; you can override in individual fibers with `fiber_params` | 131072 (128kb) |
-| `FIX8_FIBER_FIBERNAMELEN` | Default length of a fiber name string, including terminating null | 16 |
+| `FIX8_FIBER_DEFSTKSZ` | Default stack size for a fiber; you can override in individual fibers with `fiber_params` | `131072` (`128kb`) |
+| `FIX8_FIBER_FIBERNAMELEN` | Default length of a fiber name string, including terminating null | `16` |
 | `FIBER_NO_INSTRUMENTATION` | When defined, `fiber` will not contain any instrumentation variables or support any printing | not defined |
 | `FIBER_NO_MULTITHREADING` | When defined, `fiber` will not support transferring fibers between threads | not defined |
 
-# 4. Lean build
+# 5. Lean build
 For performance critical applications, it is recommended to define `FIBER_NO_INSTRUMENTATION` and `FIBER_NO_MULTITHREADING` in your source.
 `FIBER_NO_INSTRUMENTATION` will remove additional variables and code used to track fibers in each thread as well as printing and so forth.
 `FIBER_NO_MULTITHREADING` will remove the ability to transfer fibers between threads which incurs some small performance penalty.

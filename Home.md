@@ -3,7 +3,7 @@
 </p>
 
 # fiber
-### A novel C++20 fiber implementation with similar interface to `std::thread`, header-only / x86_64 / Linux only / stackful / built-in scheduler / thread shareable
+### A novel C++20 fiber implementation with similar interface to `std::thread`, header-only / `x86_64` / Linux only / stackful / built-in scheduler / thread shareable
 
 ------------------------------------------------------------------------
 ## Introduction
@@ -1046,12 +1046,12 @@ $
 This example creates 6 fibers:
 | **Var** | **Type** | **Description** | **Parameters** |
 --|--|--|--
-| sub_co | function | Creates fiber with stacksz=2048 calling function `void doit(int arg)` | 3 |
-| sub_co1 | member function | Creates fiber with stacksz=16384 calling `void foo::sub2()` | sub2 calls `doit(4)` |
-| sub_co2 | member function | Creates fiber with stacksz=32768 calling `void foo::sub(int arg)` | 5 |
-| sub_co3 | member function | Creates fiber with stacksz=8192 calling `void foo::sub1(int arg, const char *str)` | 8.0, "hello"|
-| sub_co4 | member function | Creates fiber calling `void foo::sub3(int arg, const char *str)` | 12, "there"|
-| sub_lam | lambda | Creates fiber named "sub lambda" with mapped stack with default stacksz calling supplied lambda | 15 |
+| `sub_co` | function | Creates fiber with stacksz=2048 calling function `void doit(int arg)` | 3 |
+| `sub_co1` | member function | Creates fiber with stacksz=16384 calling `void foo::sub2()` | sub2 calls `doit(4)` |
+| `sub_co2` | member function | Creates fiber with stacksz=32768 calling `void foo::sub(int arg)` | 5 |
+| `sub_co3` | member function | Creates fiber with stacksz=8192 calling `void foo::sub1(int arg, const char *str)` | 8.0, "hello"|
+| `sub_co4` | member function | Creates fiber calling `void foo::sub3(int arg, const char *str)` | 12, "there"|
+| `sub_lam` | lambda | Creates fiber named "sub lambda" with mapped stack with default stacksz calling supplied lambda | 15 |
 
 Once the fibers have been created, the main loop begins. Each iteration simply yields, allowing one of the fibers to execute. The `has_fibers` function
 returns true if any runnable fibers are available. Note that the first iteration performs some specific action - calling print then switching to `sub_co3`. When control
@@ -1319,9 +1319,9 @@ $
 ## 11. Example from Dilwar's blog "An Example of Boost Fiber"
 The following example is based on [Dilawar's Blog](https://dilawar.github.io/posts/2021/2021-11-14-example-boost-fiber/). The following description is also based on the text in the blog.
 
->The program has two lambdas: print_a prints a and print_b prints b and then launches a thread that prints B (in detached mode).
+>The program has two lambdas: `print_a` prints a and `print_b` prints b and then launches a thread that prints B (in detached mode).
 We created a shared variable ii initialized to 0. We use this a global state. We create two detached fibers.
-First one keeps calling print_a till `ii < 20`. Similarly, the second one loops on print_b till `ii < 20`. Both increment ii by 1. When `ii = 20`, both fibers should be able to join.
+First one keeps calling `print_a` till `ii < 20`. Similarly, the second one loops on `print_b` till `ii < 20`. Both increment ii by 1. When `ii = 20`, both fibers should be able to join.
 Let’s guess the output of this program. It is most likely to be the same as if std::threads were used instead of fiber.
 X is printed first? Yes. Note that `detach()` is called on each fibers so neither of their functions are called. They are put in the background.
 
@@ -1329,11 +1329,11 @@ X is printed first? Yes. Note that `detach()` is called on each fibers so neithe
 In fact, you can put more computations after the `std::cout << 'X';` statement and it would be computed before any fiber is called.
 As soon as we try to return from the main, fiber manager is asked to join the fibers. The first fiber awakes, a is printed and the fiber yields the control to the manager.
 Fiber manager then wakes up the second fiber (who was waiting in the queue) that prints b and also launched a thread in the background that prints B.
-We can not be sure if B will be printed immediately after the b (it is a std::thread). print_b yields the control and goes to sleep.
-The fiber manager wakes up first fiber again that calls print_a again and a is printed and so on. Note that ii is also incremented every time either of the fibers are called.
+We can not be sure if B will be printed immediately after the b (it is a std::thread). `print_b` yields the control and goes to sleep.
+The fiber manager wakes up first fiber again that calls `print_a` again and a is printed and so on. Note that ii is also incremented every time either of the fibers are called.
 When ii hits 20, both fibers terminates and joined and the main function return 0;.
 
->So we have print_a called 10 times and print_b is also called 10 times. In the output, we should have 10 as, 10 bs and 10 Bs. B may not strictly follow b but b must come after the a.
+>So we have `print_a` called 10 times and `print_b` is also called 10 times. In the output, we should have 10 as, 10 bs and 10 Bs. B may not strictly follow b but b must come after the a.
 Note that the location of B is not deterministic.
 
 <details><summary><i>source</i></summary>
