@@ -163,7 +163,7 @@ using GNU [gmp](https://github.com/alisw/GMP.git). Each calculation can take fro
 Each fiber continues to calculate the values until it has completed the number it was given to do. The fiber does not perform any sleeps.
 
 Before it begins each calculation, the fiber changes its name to a string showing the value it is going to calculate (possibly truncated), for example `2^8766964` will be calculating
-$2^8766964$. When the task is completed,
+$2^{8766964}$. When the task is completed,
 the fiber changes its name to `finished`.
 
 Passing the `--percent` flag will show the amount completed instead of the value being calculated.
