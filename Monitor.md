@@ -162,7 +162,8 @@ This example creates 20 fibers by default. Each fiber is given the task of gener
 using GNU [gmp](https://github.com/alisw/GMP.git). Each calculation can take from 1 to 1000ms to complete. After the value has been calculated, it is added to a total and then the fiber yields.
 Each fiber continues to calculate the values until it has completed the number it was given to do. The fiber does not perform any sleeps.
 
-Before it begins each calculation, the fiber changes its name to a string showing the value it is going to calculate (possibly truncated), for example `2^8766964`. When the task is completed,
+Before it begins each calculation, the fiber changes its name to a string showing the value it is going to calculate (possibly truncated), for example `2^8766964` will be calculating
+$2^8766964$. When the task is completed,
 the fiber changes its name to `finished`.
 
 Passing the `--percent` flag will show the amount completed instead of the value being calculated.
