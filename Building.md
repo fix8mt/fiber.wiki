@@ -20,7 +20,14 @@ cmake -DBUILD_MONITOR=false ..
 ```
 The example applications are built in the build directory.
 
-# 2. Using in your application
+# 2. Choosing a different compiler
+Currently only gcc and clang are supported. The following table summarises how to select each when building.
+|**Compiler**|**CMake invocation**|
+|--|--|
+|`gcc`|`CXX="g++ -ggdb" CC="gcc -ggdb" cmake ..`|
+|`clang`|`CXX="clang++ -ggdb" CC="clang -ggdb" cmake ..`|
+
+# 3. Using in your application
 Set your include path to:
 ```cmake
 include_directories([f8fiber directory]/include)

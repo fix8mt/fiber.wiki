@@ -20,9 +20,7 @@ fiber(fiber&& other);                                                (5)
 fiber(fiber_base_ptr from);                                          (6)
 ```
 
-Create a `fiber` from a callable object with optional `fiber_params`. Note that by default the fiber does not execute immediately unless the launch policy is specified in the `fiber_params` object as `launch::dispatch`.
-
-All of `fiber` is within the namespace **`FIX8`**.
+Create a `fiber` from a callable object with optional `fiber_params`. By default the fiber does not execute immediately unless the launch policy is specified in the `fiber_params` object as `launch::dispatch`.
 
 1. Construct fiber a with given callable object that is _not_ a `std::bind` expression. This allows you to pass the callable object and any arguments directly (like `std::invoke`).
 Arguments will be perfectly forwarded to the fiber.
@@ -32,6 +30,8 @@ Arguments will be perfectly forwarded to the fiber.
 1. Construct fiber a with a `fiber_params` object and a given callable object that takes no parameters or is a `std::bind` expression.
 1. Construct fiber from another fiber with an rvalue reference (move). The other fiber is no longer valid after the move.
 1. Construct fiber from a `fiber_base` (`std::shared_ptr<fiber_base>`).
+
+All of `fiber` is within the namespace **`FIX8`**.
 
 ## 1.1 Using `fiber_params`
 This simple object can be  used to pass optional parameters to the `fiber` constructor. You can use designated initialisers to selectively set the values (as long as they are in the order given below).
@@ -49,7 +49,7 @@ struct fiber_params
 ```
 | **Member** | **Type** | **Description** | **Default** | **Example** |
 --|--|--|--|--
-|`name` | `char[]` | the name for this fiber; must be a constexpr; max length is FIX8_FIBER_FIBERNAMELEN | (empty) | `{.name="first"[,...]}`, {"first"},...|
+|`name` | `char[]` | the name for this fiber; must be a constexpr; max length is `FIX8_FIBER_FIBERNAMELEN` | (empty) | `{.name="first"[,...]}`, `{"first"}`,...|
 |`launch_order` | `int` | where there is more than one active fiber, the launch order (0=first) | `99` | `{.launch_order=1[,...]}`|
 |`join` | `bool` | when true, the fiber will join if joinable on destruction | `false` | `{.join=true[,...]}`|
 |`stacksz` | `size_t` | size in bytes of the stack to allocate; depending on type should be a 16 byte or page aligned value| `FIX8_FIBER_DEFSTKSZ`, 131072 | `{.stacksz=65535[,...]}`|
