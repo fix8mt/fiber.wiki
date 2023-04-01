@@ -158,13 +158,12 @@ monitor. If the user presses exit, the `fiber_montor` object fails a boolean tes
 | Screenshot from *`montest1`* showing fibers working in one thread and using `fiber_monitor`|
 
 ## 2. Example doing some real work - `montest2`
-This example creates 20 fibers by default. Each fiber is given the task of generating the power of 2 from 1 to 2999999999 or (`maxexp`) exponent, randomnly chosen, between 10 and 30 times,
+This example creates 20 fibers by default. Each fiber is given the task of generating the power of 2 from 1 to 2999999999 or (`maxexp`) exponent ($2^{1-2999999999}$), randomnly chosen, between 10 and 30 times,
 using GNU [gmp](https://github.com/alisw/GMP.git). Each calculation can take from 1 to 1000ms to complete. After the value has been calculated, it is added to a total and then the fiber yields.
 Each fiber continues to calculate the values until it has completed the number it was given to do. The fiber does not perform any sleeps.
 
-Before it begins each calculation, the fiber changes its name to a string showing the value it is going to calculate (possibly truncated), for example `2^8766964` will be calculating
-$2^{8766964}$. When the task is completed,
-the fiber changes its name to `finished`.
+Before it begins each calculation, the fiber changes its name to a string showing the value it is going to calculate (possibly truncated), for example `2^8766964` (depicting
+$2^{8766964}$). When the task is completed, the fiber changes its name to `finished`.
 
 Passing the `--percent` flag will show the amount completed instead of the value being calculated.
 
