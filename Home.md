@@ -24,7 +24,8 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 - [Building](https://github.com/fix8mt/fiber/wiki/Building) for build options and settings
 - [Monitor](https://github.com/fix8mt/fiber/wiki/Monitor) for built-in monitor documentation.
 - [Examples](https://github.com/fix8mt/fiber/wiki/Examples) for details about all the included examples.
-- [Here](https://github.com/fix8mt/fiber/blob/main/include/fix8/fiber.hpp) for implementation.\
+- [Here](https://github.com/fix8mt/fiber/blob/main/include/fix8/fiber.hpp) for implementation.
+
 
 - [Here](https://github.com/fix8mt/fiber/tree/f8_fiber_boost) for the original `f8fiber` implementation.
 
