@@ -19,19 +19,18 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 |:--:|
 | Screenshot from *`montest2`* with 20 fibers working in one thread and using `fiber_monitor`|
 
-## Shortcuts
+## Quick links
 |**Link**|**Description**|
 --|--
-|[Wiki]( https://github.com/fix8mt/fiber/wiki)| for complete documentation.|
-|[API](https://github.com/fix8mt/fiber/wiki/API)| for API documentation.|
+|[Wiki]( https://github.com/fix8mt/fiber/wiki)| for complete documentation|
+|[API](https://github.com/fix8mt/fiber/wiki/API)| for API documentation|
 |[Building](https://github.com/fix8mt/fiber/wiki/Building)| for build options and settings|
-|[Monitor](https://github.com/fix8mt/fiber/wiki/Monitor)| for built-in monitor documentation.|
-|[Examples](https://github.com/fix8mt/fiber/wiki/Examples)| for details about all the included examples.|
-|[Here](https://github.com/fix8mt/fiber/blob/main/include/fix8/fiber.hpp)| for implementation.|
-|[Here](https://github.com/fix8mt/fiber/tree/f8_fiber_boost)| for the original `f8fiber` implementation.|
+|[Monitor](https://github.com/fix8mt/fiber/wiki/Monitor)| for built-in monitor documentation|
+|[Examples](https://github.com/fix8mt/fiber/wiki/Examples)| for details about all the included examples|
+|[Here](https://github.com/fix8mt/fiber/blob/main/include/fix8/fiber.hpp)| for implementation|
+|[Here](https://github.com/fix8mt/fiber/tree/f8_fiber_boost)| for the original `f8fiber` implementation|
 
 ## Motivation
-
 - header-only
 - `std::thread` like interface
 - no external dependencies
@@ -41,7 +40,6 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 - expand and improve interface
 
 ## Features
-
 - **x86_64 Linux only**
 - single _header-only_
 - stackful fibers; stacksize configurable for each fiber
