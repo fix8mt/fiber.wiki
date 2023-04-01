@@ -19,8 +19,7 @@ Currently only `Linux/x86_64` is supported. Other platforms to be supported in t
 |:--:|
 | Screenshot from *`montest2`* with 20 fibers working in one thread and using `fiber_monitor`|
 
-##Shortcuts
-|--|
+## Shortcuts
 |[Wiki]( https://github.com/fix8mt/fiber/wiki) for complete documentation.|
 |[API](https://github.com/fix8mt/fiber/wiki/API) for API documentation.|
 |[Building](https://github.com/fix8mt/fiber/wiki/Building) for build options and settings|
