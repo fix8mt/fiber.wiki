@@ -43,4 +43,5 @@ The following table summarises the examples.
 |[`fibertest32.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest32.cpp) | Example demonstrating various sceanrios using different fiber types, exception handling and so forth. Designed for experimentation. |
 |[`utest01.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/utest01.cpp) | Main set of unit tests using Catch2 test framework.|
 |[`utest02.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/utest02.cpp) | Additional set of unit tests using Catch2 test framework.|
+|[`runall`](https://github.com/fix8mt/fiber/tree/main/examples/runall) | A script that runs all the above examples and unit tests.|
 
