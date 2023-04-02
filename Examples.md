@@ -19,7 +19,7 @@ The following table summarises the examples.
 |[`fibertest8.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest8.cpp) | Demonstrates the use of `resume_with` where a fiber's stack is completely overwritten with a new fiber.|
 |[`fibertest9.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest9.cpp) | Creates fibers using a class derived from fiber, passing `fiber_params` to a constexpr ctor.|
 |[`fibertest10.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest10.cpp) | Uses four detached fibers to construct a sentence from arrays of words.|
-|[`fibertest11.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest11.cpp) | Uses four fibers to construct a sentence from arrays of words with enforced ordering, showing the use of skipmain.|
+|[`fibertest11.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest11.cpp) | Uses four fibers to construct a sentence from arrays of words with enforced ordering, showing the use of `skipmain`.|
 |[`fibertest12.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest12.cpp) | Demonstrates the difference between `launch_all` and `launch_all_with_params` using fibers to construct two sentences from arrays of words without and with enforced ordering.|
 |[`fibertest13.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest13.cpp) | Demonstrates suspending and unsuspending a fiber.|
 |[`fibertest14.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest14.cpp) | Shows the use of an arbitrary request token to signal a fiber to quit; uses verbose dtor.|
@@ -40,7 +40,7 @@ The following table summarises the examples.
 |[`fibertest29.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest29.cpp) | Demonstrates using `wait_all`, `wait_any` and `kill_all`. |
 |[`fibertest30.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest30.cpp) | Generate a fibonacci series of any length and type using a detached fiber. |
 |[`fibertest31.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest31.cpp) | Another example creating fibers using a class derived from fiber, passing `fiber_params` to a constexpr ctor.|
-|[`fibertest32.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest32.cpp) | Example demonstrating various sceanrios using different fiber types, exception handling and so forth. Designed for experimentation. |
+|[`fibertest32.cpp`](https://github.com/fix8mt/fiber/tree/main/examples/fibertest32.cpp) | Example demonstrating various scenarios using different fiber types, exception handling and so forth. Designed for experimentation. |
 |[`utest01.cpp`](https://github.com/fix8mt/fiber/tree/main/test/utest01.cpp) | Main set of unit tests using Catch2 test framework.|
 |[`utest02.cpp`](https://github.com/fix8mt/fiber/tree/main/test/utest02.cpp) | Additional set of unit tests using Catch2 test framework.|
 |[`runall`](https://github.com/fix8mt/fiber/tree/main/examples/runall) | A script that runs all the above examples and unit tests.|
