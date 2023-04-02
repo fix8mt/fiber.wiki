@@ -165,7 +165,7 @@ Represents a unique id for each fiber. The fiber id is a 64 bit value. `fiber_id
 template<typename charT, class traitsT>
 std::basic_ostream<charT, traitsT>& operator<<(std::basic_ostream<charT, traitsT>& os, const fiber_id& what);
 ```
-Prints a human readable value to the given `ostream`. An invalid `fiber_id` prints `NaF` (Not a Fiber). To make the value more readable it abbreviated by `mod 10000`.
+Prints a human readable value to the given `ostream`. An invalid `fiber_id` prints `NaF` (_Not a Fiber_). To make the value more readable it abbreviated by `mod 10000`.
 ### `to_string`
 ```c++
 template<typename charT, class traitsT>
@@ -241,7 +241,7 @@ Schedule this fiber to run next. This fiber will be promoted in the round-robin 
 The defaulted argument `check` causes the method to check for joinability and detachment.
 If this fiber is not `joinable()` or the current fiber is the same fiber as the scheduled fiber or the fiber is `is_detached()` an exception is thrown,
 throws `fiber_error(std::errc::invalid_argument)` and `fiber_error(std::errc::resource_deadlock_would_occur)`. If the fiber was successfully
-scheduled, true is returned. For the scheduled fiber to run next, the current fiber must yield or finish.
+scheduled, true is returned. For the scheduled fiber to run next, the current fiber must still yield or finish.
 
 ## `resume`
 ```c++
@@ -380,7 +380,7 @@ Returns a unique id representing this fiber. The fiber id is a 64 bit value.
 ```c++
 int fiber::get_ctxswtchs();
 ```
-Returns the number of context switches (resumes) this fiber has executed.
+Returns the number of context switches (resumes) this fiber has executed. For our purposes, a context switch means a fiber switch.
 
 ## `get_ctx`
 ```c++
@@ -709,7 +709,7 @@ Set the specified `flag`. These are as follows:
 |`fairshare` | `false` | this is a reserved flag; a future fairshare scheduler may be implemented |
 |`hidedetached` | `false` | when set, the built-in printer will hide detached fibers |
 |`skipmain` | `false` | when set, the fiber scheduler will not switch to main while other fibers are active |
-|`termthrow` | `false` | when set, abnormal fiber termination (via `fiber_exit`) will throw a `std::logic_error` instead of exiting|
+|`termthrow` | `false` | when set, abnormal fiber termination (via `fiber_exit`) will throw a `std::logic_error` instead of terminating|
 |`excepthandling` | `false` | when set, all exceptions thrown within the fiber func are caught and transfered to the cvar `_eptr` |
 
 ## `reset_flag`
@@ -800,8 +800,8 @@ constexpr async(Fn&& func, Args... args);
 ```
 The function template async runs the function fn asynchronously (either in a separate fiber or in the current fiber) and returns a `std::future` that will eventually hold the result of that function call.
 The first version runs the function with arguments. The second version runs the function with a `fiber_params` object and arguments.
-In this implementation `async` launches its fiber immediately (launch policy is set to `launch::dispatch`).
-See `fiber_params` above.
+In this implementation `async` launches its fiber immediately (launch policy is set to `launch::dispatch`).  See `fiber_params` above.
+This function is designed to be used instead of `std::async` when using `fiber`.
 
 See `fibertest4.cpp` for an example using async.
 
