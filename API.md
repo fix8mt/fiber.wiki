@@ -370,12 +370,6 @@ fiber_id fiber::get_prev_id();
 ```
 Returns a unique id representing the previously executing fiber. The fiber id is a 64 bit value.
 
-## `get_id`
-```c++
-fiber_id fiber::get_id();
-```
-Returns a unique id representing this fiber. The fiber id is a 64 bit value.
-
 ## `get_ctxswtchs`
 ```c++
 int fiber::get_ctxswtchs();
