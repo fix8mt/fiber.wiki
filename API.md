@@ -54,7 +54,7 @@ struct fiber_params
 |`join` | `bool` | when true, the fiber will join if joinable on destruction | `false` | `{.join=true[,...]}`|
 |`stacksz` | `size_t` | size in bytes of the stack to allocate; depending on type should be a 16 byte or page aligned value| `FIX8_FIBER_DEFSTKSZ`, 131072 | `{.stacksz=65535[,...]}`|
 |`policy` | `launch::policy` | if `launch::dispatch` fiber will launch on construction; default launches after first `yield` depending on order| `launch::post` | `{.policy=launch::dispatch[,...]}`|
-|`stack` | `f8_stack_ptr` | An `f8_stack` object (`std::unique_ptr<f8_stack>`); see `f8_stack` below| `stack_type::heap` | `{..stack=make_stack<stack_type::mapped>()[,...]}`|
+|`stack` | `f8_stack_ptr` | An `f8_stack` object (`std::unique_ptr<f8_stack>`); see `f8_stack` below| `stack_type::heap` | `{.stack=make_stack<stack_type::mapped>()[,...]}`|
 
 ## 1.2 Using `f8_stack`
 By default, `fiber` will use a heap based stack (`stack_type::heap`) of the default `stacksz`. You can specify alternative stack types (currently heap, mapped or placement).
@@ -80,7 +80,7 @@ constexpr f8_fixedsize_placement_stack::f8_fixedsize_placement_stack(char *top, 
 You can use the supplied `fiber::make_stack` to create your stack pointer. The first version takes the `stack_type` enumeration and any additional parameters:
 ```c++
 template<stack_type type, typename... Args>
-f8_stack_ptr make_stack(Args&&... args);
+constexpr f8_stack_ptr make_stack(Args&&... args);
 ```
 ```c++
 fiber f1 { {.name="sub09",.stacksz=8192,.stack=make_stack<stack_type::mapped>()}, &func, 3 };
@@ -89,7 +89,7 @@ The second version takes a `f8_stack` derived class and any additional parameter
 ```c++
 template<typename T=f8_fixedsize_heap_stack, typename... Args>
 requires std::derived_from<T, f8_stack>
-f8_stack_ptr make_stack(Args&&... args);
+constexpr f8_stack_ptr make_stack(Args&&... args);
 ```
 Here is an example of a custom stack:
 ```c++
@@ -842,11 +842,11 @@ which instructs the fiber scheduler to skip switching to main while other fibers
 ```c++
 template<typename T=fiber, typename... Args>
 requires std::derived_from<T, fiber>
-fiber_ptr make_fiber(Args&&... args);                          (1)
+constexpr fiber_ptr make_fiber(Args&&... args);                          (1)
 
 template<typename T=fiber, typename... Args>
 requires std::derived_from<T, fiber>
-fiber_ptr make_fiber(fiber_params&& params, Args&&... args);   (2)
+constexpr fiber_ptr make_fiber(fiber_params&& params, Args&&... args);   (2)
 ```
 Constructs an object of type T and wraps it in a `fiber_ptr` (`std::unique_ptr<fiber>`). The object type `T` is either a `fiber` or a class drived from `fiber`, allowing
 you to use this template to construct your own `fiber` derived objects.
