@@ -39,7 +39,7 @@ Create a `fiber_monitor` that will display in the current terminal. Parameters:
 | **Parameter** | **Type** | **Description** |
 --|--|--
 |`timeout` | `std::chrono::milliseconds` | timeout (update interval) value in milliseconds|
-|`mode` | `sort_mode` | default sort on specifed column (`by_sched`, `by_id`, `by_ms`, `by_tms`, `by_name`, `by_flag`, `by_ctxsw`) |
+|`mode` | `sort_mode` | default sort on specified column (`by_sched`, `by_id`, `by_ms`, `by_tms`, `by_name`, `by_flag`, `by_ctxsw`) |
 
 Nothing else will happen after construction. You must call `update` for anything to be actually drawn to the screen.
 
@@ -135,19 +135,19 @@ This example demonstrates the following:
 1. Using `fibers::kill_all()` and `fibers::resume_main()`
 
 Using the static method `fiber::monitor::get_terminal_dimensions()`, the dimensions of the current terminal are obtained and the number of fibers to create is determined.
-The fibers are created with  a varibale stack size and additional parameter which controls the number of iterations to be performed. The fiber is also named using `set_params`.
+The fibers are created with  a variable stack size and additional parameter which controls the number of iterations to be performed. The fiber is also named using `set_params`.
 
-By default, the application sets `global_fiber_flags::skipmain` which prevents control returing to main while other fibers are active. The effect of this can be viewed
+By default, the application sets `global_fiber_flags::skipmain` which prevents control returning to main while other fibers are active. The effect of this can be viewed
 in the monitor by observing that the number of context switches for main stays constant at 1.
 
 If the retain switch is passed, the application sets `global_fiber_flags::retain` which prevents the fiber manager from removing fibers when they have finished. The effect of this can be viewed
 in the monitor by observing that the number of fibers with the 'f' flag growing.
 
-The `main` function then goes into a loop while `has_fibers()` is true. If the `fiber_montor` object fails a boolean test, this indicates the user has pressed exit. In this
+The `main` function then goes into a loop while `has_fibers()` is true. If the `fiber_monitor` object fails a boolean test, this indicates the user has pressed exit. In this
 case `fibers::kill_all()` is called to remove all active fibers before exiting the loop.
 
 In the function `foo::func` the fiber loops and yields. In each loop, the fiber consumes a variable amount of stack. This usage is visible under the depth column on the
-monitor. If the user presses exit, the `fiber_montor` object fails a boolean test, and the function jumps straight to main (via `fibers::resume_main()`).
+monitor. If the user presses exit, the `fiber_monitor` object fails a boolean test, and the function jumps straight to main (via `fibers::resume_main()`).
 
 ```
 ./montest1 --mode 8 --retain --interval 0 --sleep 25
@@ -158,7 +158,7 @@ monitor. If the user presses exit, the `fiber_montor` object fails a boolean tes
 | Screenshot from *`montest1`* showing fibers working in one thread and using `fiber_monitor`|
 
 ## 2. Example doing some real work - `montest2`
-This example creates 20 fibers by default. Each fiber is given the task of generating the power of 2 from 1 to 2999999999 or (`maxexp`) exponent ($2^{1-2999999999}$), randomnly chosen, between 10 and 30 times,
+This example creates 20 fibers by default. Each fiber is given the task of generating the power of 2 from 1 to 2999999999 or (`maxexp`) exponent ($2^{1-2999999999}$), randomly chosen, between 10 and 30 times,
 using GNU [gmp](https://github.com/alisw/GMP.git). Each calculation can take from 1 to 1000ms to complete. After the value has been calculated, it is added to a total and then the fiber yields.
 Each fiber continues to calculate the values until it has completed the number it was given to do. The fiber does not perform any sleeps.
 

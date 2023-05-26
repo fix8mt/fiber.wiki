@@ -284,7 +284,7 @@ void fiber::move(std::thread::id id);
 Attempts to move the current fiber from `std::this_thread` to the thread with the given `std::thread::id`.
 If the target thread is not joinable or not running, or the current fiber is not active, or the target and source threads are the same, an exception is thrown. After a move, the framework will call `this_fiber::yield()`.
 
-The moved fiber is not guarenteed to run immediately - or at all as this will depend on the number of other fibers running in the target thread and when (if at all) the
+The moved fiber is not guaranteed to run immediately - or at all as this will depend on the number of other fibers running in the target thread and when (if at all) the
 target thread's currently running fiber yields. If the target thread does not run the moved fiber, and the fiber has not finished, an exception will be thrown when the thread is destroyed.
 
 If an exception is thrown in either thread by a fiber, it should be caught (`fiber_error` or `std::system_error`). To ensure safe termination, your application
@@ -487,7 +487,7 @@ void this_fiber::move(std::thread::id id);
 ```
 Attempts to move the current fiber from `std::this_thread` to the thread with the given `std::thread::id`.
 If the target thread is not joinable or not running, or the current fiber is not active, or the target and source threads are the same, an exception is thrown. After a move, the framework will call `this_fiber::yield()`.
-The moved fiber is not guarenteed to run immediately - or at all as this will depend on the number of other fibers running in the target thread and when (if at all) the
+The moved fiber is not guaranteed to run immediately - or at all as this will depend on the number of other fibers running in the target thread and when (if at all) the
 target thread yields. If the target thread does not run the moved fiber, and the fiber has not finished, an exception will be thrown when the thread is destroyed.
 If an exception is thrown in either thread by a fiber, it should be caught (`fiber_error` or `std::system_error`). To ensure safe termination, your application
 should call `fibers::kill_all()` in the exception handler.
@@ -538,7 +538,7 @@ Obtain a `const&` to the internal context variable structure. This structure is 
 |`_main` | `const fiber_base_ptr` | is a pointer to the main fiber|
 |`_term` | `bool` | when true, the fiber manager is terminating|
 |`_now` | `std::chrono::time_point` | the current time (used by `wait_until` and `wait_for`)|
-|`_glags` | `std::bitset<global_fiber_flags::count>` | a set of system-wide flags |
+|`_gflags` | `std::bitset<global_fiber_flags::count>` | a set of system-wide flags |
 |`_finished` | `int` | count of fibers that have finished |
 |`_eptr` | `std::exception_ptr` | exception ptr used to recover exceptions |
 
@@ -575,7 +575,7 @@ The value returned may not be up-to-date until the next `this_fiber::yield` has 
 int fibers::size_accurate();
 ```
 Return the number of runnable (joinable) fibers in the current thread (excluding detached, suspended fibers and the current fiber).
-The value is guarenteed be up-to-date.
+The value is guaranteed be up-to-date.
 
 ## `size_detached`
 ```c++
@@ -674,7 +674,7 @@ void fibers::move(std::thread::id id, const fiber& fb);
 ```
 Attempts to move the specifed fiber from `std::this_thread` to the thread with the given `std::thread::id`.
 If the target thread is not joinable or not running, or the current fiber is not active, or the target and source threads are the same, an exception is thrown. After a move, the framework will call `this_fiber::yield()`.
-The moved fiber is not guarenteed to run immediately - or at all as this will depend on the number of other fibers running in the target thread and when (if at all) the
+The moved fiber is not guaranteed to run immediately - or at all as this will depend on the number of other fibers running in the target thread and when (if at all) the
 target thread yields. If the target thread does not run the moved fiber, and the fiber has not finished, an exception will be thrown when the thread is destroyed.
 If an exception is thrown in either thread by a fiber, it should be caught (`fiber_error` or `std::system_error`). To ensure safe termination, your application
 should call `fibers::kill_all()` in the exception handler.
@@ -685,7 +685,7 @@ void fibers::move(std::thread::id id, fiber_base_ptr ptr);
 ```
 Attempts to move the specifed fiber (as a `fiber_base_ptr`) from `std::this_thread` to the thread with the given `std::thread::id`.
 If the target thread is not joinable or not running, or the current fiber is not active, or the target and source threads are the same, an exception is thrown. After a move, the framework will call `this_fiber::yield()`.
-The moved fiber is not guarenteed to run immediately - or at all as this will depend on the number of other fibers running in the target thread and when (if at all) the
+The moved fiber is not guaranteed to run immediately - or at all as this will depend on the number of other fibers running in the target thread and when (if at all) the
 target thread yields. If the target thread does not run the moved fiber, and the fiber has not finished, an exception will be thrown when the thread is destroyed.
 If an exception is thrown in either thread by a fiber, it should be caught (`fiber_error` or `std::system_error`). To ensure safe termination, your application
 should call `fibers::kill_all()` in the exception handler.
