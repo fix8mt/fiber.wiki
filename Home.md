@@ -100,7 +100,7 @@ void func(bool& flags, int cnt)
 
 int main(int argc, char *argv[])
 {
-	std::cout << this_fiber::name() << ":entry (fiber id:" << this_fiber::get_id() << ")\n";
+   std::cout << this_fiber::name() << ":entry (fiber id:" << this_fiber::get_id() << ")\n";
    bool flags{};
    fiber f0({"func"}, &func, std::ref(flags), 5);
    std::cout << "flags=" << std::boolalpha << flags << '\n';
