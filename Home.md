@@ -71,7 +71,7 @@ In the following example each iteration of `main` and `func` simply yields, prin
 Note to pass a reference to the `flags` variable we need to use the `std::ref` wrapper. Before exiting `func` calls the built-in printer.
 When `func` exits, control returns to `main` where testing `f0` for non-zero returns false indicating the fiber has finished.
 
-Note that you can name a fiber using `fiber_params`.
+Note that you can name a fiber using `fiber_params`. The default name for the calling thread of a fiber is `main`.
 
 <details><summary><i>source</i></summary>
 <p>
