@@ -1352,7 +1352,7 @@ int main()
 {
    static int ii{};
 
-   fiber([]()
+   fiber([]() // print_a
    {
       do
       {
@@ -1362,7 +1362,7 @@ int main()
       while (++ii < 20);
    }).detach();
 
-   fiber([]()
+   fiber([]() // print_b
    {
       do
       {
