@@ -171,7 +171,7 @@ Prints a human readable value to the given `ostream`. An invalid `fiber_id` prin
 template<typename charT, class traitsT>
 std::string fiber_id::to_string();
 ```
-Populates a `std::string` with the same as value as produced by `operator<<`.
+Populates a `std::string` with the same value as produced by `operator<<`.
 
 ### `std::hash<FIX8::fiber_id>`
 Allowed specialisation of `std::hash` for `fiber_id`
