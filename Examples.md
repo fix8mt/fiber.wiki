@@ -44,5 +44,5 @@ The following table summarises the examples.
 |[`utest01.cpp`](https://github.com/fix8mt/fiber/tree/main/test/utest01.cpp) | Main set of unit tests using Catch2 test framework.|
 |[`utest02.cpp`](https://github.com/fix8mt/fiber/tree/main/test/utest02.cpp) | Additional set of unit tests using Catch2 test framework.|
 |[`runall`](https://github.com/fix8mt/fiber/tree/main/examples/runall) | A script that runs all the above examples and unit tests.|
-|[`montest1.cpp,montest2.cpp`](https://github.com/fix8mt/fiber/wiki/Monitor#4-examples) | Examples using the built-in monitor.|
+|[`montest1.cpp-montest2.cpp`](https://github.com/fix8mt/fiber/wiki/Monitor#4-examples) | Examples using the built-in monitor.|
 
