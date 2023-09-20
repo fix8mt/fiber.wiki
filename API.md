@@ -57,14 +57,14 @@ struct fiber_params
 |`stack` | `f8_stack_ptr` | An `f8_stack` object (`std::unique_ptr<f8_stack>`); see `f8_stack` below| `stack_type::heap` | `{.stack=make_stack<stack_type::mapped>()[,...]}`|
 
 ## 1.2 Using `f8_stack`
-By default, `fiber` will use a heap based stack (`stack_type::heap`) of the default `stacksz`. You can specify alternative stack types (currently heap, mapped or placement).
+By default, `fiber` will use a heap based stack (`stack_type::heap`) of the default `stacksz`. You can specify alternative stack types (currently _heap_, _mapped_ or _placement_).
 Alternatively you can create you own stack class by deriving from `f8_stack`.
 ```c++
 enum class stack_type { heap, mapped, placement };
 ```
 
 #### `stack_type::heap`
-This is the default. The stack is allocated on the heap, aligned on a 256 (0xff) boundary.
+This is the default. The stack is allocated on the heap, aligned on a `256` (`0xff`) byte boundary.
 
 #### `stack_type::mapped`
 The stack is allocated from an anonymous private memory mapped region. The memory is default page aligned.
@@ -119,7 +119,7 @@ See `fibertest19.cpp` for an example using different stack types.
 ~fiber();
 ```
 
-Destroy the fiber, releasing any resources (including the stack if allocated). Note that if the fiber is joinable and is not in a detached state, `std::terminate` will be called. This is the
+Destroy the fiber, releasing any resources (including the stack if allocated). Note that if the fiber is joinable and is _not_ in a detached state, `std::terminate` will be called. This is the
 same behaviour as in `std::thread`. If the fiber flag `joinonexit` has been set (see `fiber::set_joinonexit()`), `fiber::join()` will be called before destruction.
 
 ## `fiber_error`
@@ -171,7 +171,7 @@ Prints a human readable value to the given `ostream`. An invalid `fiber_id` prin
 template<typename charT, class traitsT>
 std::string fiber_id::to_string();
 ```
-Populates a `std::string` with the same as above.
+Populates a `std::string` with the same as value as produced by `operator<<`.
 
 ### `std::hash<FIX8::fiber_id>`
 Allowed specialisation of `std::hash` for `fiber_id`
@@ -228,7 +228,7 @@ throws `fiber_error(std::errc::invalid_argument)`.
 ```c++
 void fiber::kill();
 ```
-Marks this fiber as finished. The fiber will no longer be scheduled and will be removed shortly. If you want the fiber to be retained
+Marks the fiber as finished. The fiber will no longer be scheduled and will be removed shortly. If you want the fiber to be retained
 you can set the global fiber flag `global_fiber_flags::retain` with `fibers::set_flag(global_fiber_flags::retain)`. The fiber will be removed when the thread terminates.
 If this fiber is not `joinable()` or the fiber is `is_detached()` an exception is thrown,
 throws `fiber_error(std::errc::invalid_argument)`.
@@ -237,9 +237,9 @@ throws `fiber_error(std::errc::invalid_argument)`.
 ```c++
 bool fiber::schedule(bool check=true);
 ```
-Schedule this fiber to run next. This fiber will be promoted in the round-robin queue to be the next scheduled fiber to run.
+Schedule the fiber to run next meaning this fiber will be promoted in the round-robin queue to be the next scheduled fiber to run.
 The defaulted argument `check` causes the method to check for joinability and detachment.
-If this fiber is not `joinable()` or the current fiber is the same fiber as the scheduled fiber or the fiber is `is_detached()` an exception is thrown,
+If the fiber is not `joinable()` or the current fiber is the same fiber as the scheduled fiber or the fiber is `is_detached()` an exception is thrown,
 throws `fiber_error(std::errc::invalid_argument)` and `fiber_error(std::errc::resource_deadlock_would_occur)`. If the fiber was successfully
 scheduled, true is returned. For the scheduled fiber to run next, the current fiber must still yield or finish.
 
@@ -247,16 +247,16 @@ scheduled, true is returned. For the scheduled fiber to run next, the current fi
 ```c++
 void fiber::resume(bool check=true);
 ```
-Resume this fiber. This has the same effect as if this fiber was promoted in the round-robin queue to be the next scheduled fiber to run. The default argument
+Resume the fiber. This has the same effect as if the fiber was promoted in the round-robin queue to be the next scheduled fiber to run. The default argument
 `check` causes the method to check for joinability and detachment.
-If this fiber is not `joinable()` or the current fiber is the same fiber as the resuming fiber or the fiber is `is_detached()` an exception is thrown,
+If the fiber is not `joinable()` or the current fiber is the same fiber as the resuming fiber or the fiber is `is_detached()` an exception is thrown,
 throws `fiber_error(std::errc::invalid_argument)` and `fiber_error(std::errc::resource_deadlock_would_occur)`.
 
 ## `resume_if`
 ```c++
 void fiber::resume_if();
 ```
-Same as `resume()` but will check if this fiber is `joinable()`. If not, will just return rather than throw an exception.
+Same as `resume()` but will check if the fiber is `joinable()`. If not, will just return rather than throw an exception.
 
 ## `resume_with`
 ```c++
@@ -267,7 +267,7 @@ void resume_with(Fn&& func, Args&&... args);
 template<std::invocable Fn>
 void resume_with(Fn&& func);
 ```
-Resume this fiber but replace the callable object with the object provided. The new callable object has the same signature as the ctor (1) and (3) above.
+Resume the fiber but replace the callable object with the object provided. The new callable object has the same signature as the ctor (1) and (3) above.
 Any parameters that were given to the original fiber remain. This method provides a compatible `continuation` method.
 The original function stack is completely overwritten by the new resumed function. See `fibertest8.cpp` for an example using `resume_with`.
 
@@ -702,8 +702,8 @@ Set the specified `flag`. These are as follows:
 |`retain` | `false` | when set, retain fiber record after it finishes; these are available for intrumentation purposes only and cannot be joined |
 |`fairshare` | `false` | this is a reserved flag; a future fairshare scheduler may be implemented |
 |`hidedetached` | `false` | when set, the built-in printer will hide detached fibers |
-|`skipmain` | `false` | when set, the fiber scheduler will not switch to main while other fibers are active |
-|`termthrow` | `false` | when set, abnormal fiber termination (via `fiber_exit`) will throw a `std::logic_error` instead of terminating|
+|`skipmain` | `false` | when set, the fiber scheduler will not switch to main while other fibers are available |
+|`termthrow` | `false` | when set, abnormal fiber termination (via `fiber_exit`) will throw a `std::logic_error` instead of terminating (`std::terminate`)|
 |`excepthandling` | `false` | when set, all exceptions thrown within the fiber func are caught and transfered to the cvar `_eptr` |
 
 ## `reset_flag`
@@ -728,7 +728,7 @@ this function will also print the `std::thread::id` of the current thread.
 Every thread also has a `main` fiber which is marked with an `m` flag and is given the name `main`.
 The main fiber is the parent thread that created the first fiber. It is immutable, cannot be killed, detached, suspended or renamed. The reported
 stacksz of main is the stack size of the current thread. Since the main thread's stack is managed by the OS, the fiber manager cannot track
-stack depth.
+stack depth and the depth will always be shown as 0.
 
 The following is an example output:
 
@@ -747,10 +747,10 @@ The columns are as follows:
 | **Name** | **Description** |
 --|--
 |`#` | The position of the fiber in the scheduler queue. `0` is the current (active) fiber, also marked with an `*`|
-|`fid` | The unique `fiber_id` of the fiber. `NaF` for `main` (Not a Fiber)|
+|`fid` | The unique `fiber_id` of the fiber. `NaF` for `main` means _Not a Fiber_|
 |`pfid` | The unique parent `fiber_id` of the fiber. `NaF` for `main`|
 |`prev` | The previous running `fiber_id`|
-|`ctxsw` | The number of context switches this fiber has been scheduled to execute|
+|`ctxsw` | The number of context switches this fiber has been scheduled to run|
 |`stack ptr` | The address of the current stack pointer (`esp`)|
 |`stack alloc` | The address of the allocated stack (`0` for `main`)|
 |`depth` | The depth in bytes of this fiber's stack (stack used)|
@@ -793,9 +793,9 @@ std::future<std::invoke_result_t<std::decay_t<Fn>, std::decay_t<Args>...>>
 constexpr async(Fn&& func, Args... args);
 ```
 The function template async runs the function fn asynchronously (either in a separate fiber or in the current fiber) and returns a `std::future` that will eventually hold the result of that function call.
+This function is designed to be used instead of `std::async` when using `fiber`.
 The first version runs the function with arguments. The second version runs the function with a `fiber_params` object and arguments.
 In this implementation `async` launches its fiber immediately (launch policy is set to `launch::dispatch`).  See `fiber_params` above.
-This function is designed to be used instead of `std::async` when using `fiber`.
 
 See `fibertest4.cpp` for an example using async.
 

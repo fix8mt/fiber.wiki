@@ -28,7 +28,7 @@ Currently only gcc and clang are supported. The following table summarises how t
 |`clang`|`CXX="clang++ -ggdb" CC="clang -ggdb" cmake ..`|
 
 # 3. Using in your application
-Set your include path to:
+In `CMakeLists.txt` set your include path to:
 ```cmake
 include_directories([f8fiber directory]/include)
 # e.g.
