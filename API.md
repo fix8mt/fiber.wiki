@@ -2,11 +2,11 @@
 ## ctor
 ```c++
 template<typename Fn, typename... Args>
-requires std::invocable<Fn&&, Args...> && (!std::is_bind_expression_v<Fn>)
+requires std::invocable<Fn, Args...> && (!std::is_bind_expression_v<Fn>)
 constexpr fiber(Fn&& func, Args&&... args);                          (1)
 
 template<typename Fn, typename... Args>
-requires std::invocable<Fn&&, Args...> && (!std::is_bind_expression_v<Fn>)
+requires std::invocable<Fn, Args...> && (!std::is_bind_expression_v<Fn>)
 constexpr fiber(fiber_params&& params, Fn&& func, Args&&... args);   (2)
 
 template<std::invocable Fn>
@@ -133,11 +133,11 @@ struct fiber_error : std::system_error
 ## jfiber ctor
 ```c++
 template<typename Fn, typename... Args>
-requires std::invocable<Fn&&, Args...> && (!std::is_bind_expression_v<Fn>)
+requires std::invocable<Fn, Args...> && (!std::is_bind_expression_v<Fn>)
 constexpr jfiber(Fn&& func, Args&&... args);                         (1)
 
 template<typename Fn, typename... Args>
-requires std::invocable<Fn&&, Args...> && (!std::is_bind_expression_v<Fn>)
+requires std::invocable<Fn, Args...> && (!std::is_bind_expression_v<Fn>)
 constexpr jfiber(fiber_params&& params, Fn&& func, Args&&... args);  (2)
 
 template<std::invocable Fn>
@@ -261,7 +261,7 @@ Same as `resume()` but will check if the fiber is `joinable()`. If not, will jus
 ## `resume_with`
 ```c++
 template<typename Fn, typename... Args>
-requires std::invocable<Fn&&, Args...> && (!std::is_bind_expression_v<Fn>)
+requires std::invocable<Fn, Args...> && (!std::is_bind_expression_v<Fn>)
 void resume_with(Fn&& func, Args&&... args);
 
 template<std::invocable Fn>
@@ -783,12 +783,12 @@ Others help with launching multiple fibers.
 ## `async`
 ```c++
 template<typename Fn, typename... Args>
-requires std::invocable<Fn&&, Args...>
+requires std::invocable<Fn, Args...>
 std::future<std::invoke_result_t<std::decay_t<Fn>, std::decay_t<Args>...>>
 constexpr async(fiber_params&& params, Fn&& func, Args... args);
 
 template<typename Fn, typename... Args>
-requires std::invocable<Fn&&, Args...>
+requires std::invocable<Fn, Args...>
 std::future<std::invoke_result_t<std::decay_t<Fn>, std::decay_t<Args>...>>
 constexpr async(Fn&& func, Args... args);
 ```
