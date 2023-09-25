@@ -290,6 +290,19 @@ target thread's currently running fiber yields. If the target thread does not ru
 If an exception is thrown in either thread by a fiber, it should be caught (`fiber_error` or `std::system_error`). To ensure safe termination, your application
 should call `fibers::kill_all()` in the exception handler.
 
+## `reset`
+```c++
+void fiber::reset();
+```
+Resets the underlying `fiber_base` shared pointer (`_ctx`).
+
+## `reset`
+```c++
+template<typename Y, typename Deleter>
+void reset(Y* ptr, Deleter d);
+```
+Resets the underlying `fiber_base` (`_ctx`) shared pointer with the supplied pointer and deleter.
+
 # 3. Fiber accessors
 ## `joinable`
 ```c++

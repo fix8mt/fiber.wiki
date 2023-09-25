@@ -91,7 +91,7 @@ void func(bool& flags, int cnt)
    for (int kk{}; kk < cnt; ++kk)
    {
       std::cout << '\t' << this_fiber::name() << ':' << kk << '\n';
-      this_fiber::yield();
+      this_fiber::yield(); // <== could also be this_fiber::resume_main();
       std::cout << '\t' << this_fiber::name() << ':' << kk << " (resumed)\n";
    }
    flags = true;
@@ -103,13 +103,13 @@ int main(int argc, char *argv[])
 {
    std::cout << this_fiber::name() << ":entry (fiber id:" << this_fiber::get_id() << ")\n";
    bool flags{};
-   fiber f0({"func"}, &func, std::ref(flags), 5);
+   fiber f0({"func"}, &func, std::ref(flags), 5); // fiber_params + std::invoke style ctor arguments
    std::cout << "flags=" << std::boolalpha << flags << '\n';
 
    for (int ii{}; f0; ++ii)
    {
       std::cout << this_fiber::name() << ':' << ii << '\n';
-      this_fiber::yield();
+      this_fiber::yield(); // <== could also be f0.resume();
       std::cout << this_fiber::name() << ':' << ii << " (resumed)\n";
    }
    std::cout << "flags=" << std::boolalpha << flags << '\n';
@@ -835,7 +835,7 @@ $ ./fibertest25 1
 0    * NaF  NaF  2544      2 0x7ffffe9423a8              0        0  8388608 m________  99 main
 1      2544 NaF  NaF       1 0x7fa75c873e58 0x7fa75c854010      432   131072 _________  99 fiber
 Exiting from main
-fiber has exited. Terminating application.
+'main' has exited (dtor). Terminating application.
 terminate called without an active exception
 Aborted (core dumped)
 $
@@ -1340,11 +1340,15 @@ When ii hits 20, both fibers terminates and joined and the main function return 
 >So we have `print_a` called 10 times and `print_b` is also called 10 times. In the output, we should have 10 a's, 10 b's and 10 B's. B may not strictly follow b but b must come after the a.
 Note that the location of B is not deterministic.
 
+In the original, `ii` is not static. In fact it must be static since it can go out of scope _before_ the fibers actually run.
+There is a small hack at the end to print a newline after the last character is printed.
+
 <details><summary><i>source</i></summary>
 <p>
 
 ```c++
 #include <cstdio>
+#include <cstdlib>
 #include <thread>
 #include <fix8/fiber.hpp>
 using namespace FIX8;
@@ -1375,6 +1379,12 @@ int main()
    }).detach();
 
    std::printf("%c", 'X');
+   std::atexit([]()
+   {
+      using namespace std::chrono_literals;
+      std::this_thread::sleep_for(100ms);
+      std::printf("%c", '\n');
+   });
    return 0;
 }
 ```
